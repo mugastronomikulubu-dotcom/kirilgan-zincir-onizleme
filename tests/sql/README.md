@@ -30,3 +30,11 @@ vakasında (ham ve normalize edilmiş hâl) karşılaştırır, ardından RPC ve
     python3 tests/sql/onay_dogrulama.py kz_onay /tmp/esitlik.json /tmp/onay.json
 
 Beklenen sonuç: `TOPLAM 25, BAŞARILI 25, BAŞARISIZ 0`.
+
+## Canlı senaryoların salt okunur denetimi
+
+Canlıda yönetici `supabase/araclar/01_canli_senaryo_disa_aktarim.sql` sorgusunu çalıştırıp çıktıyı JSON olarak kaydeder.
+Yerelde (canlıya bağlanmadan):
+
+    tests/sql/veritabani_kur.sh kz_kontrol
+    python3 tests/sql/canli_senaryo_kontrol.py canli_senaryolar.json kz_kontrol rapor.json
