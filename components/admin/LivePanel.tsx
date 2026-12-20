@@ -93,7 +93,7 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
             {s.status === 'running' ? <Btn kind="ghost" disabled={busy} onClick={() => ctl('pause')}>⏸ Duraklat</Btn> : <Btn kind="ok" disabled={busy} onClick={() => ctl('resume')}>▶ Devam et</Btn>}
             <Btn kind="ghost" disabled={busy || s.stage_status !== 'open'} onClick={() => ctl('extend', 60)}>+1 dk</Btn>
             <Btn kind="ghost" disabled={busy || s.stage_status !== 'open'} onClick={() => ctl('extend', 300)}>+5 dk</Btn>
-            <select className="rounded-lg border px-2 text-sm" value="" onChange={(e) => e.target.value && confirm('Seçilen aşamaya geçilsin mi?') && ctl('open_stage', Number(e.target.value))}>
+            <select className="min-w-0 max-w-full rounded-lg border px-2 text-sm" value="" onChange={(e) => e.target.value && confirm('Seçilen aşamaya geçilsin mi?') && ctl('open_stage', Number(e.target.value))}>
               <option value="">Aşamaya git…</option>{sc.stages.map((x: any, i: number) => <option key={x.key} value={i}>{i + 1}. {x.title}</option>)}
             </select>
             <Btn kind="danger" disabled={busy} onClick={() => confirm('Simülasyon sonlandırılsın mı? Bu işlemden sonra karar alınamaz.') && ctl('finish')}>■ Sonlandır</Btn>
@@ -101,7 +101,7 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
         </div>
       </Card>
 
-      <div className="grid gap-3 md:grid-cols-5">
+      <div className="grid grid-cols-1 [&>*]:min-w-0 gap-3 md:grid-cols-5">
         <Card><div className="text-xs text-slate-500">Karar gönderen</div><div className="text-2xl font-bold">{done.length}/{deciding.length}</div></Card>
         <Card><div className="text-xs text-slate-500">Bekleyen gruplar</div><div className="text-sm font-medium">{deciding.filter((r) => !done.includes(r)).map((r) => roleName(sc, r)).join(', ') || '—'}</div></Card>
         <Card><div className="text-xs text-slate-500">Bekleyen onay</div><div className="text-2xl font-bold text-amber-600">{pending.length}</div></Card>
@@ -109,7 +109,7 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
         <Card><div className="text-xs text-slate-500">Bağlı katılımcı</div><div className="text-2xl font-bold">{d.parts.length}</div></Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 [&>*]:min-w-0 gap-4 lg:grid-cols-2">
         <Card title="Alınan kararlar (bu aşama)">
           {!st ? <p className="text-sm text-slate-500">Aşama açılmadı.</p> : !deciding.length ? <p className="text-sm text-slate-500">Bu aşamada karar yok.</p> : (
             <div className="space-y-2">
@@ -170,7 +170,7 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 [&>*]:min-w-0 gap-4 lg:grid-cols-3">
         <Card title="Ülke istikrarı"><Gauge value={scores.stability} initial={pub.initial_stability} /><div className="mt-3"><Indicators indicators={scores.indicators} /></div></Card>
         <Card title="Grup katkı puanları">
           <table className="w-full text-sm"><tbody>
