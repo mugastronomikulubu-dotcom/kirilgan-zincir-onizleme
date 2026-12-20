@@ -18,5 +18,5 @@ export default function AudiencePage({ params }: { params: Promise<{ slug: strin
   useEffect(() => { load(); const i = setInterval(load, 4000); return () => clearInterval(i); }, [load]);
   if (d === undefined) return <main className="grid min-h-screen place-items-center text-xl text-muted">Yükleniyor…</main>;
   if (!d) return <main className="grid min-h-screen place-items-center p-6"><div className="space-y-6 text-center"><KzLogo priority className="mx-auto h-24" /><div className="text-2xl text-muted">Yayında simülasyon yok</div></div></main>;
-  return <AudienceDisplay s={d.state} org={d.org} />;
+  return <AudienceDisplay s={d.state} org={d.org} econ={d.econ} />;
 }

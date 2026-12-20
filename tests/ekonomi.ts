@@ -1,5 +1,6 @@
 // Kaynak ve üretim ekonomisi motoru testleri (lib/economy.ts). tests/run.ts içinden çağrılır.
-import { computeEconomy, nextRisks, withDeltas, econRefErrors, type EconEvent } from '../lib/economy';
+import { computeEconomy, nextRisks, withDeltas, econRefErrors, econValueErrors, COMPUTED, type EconEvent } from '../lib/economy';
+import { readFileSync } from 'fs';
 import { normalizeScenario, validateScenario } from '../lib/scenario';
 import type { Economy } from '../lib/types';
 
@@ -106,4 +107,23 @@ export function ekonomiTestleri(ok: (c: any, m: string) => void) {
   ok(oi.some((m) => m.includes('alt sektör anahtarı tekrarlanıyor')) && oi.some((m) => m.includes('alt sektör adı boş')), 'doğrulama: alt sektör anahtar tekrarı ve boş ad hata verir');
   ok(normalizeScenario({ stages: [{ key: 's', title: 'S', decisions: { kamu: { governance: { affected: ['uretici', 'yok'], mode: 'uzlasi' }, options: [{ key: 'o', title: 'O', details: { cost: 5, environment: 'az' }, econ: [{ op: 'zzz' }, { op: 'level', activity: 'a', pct: '5' }] }] } } }] })
     .stages[0].decisions!.kamu!.options[0].econ?.length === 1, 'normalizasyon: bilinmeyen ekonomi etkisi atılır, sayılar dönüştürülür');
+  // --- Son teslim: ekonomi değer kuralları ---
+  ok(econValueErrors({ op: 'import', resource: 'x', amount: -3 }, 'c').length === 0, 'değer: eksi ithalat (azalma) geçerlidir');
+  ok(econValueErrors({ op: 'efficiency', activity: 'a', input: 'x', pct: -250 }, 'c').length === 0 && econValueErrors({ op: 'efficiency', activity: 'a', input: 'x', pct: 100 }, 'c').length === 1, 'değer: verimlilik oranı 100 ve üstü reddedilir, eksi oran (yoğunluk artışı) geçerli');
+  ok(econValueErrors({ op: 'level', activity: 'a', pct: -101 }, 'c').length === 1 && econValueErrors({ op: 'capacity', activity: 'a', delta: 'x' }, 'c').length === 1, 'değer: -%100 altı düzey ve sayı olmayan değer reddedilir');
+  ok(econValueErrors({ op: 'storage', resource: 'x', amount: 1, delay: 1.5 }, 'c').length === 1 && econValueErrors({ op: 'storage', resource: 'x', amount: 1, duration: 0 }, 'c').length === 1, 'değer: gecikme ve süre tam sayı, süre en az 1');
+  ok(econValueErrors({ op: 'yok' }, 'c')[0]?.includes('bilinmeyen'), 'değer: bilinmeyen işlem reddedilir');
+
+  // --- Konferans kurgusu: göstergelerin kaynak / varsayım / model ayrımı ---
+  const kk = normalizeScenario(JSON.parse(readFileSync(new URL('./fixtures/konferans-kurgu.json', import.meta.url), 'utf8')));
+  const ke = kk.economy!; const kb0 = computeEconomy(ke, [], 0)!;
+  const tag = (i: any) => (i.key in COMPUTED ? 'model' : i.assumption ? 'varsayim' : i.source ? 'kaynakli' : 'yok');
+  ok(ke.indicators.every((i) => tag(i) !== 'yok'), 'göstergeler: her gösterge model, varsayım veya kaynaklı olarak etiketli');
+  ok(ke.indicators.filter((i) => tag(i) === 'kaynakli').every((i) => i.source && i.year), 'göstergeler: kaynaklı her değerin kaynağı ve yılı var');
+  const srcModel = ke.indicators.filter((i) => i.key in COMPUTED && i.source && !i.assumption);
+  ok(srcModel.length >= 2 && srcModel.every((i) => Math.abs((kb0.indicators.find((x) => x.key === i.key)?.value ?? NaN) - i.value) <= Math.abs(i.value) * 0.01),
+    `göstergeler: kaynaklı başlangıç değeri olan model göstergeleri başlangıçta kaynakla aynı (${srcModel.map((i) => i.key).join(', ')})`);
+  ok(kb0.resources.every((r) => Math.abs(r.balance) < 1e-6), 'konferans kurgusu: başlangıçta her kaynağın dengesi 0');
+  const yen = kb0.indicators.find((x) => x.key === 'yenilenebilir_payi')?.value ?? 0;
+  ok(yen > 40 && yen < 44, `konferans kurgusu: yenilenebilir payı Ember 2023 (fosil %58) ile tutarlı (${yen.toFixed(1)})`);
 }

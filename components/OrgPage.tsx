@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { sb, errText, useLiveRefresh } from '@/lib/supabase';
-import { orgEcon } from '@/lib/orgEcon';
+import { orgEcon, type OrgEcon } from '@/lib/orgEcon';
 import OrgView from './OrgView';
 import { Notice } from './ui';
 
@@ -15,6 +15,7 @@ export default function OrgPage({ slug, expect }: { slug: string; expect: 'alt_s
   const [org, setOrg] = useState<any>(null);
   const [ps, setPs] = useState<any>(null);
   const [pub, setPub] = useState<any>(null);
+  const [srvEco, setSrvEco] = useState<OrgEcon | null>(null);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -34,12 +35,12 @@ export default function OrgPage({ slug, expect }: { slug: string; expect: 'alt_s
     }
     if (o.data.kind !== expect) { router.replace(o.data.kind === 'lider' ? `/lider/${slug}` : `/alan/${slug}`); return; }
     setErr(''); setOrg(o.data); if (!p.error) setPs(p.data);
-    fetch(`/api/seyirci/${encodeURIComponent(slug)}`).then((r) => (r.ok ? r.json() : null)).then((j) => j?.org && setPub(j.org)).catch(() => {});
+    fetch(`/api/seyirci/${encodeURIComponent(slug)}`).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.org) { setPub(j.org); setSrvEco(j.econ ?? null); } }).catch(() => {});
   }, [token, slug, expect, router]);
 
   useEffect(() => { load(); }, [load]);
   useLiveRefresh(ps?.session_id, load, 6000);
-  const eco = useMemo(() => (pub ? orgEcon(pub) : null), [pub]);
+  const eco = useMemo(() => (srvEco ?? (pub ? orgEcon(pub) : null)), [srvEco, pub]);
 
   const act = async (rpc: string, args: Record<string, any>, ok: string) => {
     setBusy(true); setMsg(''); setErr('');

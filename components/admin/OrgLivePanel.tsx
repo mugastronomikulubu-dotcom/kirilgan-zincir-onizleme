@@ -160,6 +160,11 @@ export default function OrgLivePanel({ sessionId, sc }: { sessionId: string; sc:
                     <Btn small kind="light" onClick={() => setShownCode({ ...shownCode, [x.id]: !shownCode[x.id] })}>{shownCode[x.id] ? 'Gizle' : 'Göster'}</Btn>
                     <Btn small kind="light" disabled={!x.enabled} onClick={() => showQr(x.name, x.code)}>QR</Btn>
                     <Btn small kind="light" disabled={busy} onClick={() => confirm('Kod yenilensin mi? Eski kodla yeni giriş yapılamaz (mevcut girişler sürer).') && run(() => sb().rpc('admin_subsector_regen_code', { p_subsector: x.id }))}>Kodu yenile</Btn>
+                    <select aria-label={`${x.name} temsil eden`} title="Kendi katılımcısı yoksa oyunu verecek alt sektör" className="max-w-[11rem] rounded border px-1 text-xs" value={x.represented_by || ''} disabled={busy}
+                      onChange={(e) => run(() => sb().rpc('admin_subsector_represent', { p_subsector: x.id, p_by: e.target.value || null }))}>
+                      <option value="">temsil: yok</option>
+                      {subs.filter((y: any) => y.id !== x.id && !y.represented_by).map((y: any) => <option key={y.id} value={y.id}>temsil: {y.name}</option>)}
+                    </select>
                     <Btn small kind={x.enabled ? 'light' : 'ok'} disabled={busy} onClick={() => run(() => sb().rpc('admin_subsector_upsert', { p_session: sessionId, p_role: role, p_key: x.key, p_name: x.name, p_desc: x.description, p_enabled: !x.enabled, p_sort: x.sort }))}>{x.enabled ? 'Kapat' : 'Aç'}</Btn>
                   </div>
                   {ps.length > 0 && (

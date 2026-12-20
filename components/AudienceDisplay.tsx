@@ -6,7 +6,7 @@ import { Countdown, Delta, Gauge, Sparkline, cls, stabilitySeries, stageLabel } 
 import { KzLogo } from './Brand';
 import { ROLES, ROLE_COLORS, ROLE_LABELS } from '@/lib/types';
 import { fmt, type ResourceState } from '@/lib/economy';
-import { orgEcon, GROUP_LABELS } from '@/lib/orgEcon';
+import { orgEcon, GROUP_LABELS, type OrgEcon } from '@/lib/orgEcon';
 import { outcomeText } from './ParticipantView';
 
 const RES_ORDER = ['elektrik', 'su', 'su_ham', 'dogalgaz', 'gida', 'tarim_urunu', 'hayvansal_urun', 'gubre', 'yakit'];
@@ -36,14 +36,19 @@ function SupplyBar({ r, prev }: { r: ResourceState; prev?: ResourceState }) {
   );
 }
 
-export default function AudienceDisplay({ s, org }: { s: any; org: any }) {
+export default function AudienceDisplay({ s, org, econ }: { s: any; org: any; econ?: OrgEcon | null }) {
   const names: Record<string, string> = org?.role_names || s?.role_names || ROLE_LABELS;
-  const eco = useMemo(() => (org ? orgEcon(org) : null), [org]);
+  // Sunucuda hesaplanan ekonomi varsa o gösterilir; yoksa (eski sürüm uç nokta) aynı motorla burada hesaplanır.
+  const eco = useMemo(() => (econ ?? (org ? orgEcon(org) : null)), [econ, org]);
   const series = s ? stabilitySeries(s.history || [], s.indicators || [], s.indicator_weights || {}) : [];
   const progress = s?.stage_count ? ((s.stage_index + 1) / s.stage_count) * 100 : 0;
   const stageKey = s?.stage?.key ?? null;
   const curStageKey = stageKey || (org?.stage_econ || []).slice(-1)[0]?.key;
-  const decisions = (org?.decisions || []).filter((d: any) => d.stage_key === curStageKey);
+  // Giriş ve final bölümünde karar yoktur: son karar aşamasının kararları "Son kararlar" olarak gösterilir.
+  const noDecStage = s && s.stage_types && s.stage_types[s.stage_index] && s.stage_types[s.stage_index] !== 'decision';
+  const lastDecKey = (org?.decisions || []).slice(-1)[0]?.stage_key;
+  const decKey = noDecStage && lastDecKey ? lastDecKey : curStageKey;
+  const decisions = (org?.decisions || []).filter((d: any) => d.stage_key === decKey);
   const proposals = (org?.public_proposals || []).filter((p: any) => p.stage_key === curStageKey).slice(-6);
   const neg = (org?.negotiation || []).filter((n: any) => n.stage_key === curStageKey);
   const joint = (org?.joint || []).filter((j: any) => j.stage_key === curStageKey && j.kind === 'karar');
@@ -63,7 +68,7 @@ export default function AudienceDisplay({ s, org }: { s: any; org: any }) {
               {s?.status === 'paused' && <span className="ml-3 rounded-md bg-amber-500 px-2 py-0.5 text-base font-semibold">Duraklatıldı</span>}
               {s?.status === 'finished' && <span className="ml-3 rounded-md bg-emerald-600 px-2 py-0.5 text-base font-semibold text-white">Tamamlandı</span>}</div>
           </div>
-          {s?.stage_status === 'open' && <div className="rounded-xl border-2 border-brand-600 px-4 py-2"><Countdown key={s.deadline + s.now} big deadline={s.deadline} serverNow={s.now} pausedSec={s.status === 'paused' ? s.paused_remaining_sec : null} /></div>}
+          {s?.stage_status === 'open' && s.deadline && <div className="rounded-xl border-2 border-brand-600 px-4 py-2"><Countdown key={s.deadline + s.now} big deadline={s.deadline} serverNow={s.now} pausedSec={s.status === 'paused' ? s.paused_remaining_sec : null} /></div>}
         </div>
         <div className="h-2 bg-brand-50"><div className="h-2 bg-accent-600 transition-all duration-700" style={{ width: `${progress}%` }} /></div>
       </header>
@@ -115,7 +120,7 @@ export default function AudienceDisplay({ s, org }: { s: any; org: any }) {
         {/* Sağ: kararlar, öneriler, müzakere */}
         <div className="space-y-5 xl:col-span-4">
           <section className="rounded-card border border-line bg-white p-5" data-testid="kararlar">
-            <div className="text-2xl font-semibold">Kararlar</div>
+            <div className="text-2xl font-semibold">{decKey !== curStageKey ? 'Son kararlar' : 'Kararlar'}</div>
             <ul className="mt-2 space-y-2">
               {ROLES.map((r) => {
                 const d = decisions.filter((x: any) => x.role === r && x.status !== 'rejected_revote').slice(-1)[0];
@@ -155,7 +160,7 @@ export default function AudienceDisplay({ s, org }: { s: any; org: any }) {
                 <ul className="mt-1 space-y-1">
                   {list.slice(0, 6).map((i) => (
                     <li key={i.key} className="border-b border-line/60 pb-1 last:border-0">
-                      <div className="truncate text-sm text-slate-600" title={i.source || i.note || i.label}>{i.label}{i.computed ? <span className="ml-1 rounded bg-slate-100 px-1 text-[11px]">model</span> : i.assumption ? <span className="ml-1 rounded bg-amber-100 px-1 text-[11px] text-amber-900">varsayım</span> : i.source ? <span className="ml-1 rounded bg-sky-100 px-1 text-[11px] text-sky-900">kaynaklı</span> : null}</div>
+                      <div className="truncate text-sm text-slate-600" title={i.source || i.note || i.label}>{i.label}{i.computed ? <span className="ml-1 rounded bg-slate-100 px-1 text-[11px]">{i.source && !i.assumption ? 'model · başlangıç kaynaklı' : 'model'}</span> : i.assumption ? <span className="ml-1 rounded bg-amber-100 px-1 text-[11px] text-amber-900">varsayım</span> : i.source ? <span className="ml-1 rounded bg-sky-100 px-1 text-[11px] text-sky-900">kaynaklı</span> : null}</div>
                       <div className="flex items-baseline justify-end gap-1.5 tabular-nums"><span className="text-lg font-semibold">{fmt(i.value)}</span><span className="text-xs text-muted">{i.unit}</span>{i.delta !== 0 && <Delta v={i.delta} />}</div>
                     </li>
                   ))}

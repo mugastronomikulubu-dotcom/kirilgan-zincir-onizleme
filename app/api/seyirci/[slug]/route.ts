@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { orgEcon } from '@/lib/orgEcon';
 
 // Seyirci ve katılımcı ekranları için ortak, kısa süreli önbellekli kamu özeti.
 // get_public_org yalnızca kişisel veri içermeyen alanları döndürür; burada da yalnızca anon anahtarla okunur.
@@ -18,7 +19,11 @@ async function fetchBoth(slug: string): Promise<string> {
     return r.json();
   };
   const [state, org] = await Promise.all([call('get_public_state'), call('get_public_org')]);
-  return JSON.stringify({ state, org, at: new Date().toISOString() });
+  // Ekonomi sunucuda, veritabanındaki kesinleşmiş karar olaylarından (econ_events) ve kriz etkilerinden hesaplanır.
+  // Seyirci ve katılımcı ekranları bu sonucu gösterir; her tarayıcı ayrı hesap yapmaz, herkes aynı sayıları görür.
+  let econ = null;
+  try { econ = org ? orgEcon(org) : null; } catch { econ = null; }
+  return JSON.stringify({ state, org, econ, econ_source: econ ? 'sunucu' : null, at: new Date().toISOString() });
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {

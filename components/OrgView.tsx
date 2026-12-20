@@ -135,6 +135,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
       </header>
 
       {org.session.status === 'paused' && <Notice kind="warn">⏸ Simülasyon yönetici tarafından duraklatıldı.</Notice>}
+      {!isLeader && org.subsector?.represents?.length > 0 && <p className="text-xs text-muted">Alt sektörünüz ayrıca şunları temsil ediyor (kendi katılımcıları yokken oyunuz onlar için de sayılır): <b>{org.subsector.represents.join(', ')}</b>.</p>}
       {!isLeader && org.leader?.assigned && <p className="text-xs text-muted">Ana aktör lideri: <b>{org.leader.name}</b>{org.leader.subsector ? ` (${org.leader.subsector})` : ''}. Lider tek başına karar veremez; ortak karar için alt sektörlerin desteği gerekir.</p>}
       {isLeader && <Notice>Lider olarak öneri ve müzakereyi yönetir, ortak karar taslağı hazırlarsınız. Taslak, alt sektörlerin en az <b>{org.need?.required ?? '–'}</b> / {org.need?.eligible ?? '–'} desteğini alınca iletilebilir. Tek başınıza karar veremezsiniz.</Notice>}
 
@@ -358,7 +359,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
           <ul className="grid grid-cols-1 gap-1 text-sm sm:grid-cols-2">
             {(org.subsectors || []).filter((s: any) => s.enabled).map((s: any) => {
               const voted = openDrafts.some((d: any) => d.votes.some((v: any) => v.subsector_id === s.id));
-              return <li key={s.id} className="flex justify-between gap-2 border-b py-1"><span>{s.name}</span><span className="text-xs text-muted">{s.members} kişi{voted ? ' · oy verdi' : ''}</span></li>;
+              return <li key={s.id} className="flex justify-between gap-2 border-b py-1"><span>{s.name}{s.represented_by && !s.members ? <span className="text-xs text-muted"> (temsil: {s.represented_by})</span> : null}</span><span className="text-xs text-muted">{s.members} kişi{voted ? ' · oy verdi' : ''}</span></li>;
             })}
           </ul>
         </Section>

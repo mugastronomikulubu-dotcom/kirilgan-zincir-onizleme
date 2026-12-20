@@ -11,6 +11,9 @@ Canlıda her biri yalnızca ayrı ve açık onayla çalıştırılır.
 | `uygulama_006_007_tek_islem.sql` | YAZAR | 006 + 007'yi tek işlemde uygular; herhangi bir hata olursa veya 10 sn içinde kilit alınamazsa hiçbir şey değişmez. |
 | `geri_donus_007.sql` | YAZAR | 007'yi geri alır (006 durumuna). |
 | `geri_donus_006.sql` | YAZAR | 006'yı geri alır (005 durumuna); önce 007 geri alınmalıdır. |
+| `uygulama_008_tek_islem.sql` | YAZAR | 008'i (alt sektör, liderlik, ortak karar, kaynak ekonomisi) tek işlemde uygular; ön koşul 006 ve 007. Hata olursa veya 10 sn içinde kilit alınamazsa hiçbir şey değişmez. |
+| `geri_donus_008.sql` | YAZAR | 008'i geri alır (007 durumuna): tetikleyiciler ve yeni fonksiyonlar kaldırılır, değişen 4 fonksiyon 006/007 gövdesine döner. Eklenen tablo ve kolonlar veri kaybı olmasın diye bırakılır. |
+| `03_ekonomi_butunlugu.sql` | SALT OKUNUR | 008 sonrası ekonomi ve ortak karar verisinin tutarlılığını 7 kontrolle denetler; sağlıklı sistemde hepsi 0. |
 
 Geri dönüş dosyalarındaki gövdeler depodaki 001–005'ten üretilmiştir. Canlı özetler `00_...` çıktısında
 beklenen değerlerden farklıysa geri dönüşte o çıktıdaki tanımlar kullanılmalıdır.

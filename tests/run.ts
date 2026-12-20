@@ -89,6 +89,11 @@ ok(!!importScenarioObject({ scenario: JSON.parse(ornekText) }).scenario, 'sarmal
 const ex = CLAUDE_PROMPT.split('ŞEMA ÖRNEĞİ')[1].split('KURGU:')[0];
 const exImp = importScenarioJson(ex);
 ok(!!exImp.scenario && exImp.scenario.stages.length === 4 && !validateScenario(exImp.scenario).some((i) => i.severity === 'hata'), 'Claude komutundaki şema örneği geçerli ve içe aktarılabilir');
+{ const x = exImp.scenario!; const o = x.stages[1].decisions?.uretici?.options[0];
+  ok(!!x.organization?.enabled && x.organization.subsectors.kamu?.some((s) => s.represented_by === 'lisans') && !!x.leadership?.questions.length && !!x.economy?.activities.length
+    && !!o?.econ?.length && !!o?.details?.cost && !!x.stages[1].decisions?.uretici?.governance && !!x.stages[1].econ_effects?.length,
+    'Claude/Gemini şema örneği alt sektör, temsil, liderlik, ekonomi, seçenek ayrıntısı ve yönetişim alanlarını taşır ve içe aktarmada korunur');
+  ok(/represented_by/.test(CLAUDE_PROMPT) && /assumption/.test(CLAUDE_PROMPT) && /new_activity/.test(CLAUDE_PROMPT), 'komut yeni alanların kurallarını anlatır'); }
 
 // --- Derin kurgu: giriş + 5 kriz aşaması + final, koşullu seçenekler ve gelişmeler ---
 const derin = importScenarioJson(readFileSync(new URL('./fixtures/derin-kurgu.json', import.meta.url), 'utf8'));

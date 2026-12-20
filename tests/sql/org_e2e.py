@@ -29,6 +29,11 @@ def j(sql, as_='anon'):
 def err(fn):
     try: fn(); return None
     except RuntimeError as e: return str(e)
+def cerr(fn):
+    # join_by_code geçersiz kodda istisna yerine {"error": ...} döndürür (deneme kaydı geri alınmasın diye)
+    try: r = fn()
+    except RuntimeError as e: return str(e)
+    return r.get('error') if isinstance(r, dict) else None
 A = lambda sql: q(sql, 'admin')
 AJ = lambda sql: j(sql, 'admin')
 N = lambda sql: j(sql, 'anon')
@@ -57,7 +62,7 @@ every = allcodes + list(gcodes.values()) + list(lcodes.values())
 rec('Grup, alt sektör ve lider kodlarının hepsi farklı', len(every) == len(set(every)), len(every))
 rec('Alt sektör kodu 6, lider kodu 8 karakter (32 harfli alfabe)', all(len(c) == 6 for c in allcodes) and all(len(c) == 8 for c in lcodes.values()))
 rec('Lider kodları başlangıçta pasif (lider atanmadan)', q("select count(*) from groups where session_id=%s and leader_code_active" % lit(sess)) == '0')
-e = err(lambda: N("join_by_code(%s,%s,'X')" % (lit(slug), lit(lcodes['uretici']))))
+e = cerr(lambda: N("join_by_code(%s,%s,'X')" % (lit(slug), lit(lcodes['uretici']))))
 rec('Atanmamış liderin kodu giriş sağlamaz', e and 'geçersiz' in e, e)
 
 ctl('next'); ctl('next')  # s0, k1
@@ -76,7 +81,7 @@ for r in R:
         if out['kind'] != 'alt_sektor' or out['role'] != r or st['subsector']['key'] != k or st['role'] != r or st['is_leader']: bad.append((r, k))
         tok[r][k] = out['token']
 rec('Her alt sektör kendi koduyla kendi ana aktörüne ve alt sektör ekranına ulaşıyor (%d kod, kapasite dışı 3)' % len(allcodes), not bad, bad[:3])
-e = err(lambda: N("join_by_code(%s,'ZZZZZZ','X')" % lit(slug)))
+e = cerr(lambda: N("join_by_code(%s,'ZZZZZZ','X')" % lit(slug)))
 rec('Geçersiz kod reddedilir', e and 'geçersiz' in e.lower(), e)
 
 # kapasite: ana aktör başına en çok 10 aktif alt sektör katılımcısı (tedarikçinin 12 alt sektörü var)
@@ -250,7 +255,7 @@ new_pid = q("select id from participants where token=%s" % lit(u[1][1]))
 new_code = A("select admin_assign_leader(%s,'uretici',%s,'Lider değişikliği')" % (lit(sess), lit(new_pid)))
 e = err(lambda: N("get_org_state(%s)" % lit(old_tok)))
 rec('Lider değişince eski liderin girişi geçersiz', e and 'sona erdi' in e, e)
-e = err(lambda: N("join_by_code(%s,%s,'x')" % (lit(slug), lit(old_code))))
+e = cerr(lambda: N("join_by_code(%s,%s,'x')" % (lit(slug), lit(old_code))))
 rec('Lider değişince eski lider kodu geçersiz', e and 'geçersiz' in e.lower(), e)
 lt['uretici'] = N("join_by_code(%s,%s,'x')" % (lit(slug), lit(new_code)))['token']
 rec('Yeni lider yeni kodla girer', N("get_org_state(%s)" % lit(lt['uretici']))['is_leader'])
@@ -260,11 +265,11 @@ e = err(lambda: N("get_org_state(%s)" % lit(lt['uretici'])))
 rec('Aynı lider koduyla ikinci giriş öncekini kapatır (tek aktif lider oturumu)', e and 'sona erdi' in e, e)
 lt['uretici'] = second
 c2 = A("select admin_leader_code(%s,'uretici','yenile')" % lit(sess))
-e1 = err(lambda: N("join_by_code(%s,%s,'x')" % (lit(slug), lit(new_code))))
+e1 = cerr(lambda: N("join_by_code(%s,%s,'x')" % (lit(slug), lit(new_code))))
 e2 = err(lambda: N("get_org_state(%s)" % lit(second)))
 rec('Lider kodu yenilenince eski kod ve eski giriş geçersiz', e1 and e2 and c2 != new_code, (e1, e2))
 A("select admin_leader_code(%s,'uretici','kapat')" % lit(sess))
-e = err(lambda: N("join_by_code(%s,%s,'x')" % (lit(slug), lit(c2))))
+e = cerr(lambda: N("join_by_code(%s,%s,'x')" % (lit(slug), lit(c2))))
 rec('Devre dışı lider kodu giriş sağlamaz', e is not None, e)
 A("select admin_leader_code(%s,'uretici','ac')" % lit(sess))
 lt['uretici'] = N("join_by_code(%s,%s,'x')" % (lit(slug), lit(c2)))['token']
@@ -276,7 +281,7 @@ rec('Liderlik sonlandırılınca lider girişi kapanır', e and 'sona erdi' in e
 # alt sektör kodu yenileme / devre dışı
 sk = list(subs['tuketici'].keys())[0]; old_sc = subs['tuketici'][sk]['code']
 new_sc = A("select admin_subsector_regen_code(%s)" % lit(subs['tuketici'][sk]['id']))
-e = err(lambda: N("join_by_code(%s,%s,'x')" % (lit(slug), lit(old_sc))))
+e = cerr(lambda: N("join_by_code(%s,%s,'x')" % (lit(slug), lit(old_sc))))
 rec('Alt sektör kodu yenilenince eski kod geçersiz', e and 'geçersiz' in e.lower(), e)
 A("select admin_participant_set(p.id,false,null) from participants p join subsectors s on s.id=p.subsector_id where s.key='hane_halki' and p.session_id=%s" % lit(sess))
 A("select admin_subsector_upsert(%s,'tuketici','yeni_alan','Yeni temsil alanı','',true,99)" % lit(sess))
@@ -286,7 +291,7 @@ rec('Yönetici yeni alt sektör ekleyebilir ve kodu çalışır', jj['subsector'
 A("select admin_subsector_upsert(%s,'tuketici','yeni_alan','Yeni temsil alanı','',false,99)" % lit(sess))
 e = err(lambda: N("sub_propose(%s,'k1_c1','x')" % lit(jj['token'])))
 rec('Devre dışı alt sektör işlem yapamaz', e and 'kapalı' in e, e)
-e = err(lambda: N("join_by_code(%s,%s,'Yeni2')" % (lit(slug), lit(ycode))))
+e = cerr(lambda: N("join_by_code(%s,%s,'Yeni2')" % (lit(slug), lit(ycode))))
 rec('Devre dışı alt sektöre giriş yapılamaz', e and 'kapalı' in e, e)
 
 # ---------- 7. Süre dolumu ve geri alma ----------
@@ -342,6 +347,83 @@ rec('Seyirci verisinde rol adları var', set(pub['role_names']) == set(R), pub['
 A("update sessions set scenario = jsonb_set(scenario, '{organization,public_decisions}', 'false') where id=%s" % lit(sess))
 rec('Yönetici kararları seyirciden gizleyebilir (public_decisions=false)', N("get_public_org(%s)" % lit(slug))['decisions'] == [])
 A("update sessions set scenario = scenario #- '{organization,public_decisions}' where id=%s" % lit(sess))
+
+# ---------- 11. Alt sektör temsili (Kamu 11 alt sektör / 10 katılımcı) ----------
+rep = q("select coalesce(string_agg(t.role||':'||t.key||'>'||h.key, ',' order by t.role, t.key), '') from subsectors t join subsectors h on h.id=t.represented_by where t.session_id=%s" % lit(sess))
+rec('Senaryodaki temsil ilişkileri oturuma aktarıldı (kamu: denetim→lisans, tedarikçi: 2)', rep == 'kamu:denetim>lisans,tedarikci:sebeke_ekipman>enerji_yakit,tedarikci:su_altyapi>makine_bakim', rep)
+kid = lambda k: subs['kamu'][k]['id']
+# denetim'in kendi katılımcısı varsa pasifleştir; lisans'ta etkin bir katılımcı olsun
+# (konferansta Denetim'in kodu dağıtılmaz; giriş sırası rastgele olduğundan Denetim'e girmiş biri boş kalan alt sektöre taşınır)
+for pid in [x for x in q("select coalesce(string_agg(id::text, ','), '') from participants where subsector_id=%s and active" % lit(kid('denetim'))).split(',') if x]:
+    empty = q("select ss.id from subsectors ss where ss.group_id=(select group_id from subsectors where id=%s) and ss.represented_by is null and ss.id<>%s and not exists (select 1 from participants x where x.subsector_id=ss.id and x.active and x.kind='alt_sektor') limit 1" % (lit(kid('denetim')), lit(kid('denetim'))))
+    A("select admin_participant_set(%s,%s,%s)" % (lit(pid), 'true' if empty else 'false', lit(empty or None)))
+lis = q("select token from participants where subsector_id=%s and active and kind='alt_sektor' limit 1" % lit(kid('lisans')))
+if not lis:
+    pid = q("select id from participants where group_id=(select group_id from subsectors where id=%s) and active and kind='alt_sektor' and subsector_id<>%s and id<>(select leader_participant_id from groups where id=(select group_id from subsectors where id=%s)) limit 1" % (lit(kid('lisans')), lit(kid('denetim')), lit(kid('lisans'))))
+    A("select admin_participant_set(%s,true,%s)" % (lit(pid), lit(kid('lisans'))))
+    lis = q("select token from participants where id=%s" % lit(pid))
+ctl('next')
+ks = N("get_org_state(%s)" % lit(lt['kamu']))
+den = next(x for x in ks['subsectors'] if x['key'] == 'denetim')
+rec('Katılımcısı olmayan Denetim, Lisans ve izinler temsiliyle oy hakkını korur', den['members'] == 0 and den['eligible'] is True and den['represented_by'] == 'Lisans ve izinler', den)
+own = sum(1 for x in ks['subsectors'] if x['enabled'] and x['members'] > 0)
+rec('Kamu: 10 katılımcıyla 11 alt sektörün hepsi ortak karar eşiğinde sayılır', ks['need']['eligible'] == own + 1 and ks['need']['eligible'] == 11, (ks['need'], own))
+ls_st = N("get_org_state(%s)" % lit(lis))
+rec('Temsil eden alt sektör ekranında temsil ettiği alt sektör yazar', ls_st['subsector']['represents'] == ['Denetim'], ls_st['subsector'].get('represents'))
+opt = ks['options'][0]['key']
+dk = N("joint_draft_create(%s,'karar',%s,null,null,'Temsil testi')" % (lit(lt['kamu']), lit(opt)))
+N("joint_vote(%s,%s,true,'Lisans görüşü')" % (lit(lis), lit(dk)))
+vv = q("select string_agg(ss.key||':'||v.support::text||':'||left(v.comment,9), ',' order by ss.key) from joint_votes v join subsectors ss on ss.id=v.subsector_id where v.draft_id=%s" % lit(dk))
+rec('Lisans ve izinlerin oyu Denetim için de "Temsilen" kaydedildi', vv == 'denetim:true:Temsilen:,lisans:true:Lisans gö', vv)
+# Denetim'e kendi katılımcısı gelirse kendi oyu geçerli olur
+dt = N("join_by_code(%s,%s,'Denetim temsilcisi')" % (lit(slug), lit(subs['kamu']['denetim']['code']))) if int(q("select count(*) from participants where group_id=(select group_id from subsectors where id=%s) and kind='alt_sektor' and active" % lit(kid('denetim')))) < 10 else None
+if dt is None:
+    other = q("select id from participants where group_id=(select group_id from subsectors where id=%s) and active and kind='alt_sektor' and subsector_id not in (%s,%s) and id<>(select leader_participant_id from groups where id=(select group_id from subsectors where id=%s)) limit 1" % (lit(kid('denetim')), lit(kid('denetim')), lit(kid('lisans')), lit(kid('denetim'))))
+    A("select admin_participant_set(%s,true,%s)" % (lit(other), lit(kid('denetim'))))
+    dtok = q("select token from participants where id=%s" % lit(other))
+else: dtok = dt['token']
+N("joint_vote(%s,%s,false,'Denetim kapasitesi yok')" % (lit(dtok), lit(dk)))
+N("joint_vote(%s,%s,true,'Lisans tekrar')" % (lit(lis), lit(dk)))
+vv = q("select v.support::text from joint_votes v where v.draft_id=%s and v.subsector_id=%s" % (lit(dk), lit(kid('denetim'))))
+rec('Kendi katılımcısı olan alt sektörün oyunu temsilci ezemez', vv == 'false', vv)
+e1 = err(lambda: A("select admin_subsector_represent(%s,%s)" % (lit(kid('lisans')), lit(kid('lisans')))))
+e2 = err(lambda: A("select admin_subsector_represent(%s,%s)" % (lit(kid('lisans')), lit(kid('denetim')))))
+e3 = err(lambda: A("select admin_subsector_represent(%s,%s)" % (lit(kid('lisans')), lit(subs['uretici'][list(subs['uretici'])[0]]['id']))))
+e4 = err(lambda: N("admin_subsector_represent(%s,null)" % lit(kid('denetim'))))
+rec('Temsil kuralları: kendini, zincirleme ve başka aktörü temsil reddedilir; anonime kapalı', e1 and 'kendini' in e1 and e2 and 'temsil' in e2 and e3 and 'aynı ana aktöre' in e3 and e4 and 'permission denied' in e4, (e1, e2, e3, e4))
+A("select admin_subsector_represent(%s,null)" % lit(kid('denetim')))
+rec('Yönetici temsili kaldırabilir', q("select represented_by is null from subsectors where id=%s" % lit(kid('denetim'))) == 't')
+
+# ---------- 12. Ekonomi veri bütünlüğü denetimi (supabase/araclar/03_ekonomi_butunlugu.sql) ----------
+def integrity():
+    pr = subprocess.run(DB[:-1] + ['-f', 'supabase/araclar/03_ekonomi_butunlugu.sql'], capture_output=True, text=True)
+    return {l.split('|')[0]: int(l.split('|')[1]) for l in pr.stdout.split() if '|' in l}
+ig = integrity()
+rec('Ekonomi bütünlük denetimi: 7 kontrolün hepsi 0 (olay eksik/farklı/dönem/rol/oy tutarsızlığı yok)', len(ig) == 7 and all(v == 0 for v in ig.values()), ig)
+ev = q("select id from econ_events where session_id=%s limit 1" % lit(sess))
+orig = q("select effects::text from econ_events where id=%s" % lit(ev))
+q("update econ_events set effects='[{\"op\":\"import\",\"resource\":\"elektrik\",\"amount\":999}]' where id=%s" % lit(ev))
+ig2 = integrity()
+q("update econ_events set effects=%s::jsonb where id=%s" % (lit(orig), lit(ev)))
+rec('Elle değiştirilmiş ekonomi olayı denetimde yakalanır', ig2.get('olay_etkisi_senaryodan_farkli') == 1 and integrity().get('olay_etkisi_senaryodan_farkli') == 0, ig2)
+e = err(lambda: N("(select count(*) from econ_events)"))
+rec('Ekonomi olayları anonim kullanıcıya doğrudan kapalı (yalnızca özet RPC)', (e and 'permission denied' in e) or N("(select count(*) from econ_events)") == 0, e)
+
+# ---------- 13. Kod denemesi sınırı (kaba kuvvete karşı) ----------
+def NH(sql, ip):
+    pre = "set role anon; set request.jwt.claims to '{\"role\":\"anon\"}'; set request.headers to '{\"x-forwarded-for\":\"%s, 10.0.0.1\"}';" % ip
+    p = subprocess.run(DB, input=pre + 'select (' + sql + ')::text;', capture_output=True, text=True)
+    if p.returncode != 0: return {'error': p.stderr.strip().splitlines()[0].replace('ERROR:  ', '')}
+    return json.loads(p.stdout.strip().splitlines()[-1])
+bad = [NH("join_by_code(%s,'QQQQQQ%d','x')" % (lit(slug), i), '203.0.113.7').get('error', '') for i in range(20)]
+rec('Hatalı kodlar reddedilir ve kayda geçer (20 deneme)', all('geçersiz' in b.lower() for b in bad) and q("select count(*) from code_attempts where session_id=%s" % lit(sess)) >= '20', bad[:1])
+blk = NH("join_by_code(%s,%s,'Yeni grup üyesi')" % (lit(slug), lit(gcodes['tuketici'])), '203.0.113.7')
+rec('Aynı istemciden 10 dakikada 20 hatalı denemeden sonra doğru kod da geçici olarak engellenir', 'Çok fazla' in blk.get('error', ''), blk)
+okb = NH("join_by_code(%s,%s,'Başka cihaz')" % (lit(slug), lit(gcodes['tuketici'])), '198.51.100.9')
+rec('Başka istemci etkilenmez (doğru kodla girer)', okb.get('kind') == 'grup' and okb.get('token'), okb.get('error') or okb.get('kind'))
+rec('Deneme kaydında istemci adresi açık yazılmaz (yalnızca özet)', q("select count(*) from code_attempts where client like '%%203.0.113%%'") == '0')
+e = err(lambda: N("(select count(*) from code_attempts)"))
+rec('Deneme kayıtları anonim kullanıcıya kapalı', (e and 'permission denied' in e) or N("(select count(*) from code_attempts)") == 0, e)
 
 out = dict(total=len(results), passed=sum(1 for r in results if r[1]), failed=[r for r in results if not r[1]], results=results)
 json.dump(out, open(sys.argv[3], 'w'), ensure_ascii=False, indent=1)

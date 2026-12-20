@@ -607,6 +607,10 @@ for st in stages:
     for o in d['options']:
       o.setdefault('approval', None)
 
+# Kamu 11 ve Tedarikçi 12 alt sektörle ana aktör başına 10 katılımcı sınırını aşar. Katılımcısı olmayacak alt sektörler
+# en yakın alt sektörün temsiline verilir; böylece her alt sektörün sesi ortak karara katılır.
+for _r, _a, _b in [('kamu', 'denetim', 'lisans'), ('tedarikci', 'sebeke_ekipman', 'enerji_yakit'), ('tedarikci', 'su_altyapi', 'makine_bakim')]:
+  next(x for x in subsectors[_r] if x['key'] == _a)['represented_by'] = _b
 sc = dict(
   title='Kırılgan Zincir: Ülke, Kaynak, Gıda ve İklim (Konferans)',
   purpose='Üretim, enerji, su, gıda, lojistik, tüketim, çevre ve ekonominin birbirine bağımlılığını; alt sektör müzakeresi, ortak karar ve aktörler arası onay süreçleriyle deneyimlemek.',

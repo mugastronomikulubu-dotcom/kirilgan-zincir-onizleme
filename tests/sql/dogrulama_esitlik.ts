@@ -65,6 +65,13 @@ const muts: Record<string, (sc: any) => void> = {
   org_oran_gecersiz: (sc) => { sc.organization = { enabled: true, consensus_ratio: 1.5, subsectors: { kamu: [{ key: 'a', name: 'A' }] } }; },
   org_kapali_hatali: (sc) => { sc.organization = { enabled: false, subsectors: { kamu: [{ key: 'a', name: '' }, { key: 'a', name: '' }] } }; },
   org_gecerli: (sc) => { sc.organization = { enabled: true, consensus_ratio: 0.6, subsectors: { kamu: [{ key: 'a', name: 'A' }, { key: 'b', name: 'B' }] } }; },
+  // Son teslim: ekonomi değer denetimi ve alt sektör temsili
+  eko_deger_gecersiz: (sc) => { ekoEkle(sc); const { d } = firstDec(sc); d.options[0].econ = [{ op: 'import', resource: 'elektrik', amount: -3 }, { op: 'efficiency', activity: 'santral', input: 'dogalgaz', pct: -250 }, { op: 'level', activity: 'santral', pct: -150 }, { op: 'efficiency', activity: 'santral', input: 'dogalgaz', pct: 100 }, { op: 'capacity', activity: 'santral', delta: 'çok' }]; },
+  eko_bilinmeyen_islem: (sc) => { ekoEkle(sc); const { d } = firstDec(sc); d.options[1].econ = [{ op: 'sihir', resource: 'elektrik', amount: 1 }, { op: 'demand', resource: 'elektrik' }]; },
+  eko_gecikme_gecersiz: (sc) => { ekoEkle(sc); sc.stages[0].econ_effects = [{ op: 'import', resource: 'elektrik', amount: 1, delay: -1 }, { op: 'storage', resource: 'elektrik', amount: 1, duration: 1.5 }, { op: 'new_activity', activity: { key: '', label: 'X', output: 1 } }]; },
+  eko_faaliyet_negatif: (sc) => { ekoEkle(sc); sc.economy.activities.push({ key: 'f3', label: 'F3', output_resource: 'elektrik', output: -1, inputs: { dogalgaz: -2 } }); sc.economy.demand.push({ resource: 'elektrik', sector: 'sanayi', amount: -4 }); },
+  org_temsil_gecersiz: (sc) => { sc.organization = { enabled: true, subsectors: { kamu: [{ key: 'a', name: 'A', represented_by: 'a' }, { key: 'b', name: 'B', represented_by: 'yok' }, { key: 'c', name: 'C', represented_by: 'd' }, { key: 'd', name: 'D', represented_by: 'e' }, { key: 'e', name: 'E' }] } }; },
+  org_temsil_gecerli: (sc) => { sc.organization = { enabled: true, max_active_per_role: 1, subsectors: { kamu: [{ key: 'a', name: 'A' }, { key: 'b', name: 'B', represented_by: 'a' }] } }; },
   coklu_hata: (sc) => { sc.stages[0].title = ''; const { d } = firstDec(sc); d.options[0].country_effects = { a_yok: 1, b_yok: 2 }; },
 };
 

@@ -44,6 +44,12 @@ export function OrgEditor({ sc, mutate }: { sc: Scenario; mutate: Mutate }) {
                 <span className="w-6 text-xs text-slate-400">{i + 1}</span>
                 <input aria-label="Alt sektör adı" className={cls(inputCls, 'min-w-0 flex-1 py-1 font-medium')} value={x.name} onChange={(e) => updSub(i, (y) => { y.name = e.target.value; })} />
                 <span className="font-mono text-xs text-slate-400">{x.key}</span>
+                <label className="flex items-center gap-1 text-xs" title="Kendi katılımcısı yoksa bu alt sektörün oyunu seçilen alt sektör verir">temsil eden
+                  <select aria-label="Temsil eden alt sektör" className="rounded border px-1 py-0.5 text-xs" value={x.represented_by || ''} onChange={(e) => updSub(i, (y) => { if (e.target.value) y.represented_by = e.target.value; else delete y.represented_by; })}>
+                    <option value="">yok (kendi katılımcısı)</option>
+                    {subs.filter((y) => y.key !== x.key && !y.represented_by).map((y) => <option key={y.key} value={y.key}>{y.name}</option>)}
+                  </select>
+                </label>
                 <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={x.enabled !== false} onChange={(e) => updSub(i, (y) => { if (e.target.checked) delete y.enabled; else y.enabled = false; })} /> etkin</label>
                 <Btn small kind="light" disabled={i === 0} onClick={() => mutate((s) => { const l = ensure(s).subsectors[role]!; [l[i - 1], l[i]] = [l[i], l[i - 1]]; })}>↑</Btn>
                 <Btn small kind="light" onClick={() => confirm('Alt sektör senaryodan silinsin mi? (Canlı oturumlardaki kayıtlar etkilenmez.)') && mutate((s) => { ensure(s).subsectors[role]!.splice(i, 1); })}>🗑</Btn>

@@ -57,6 +57,7 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
     const { data, error } = await sb().rpc('join_by_code', { p_slug: slug, p_code: ocode, p_name: name });
     setBusy(false);
     if (error) return setErr(errText(error));
+    if (data?.error) return setErr(String(data.error));
     if (data.kind === 'grup') { localStorage.setItem('kz_token_' + slug, data.token); router.replace(`/oyun/${slug}`); return; }
     localStorage.setItem(ORG_KEY + slug, data.token);
     router.replace(data.kind === 'lider' ? `/lider/${slug}` : `/alan/${slug}`);

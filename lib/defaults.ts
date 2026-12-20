@@ -131,6 +131,36 @@ export const SCHEMA_EXAMPLE = {
   roles: Object.fromEntries(Object.entries(DEFAULT_ROLES).map(([k, v]) => [k, { name: v.name, responsibilities: 'Bu grubun sorumlulukları ve çıkarları' }])),
   scoring: { indicators: DEFAULT_INDICATORS, criteria: DEFAULT_CRITERIA },
   settings: { default_duration_sec: 300, approval_duration_sec: 120, timeout_behavior: 'none', approval_timeout_behavior: 'reject', auto_close_on_timeout: false },
+  // Alt sektör ve liderlik (isteğe bağlı). Alt sektör anahtarları rol içinde benzersizdir.
+  organization: {
+    enabled: true, consensus_ratio: 0.5, max_active_per_role: 10,
+    subsectors: {
+      uretici: [{ key: 'enerji', name: 'Enerji üretimi', description: 'Alt sektörün ekranında görünen kısa tanım', profile: { activities: ['gaz_santrali'], problems: 'Temel sorunlar', dependencies: 'Bağlı olduğu kaynaklar ve aktörler' } }, { key: 'tarim', name: 'Tarımsal üretim' }],
+      tedarikci: [{ key: 'lojistik', name: 'Taşımacılık' }, { key: 'depolama', name: 'Depolama' }],
+      isletme: [{ key: 'restoran', name: 'Restoran ve lokantalar' }, { key: 'perakende', name: 'Market ve perakende' }],
+      kamu: [{ key: 'lisans', name: 'Lisans ve izinler' }, { key: 'denetim', name: 'Denetim', represented_by: 'lisans' }],
+      tuketici: [{ key: 'hane', name: 'Hane halkları' }, { key: 'dusuk_gelir', name: 'Düşük gelirli tüketiciler' }],
+    },
+  },
+  leadership: {
+    criteria: [{ key: 'muzakere', label: 'Müzakere', weight: 1.2 }, { key: 'ortak_yarar', label: 'Ortak yarar', weight: 1.5 }],
+    questions: [
+      { key: 'q1', criterion: 'muzakere', type: 'coktan', text: 'İki alt sektör zıt öneri getirdi. İlk adımınız?', choices: [{ text: 'Kendi görüşümü iletirim', points: 0 }, { text: 'Gerekçeleri özetler, ortak nokta ararım', points: 10 }], max_points: 10 },
+      { key: 'q2', criterion: 'ortak_yarar', type: 'acik', text: 'Grubunuzun çıkarı ülke çıkarıyla çatışırsa ne yaparsınız?', max_points: 10 },
+    ],
+  },
+  // Kaynak ekonomisi (isteğe bağlı). Kaynağı olmayan her değer "assumption": true ile işaretlenir.
+  economy: {
+    reference_year: 2023, note: 'Değerlerin nereden geldiğini ve hangilerinin varsayım olduğunu açıklayan not',
+    resources: [{ key: 'elektrik', label: 'Elektrik', unit: 'TWh' }, { key: 'dogalgaz', label: 'Doğal gaz', unit: 'milyar m³' }, { key: 'su_ham', label: 'Ham su', unit: 'milyar m³' }],
+    indicators: [
+      { key: 'nufus', label: 'Nüfus', group: 'nufus', unit: 'kişi', value: 85372377, source: 'TÜİK ADNKS 2023', year: 2023 },
+      { key: 'karbon_maliyeti', label: 'Karbon maliyeti', group: 'cevre', unit: 'endeks', value: 1, assumption: true, note: 'Simülasyon varsayımı' },
+    ],
+    activities: [{ key: 'gaz_santrali', label: 'Doğal gaz santralleri', role: 'uretici', subsector: 'enerji', output_resource: 'elektrik', output: 70, capacity: 90, inputs: { dogalgaz: 14, su_ham: 0.2 }, co2: 30, water_withdrawal: 0.2, water_consumption: 0.1, source: 'Kaynak adı', assumption: false }],
+    demand: [{ resource: 'elektrik', sector: 'hane', amount: 70 }],
+    imports: { dogalgaz: 14 }, exports: {}, storage: {},
+  },
   stages: [
     {
       key: 's0', title: 'Başlangıç: ülkenin ve krizin tanıtımı', type: 'intro', public_text: 'Ülke, gıda sistemi ve krizin ayrıntılı tanıtımı; simülasyonun işleyişi',
@@ -138,13 +168,17 @@ export const SCHEMA_EXAMPLE = {
     },
     {
       key: 's1', title: '1. kriz aşamasının başlığı', type: 'decision', duration_sec: 420,
+      econ_effects: [{ op: 'import', resource: 'dogalgaz', amount: -3, duration: 1, note: 'Krizin kaynak etkisi (ithalat azalması eksi değerle yazılır)' }],
       public_text: 'Tüm katılımcıların göreceği kriz gelişmesi',
       private_info: { kamu: 'Yalnızca Kamu grubunun göreceği bilgi' },
       decisions: {
         uretici: {
           prompt: 'Üretici grubuna sorulan karar sorusu',
+          governance: { affected: ['tedarikci', 'tuketici'], consulted: ['kamu'], mode: 'onayli', note: 'Kararın kimleri etkilediği' },
           options: [
-            { key: 's1_uretici_1', title: 'Seçenek 1', ...OPT_TEXT, country_effects: { arz: -3, ekonomi: 2 }, group_scores: { ortak_cikar: -2 }, approval: null },
+            { key: 's1_uretici_1', title: 'Seçenek 1', ...OPT_TEXT, country_effects: { arz: -3, ekonomi: 2 }, group_scores: { ortak_cikar: -2 }, approval: null, default: true,
+              details: { cost: 1.5, duration_periods: 1, resource_need: 'Gereken kaynak', capacity_effect: 'Kapasiteye etkisi', energy_water: 'Enerji ve su ihtiyacı', environment: 'Çevre etkisi', uncertainty: 'Belirsizlikler' },
+              econ: [{ op: 'level', activity: 'gaz_santrali', pct: 10 }, { op: 'import', resource: 'dogalgaz', amount: 2, duration: 1 }, { op: 'indicator', key: 'karbon_maliyeti', delta: 0.2, delay: 1 }] },
             { key: 's1_uretici_2', title: 'Seçenek 2', ...OPT_TEXT, country_effects: { arz: 3, dayaniklilik: 2 }, group_scores: { isbirligi: 3 },
               approval: { required_roles: ['kamu'], request_text: 'Kamudan istenen onayın metni', on_reject: { type: 'fallback', option_key: 's1_uretici_3' } } },
             { key: 's1_uretici_3', title: 'Seçenek 3', ...OPT_TEXT, country_effects: { sureklilik: 2 }, group_scores: { kaynak: 2 }, approval: null },
@@ -192,6 +226,17 @@ ZORUNLU YAPI (alan adlarını aynen kullan, yeni alan uydurma):
 - Ortak bilgiyi public_text'e, yalnızca bir grubun görmesi gereken bilgiyi private_info'ya yaz.
 - Kararların birbirini etkilemesi için: (1) conditional_texts ile SONRAKİ aşamalara gelişme ekle; "when" önceki aşamadaki gerçek bir seçenek anahtarına işaret eder. "audience" verilirse gelişme yalnızca o gruplara gizli gösterilir; "effects" verilirse koşul gerçekleştiğinde aşama açılırken ülke göstergelerine bir kez uygulanır. (2) Bir seçeneğe "available_when" eklenirse o seçenek yalnızca belirtilen önceki karar alındıysa görünür; her kararda koşulsuz en az 2 seçenek kalmalı.
 - Kurguda eksik, çelişkili veya belirsiz bir nokta görürsen uydurma; "issues" listesine ekle.
+
+ALT SEKTÖR, LİDERLİK VE KAYNAK EKONOMİSİ (kurguda bu yapı varsa doldur; yoksa bu üç alanı hiç yazma):
+- "organization": enabled true; consensus_ratio 0..1 (ortak karar için gereken alt sektör desteği oranı); max_active_per_role (ana aktör başına en çok katılımcı, varsayılan 10).
+  subsectors: her rol için alt sektör listesi {key, name, description, profile:{activities, problems, dependencies}}. key rol içinde benzersiz, küçük harf ve Türkçe karaktersiz.
+  Bir rolde alt sektör sayısı max_active_per_role'dan fazlaysa, fazla olanlara "represented_by": "<aynı roldeki başka alt sektörün key'i>" yaz (temsil eden alt sektörün kendisi temsil edilmiş olamaz).
+- "leadership": criteria [{key,label,weight}] ve questions [{key, criterion, type:"coktan"|"acik", text, choices:[{text, points}], max_points}]. Çoktan seçmeli sorularda tek doğru cevap gibi görünen seçenek yazma; puanlar liderlik davranışını yansıtsın.
+- Seçeneklerde "details": cost (sayı, simülasyon birimi), duration_periods (tam sayı), resource_need, capacity_effect, energy_water, environment, uncertainty. Bir karar için "governance": affected, consulted (rol listeleri), mode (tek | onayli | uzlasi), note. Her kararda en fazla bir seçenekte "default": true (süre dolunca uygulanır).
+- "economy": resources [{key,label,unit}], indicators [{key,label,group(nufus|ekonomi|enerji|su|gida|cevre),unit,value,source,year}] ve activities [{key,label,role,subsector,output_resource,output,capacity,inputs:{kaynak:miktar},co2,water_withdrawal,water_consumption,wastewater,...}], demand [{resource,sector,amount}], imports, exports.
+  GERÇEK VERİ KURALI: Kaynağını bilmediğin hiçbir sayıyı gerçek veri gibi yazma. Kaynağı olan göstergeye "source" ve "year" yaz; olmayanlara "assumption": true ve "note" ekle. Kaynak uydurma.
+  Başlangıçta her kaynağın arzı (üretim + ithalat) talebe ve girdilere yetmeli; açık yalnızca krizlerle ve kararlarla oluşmalı.
+- Ekonomi etkileri ("econ" seçeneklerde, "econ_effects" aşamalarda): {op, ...}. op yalnızca şunlardan biri: capacity (activity, delta), level (activity, pct; -100'den küçük olamaz), efficiency (activity, input, pct; 100'den küçük olmalı, eksi değer girdi yoğunluğunu artırır), import / export / storage (resource, amount; eksi değer azalma demektir), demand (resource, sector, pct veya amount), indicator (key, delta), new_activity (activity: tam faaliyet nesnesi). İsteğe bağlı delay (0 veya pozitif tam sayı: kaç dönem sonra başlar) ve duration (pozitif tam sayı: kaç dönem sürer; yoksa kalıcı). Başvurulan activity, resource ve key ekonomi bölümünde tanımlı olmalı.
 - Tüm metinler Türkçe olsun. JSON içinde yorum, sondaki virgül veya akıllı tırnak (“ ”) kullanma.
 
 ŞEMA ÖRNEĞİ (yapıyı gösterir; içerikleri kurgudan üret):

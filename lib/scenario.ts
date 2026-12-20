@@ -1,6 +1,6 @@
 import { ROLES, ROLE_LABELS, type Role, type Scenario, type Stage, type Option, type Issue, type NumMap } from './types';
 import { emptyScenario } from './defaults';
-import { econRefErrors } from './economy';
+import { activityValueErrors, econRefErrors } from './economy';
 import type { EconEffect, Economy, Organization, Leadership, OptionDetails, Governance, Activity } from './types';
 
 const trLower = (s: string) => s.toLocaleLowerCase('tr-TR').trim();
@@ -294,6 +294,7 @@ function normOrg(o: any): Organization | undefined {
     const x: any = { key: String(s.key || `${r}_${i + 1}`), name: String(s.name ?? '') };
     if (s.description) x.description = String(s.description);
     if (s.enabled === false) x.enabled = false;
+    if (s.represented_by) x.represented_by = String(s.represented_by);
     if (s.profile && typeof s.profile === 'object') x.profile = {
       ...(Array.isArray(s.profile.activities) ? { activities: s.profile.activities.map(String) } : {}),
       ...(s.profile.problems ? { problems: String(s.profile.problems) } : {}),
@@ -480,7 +481,14 @@ export function validateScenario(sc: Scenario): Issue[] {
         seen.add(s.key);
         if (!s.name?.trim()) out.push({ severity: 'hata', message: `${ROLE_LABELS[r]}: alt sektör adı boş ("${s.key}")`, role: r });
       }
+      for (const s of list) if (s.represented_by) {
+        const h = list.find((x) => x.key === s.represented_by);
+        if (s.represented_by === s.key || !h || h.represented_by) out.push({ severity: 'hata', message: `${ROLE_LABELS[r]}: alt sektör temsili geçersiz ("${s.key}" → "${s.represented_by}")`, role: r });
+      }
       if (!list.filter((s) => s.enabled !== false).length) out.push({ severity: 'uyari', message: `${ROLE_LABELS[r]}: etkin alt sektör yok; bu grupta ortak karar oluşturulamaz`, role: r });
+      const cap = sc.organization.max_active_per_role ?? 10;
+      const own = list.filter((s) => s.enabled !== false && !s.represented_by).length;
+      if (own > cap) out.push({ severity: 'uyari', message: `${ROLE_LABELS[r]}: ${own} alt sektör kendi katılımcısını bekliyor ama ana aktör sınırı ${cap} kişi; ${own - cap} alt sektör boş kalır`, role: r, suggestion: 'Bir alt sektörü başka bir alt sektörün temsiline verin (Temsil eden alanı) ya da sınırı artırın' });
     }
     const cr = sc.organization.consensus_ratio ?? 0.5;
     if (!(cr > 0 && cr <= 1)) out.push({ severity: 'hata', message: 'Uzlaşı oranı 0 ile 1 arasında olmalı' });
@@ -492,6 +500,7 @@ export function validateScenario(sc: Scenario): Issue[] {
       for (const k of Object.keys(a.inputs || {})) if (!res.has(k)) out.push({ severity: 'hata', message: `Ekonomi: "${a.label}" faaliyetinin girdisi tanımsız kaynak "${k}"` });
     }
     for (const d of sc.economy.demand || []) if (!res.has(d.resource)) out.push({ severity: 'hata', message: `Ekonomi: talep tanımsız kaynağa bağlı "${d.resource}"` });
+    for (const m of activityValueErrors(sc.economy)) out.push({ severity: 'hata', message: m });
     const noSrc = sc.economy.indicators.filter((i) => !i.assumption && !i.source);
     if (noSrc.length) out.push({ severity: 'uyari', message: `Ekonomi: ${noSrc.length} gösterge ne kaynaklı ne de varsayım olarak işaretli (${noSrc.slice(0, 3).map((i) => i.label).join(', ')}${noSrc.length > 3 ? '…' : ''})`, suggestion: 'Kaynak ekleyin ya da "varsayım" olarak işaretleyin' });
   }

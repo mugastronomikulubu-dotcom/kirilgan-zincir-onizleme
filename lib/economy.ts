@@ -338,6 +338,42 @@ export function econRefErrors(sc: Scenario, effects: EconEffect[] | undefined, c
     if ((e.op === 'import' || e.op === 'export' || e.op === 'demand' || e.op === 'storage') && !res.has(e.resource)) out.push(`${ctx}: ekonomi etkisinde tanımsız kaynak "${e.resource}"`);
     if (e.op === 'indicator' && !inds.has(e.key)) out.push(`${ctx}: ekonomi etkisinde tanımsız gösterge "${e.key}"`);
     if (e.op === 'new_activity' && e.activity?.output_resource && !res.has(e.activity.output_resource)) out.push(`${ctx}: yeni faaliyetin ürettiği kaynak tanımsız "${e.activity.output_resource}"`);
+    out.push(...econValueErrors(e, ctx));
   }
+  return out;
+}
+
+const ECON_OP_KEYS = ['capacity', 'level', 'efficiency', 'import', 'export', 'demand', 'storage', 'indicator', 'new_activity'];
+const isNum = (v: any) => typeof v === 'number' && isFinite(v);
+
+/** Ekonomi etkisinin sayısal değer denetimi. İthalat/ihracat/depo miktarları değişim olduğundan eksi olabilir (motor toplamı 0'ın altına indirmez). Sunucudaki kz_econ_value_errors ile aynı kurallar ve aynı sıra. */
+export function econValueErrors(e: any, ctx: string): string[] {
+  const out: string[] = [];
+  const op = e?.op;
+  if (!ECON_OP_KEYS.includes(op)) { out.push(`${ctx}: bilinmeyen ekonomi işlemi "${op ?? ''}"`); return out; }
+  const need = op === 'capacity' || op === 'indicator' ? 'delta' : op === 'level' || op === 'efficiency' ? 'pct' : op === 'import' || op === 'export' || op === 'storage' ? 'amount' : null;
+  if (need && !isNum(e[need])) out.push(`${ctx}: "${op}" etkisinde ${need} sayı olmalı`);
+  if (op === 'demand' && !isNum(e.pct) && !isNum(e.amount)) out.push(`${ctx}: "demand" etkisinde pct veya amount sayı olmalı`);
+  if (op === 'level' && isNum(e.pct) && e.pct < -100) out.push(`${ctx}: üretim düzeyi -%100'ün altına inemez`);
+  // Negatif oran girdi yoğunluğunu artırır (ör. elektrikli araca geçişte elektrik); %100 ve üstü girdiyi sıfırlar veya eksiye düşürür.
+  if (op === 'efficiency' && isNum(e.pct) && e.pct >= 100) out.push(`${ctx}: verimlilik oranı 100'den küçük olmalı`);
+  if (op === 'new_activity' && (!e.activity || typeof e.activity !== 'object' || !e.activity.key || !isNum(e.activity.output) || e.activity.output < 0))
+    out.push(`${ctx}: yeni faaliyetin anahtarı veya üretimi geçersiz`);
+  const badInt = (v: any, min: number) => v !== undefined && v !== null && !(isNum(v) && Number.isInteger(v) && v >= min);
+  if (badInt(e.delay, 0) || badInt(e.duration, 1)) out.push(`${ctx}: gecikme 0 veya pozitif, süre pozitif tam sayı olmalı`);
+  return out;
+}
+
+/** Faaliyet ve talep değerlerinin denetimi (negatif veya sayı olmayan değer). Sunucuyla aynı kural. */
+export function activityValueErrors(eco: any): string[] {
+  const out: string[] = [];
+  for (const a of Array.isArray(eco?.activities) ? eco.activities : []) {
+    if (!a?.key) continue;
+    const lbl = a.label || a.key;
+    const bad = !isNum(a.output) || a.output < 0 || (a.capacity !== undefined && a.capacity !== null && (!isNum(a.capacity) || a.capacity < 0))
+      || (a.inputs && typeof a.inputs === 'object' && Object.values(a.inputs).some((v: any) => !isNum(v) || v < 0));
+    if (bad) out.push(`Ekonomi: "${lbl}" faaliyetinde negatif veya sayı olmayan değer var`);
+  }
+  for (const d of Array.isArray(eco?.demand) ? eco.demand : []) if (d?.resource && (!isNum(d.amount) || d.amount < 0)) out.push(`Ekonomi: "${d.resource}" talebi negatif veya sayı değil`);
   return out;
 }

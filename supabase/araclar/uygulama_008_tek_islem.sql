@@ -35,6 +35,9 @@ create table if not exists subsectors (
 );
 create index if not exists idx_subsectors_group on subsectors(group_id);
 alter table participants add column if not exists subsector_id uuid references subsectors on delete set null;
+-- Temsil: katılımcısı olmayan bir alt sektörü aynı ana aktörün başka bir alt sektörü temsil edebilir
+-- (ör. Kamu'da 11 alt sektör, 10 katılımcı). Temsil edilen alt sektörün oyu temsil eden alt sektörün oyuyla birlikte verilir.
+alter table subsectors add column if not exists represented_by uuid references subsectors on delete set null;
 
 alter table groups add column if not exists leader_code text;
 alter table groups add column if not exists leader_code_active boolean not null default false;
@@ -134,6 +137,15 @@ create table if not exists joint_votes (
   primary key (draft_id, subsector_id)
 );
 
+-- Hatalı kod denemeleri (kaba kuvvet denemelerini yavaşlatmak için). İstemci adresi yalnızca özetlenmiş (md5) tutulur.
+create table if not exists code_attempts (
+  id bigserial primary key,
+  session_id uuid not null references sessions on delete cascade,
+  client text not null,
+  at timestamptz not null default clock_timestamp()
+);
+create index if not exists idx_code_attempts on code_attempts(session_id, client, at);
+
 -- Kesinleşmiş kararın ekonomi etkisi: karar başına tek kayıt (aynı etki iki kez uygulanamaz)
 create table if not exists econ_events (
   id uuid primary key default gen_random_uuid(),
@@ -152,7 +164,7 @@ create index if not exists idx_econ_session on econ_events(session_id);
 do $$
 declare t text;
 begin
-  foreach t in array array['subsectors','leader_answers','leader_assignments','sub_proposals','org_messages','joint_drafts','joint_votes','econ_events'] loop
+  foreach t in array array['subsectors','leader_answers','leader_assignments','sub_proposals','org_messages','joint_drafts','joint_votes','econ_events','code_attempts'] loop
     execute format('alter table %I enable row level security', t);
     execute format('drop policy if exists admin_all on %I', t);
     execute format('create policy admin_all on %I for all to authenticated using (is_admin()) with check (is_admin())', t);
@@ -201,6 +213,10 @@ begin
               coalesce(s->>'description',''), coalesce((s->>'enabled')::boolean, true), kz_unique_code(new.session_id, 6), i)
       on conflict (session_id, role, key) do nothing;
     end loop;
+    update subsectors t set represented_by = h.id
+      from jsonb_array_elements(v_sc->'organization'->'subsectors'->new.role) x, subsectors h
+     where t.group_id = new.id and t.key = x->>'key' and coalesce(x->>'represented_by','') <> ''
+       and h.group_id = new.id and h.key = x->>'represented_by' and h.id <> t.id;
   end if;
   return new;
 end $function$;
@@ -310,14 +326,27 @@ end $function$;
 create or replace function public.join_by_code(p_slug text, p_code text, p_name text)
 returns jsonb language plpgsql security definer set search_path = public as $function$
 declare v_sess uuid; v_code text; g groups; ss subsectors; v_sc jsonb; v_name text; n int; v_cap int; v_tok uuid; v_pid uuid; lp participants;
+  v_hdr text; v_client text; v_limit int;
 begin
   v_sess := kz_live_session(p_slug);
   if v_sess is null then raise exception 'Bu bağlantı için yayında bir simülasyon yok'; end if;
   if exists (select 1 from sessions where id = v_sess and status = 'finished') then
     raise exception 'Bu simülasyon sona erdi; yeni katılım alınmıyor.';
   end if;
+  -- Kaba kuvvet sınırı: aynı istemciden 10 dakikada 20 hatalı deneme (istemci bilinmiyorsa ortak kova, 200)
+  begin v_hdr := nullif(trim(split_part(current_setting('request.headers', true)::json->>'x-forwarded-for', ',', 1)), '');
+  exception when others then v_hdr := null; end;
+  v_client := case when v_hdr is null then 'bilinmiyor' else md5(v_hdr) end;
+  v_limit := case when v_hdr is null then 200 else 20 end;
+  if (select count(*) from code_attempts where session_id = v_sess and client = v_client and at > clock_timestamp() - interval '10 minutes') >= v_limit then
+    raise exception 'Çok fazla hatalı kod denemesi. Lütfen birkaç dakika sonra tekrar deneyin ya da yöneticiye başvurun.';
+  end if;
   v_code := upper(regexp_replace(coalesce(p_code,''), '\s', '', 'g'));
-  if length(v_code) < 5 then perform pg_sleep(0.5); raise exception 'Kod geçersiz.'; end if;
+  if length(v_code) < 5 then
+    insert into code_attempts(session_id, client) values (v_sess, v_client);
+    perform pg_sleep(0.5);
+    return jsonb_build_object('error', 'Kod geçersiz.');
+  end if;
   v_name := left(trim(coalesce(p_name,'')), 40);
 
   -- 1) Eski grup kodu: mevcut akış aynen
@@ -363,8 +392,11 @@ begin
     return jsonb_build_object('token', v_tok, 'session_id', v_sess, 'kind', 'lider', 'role', g.role);
   end if;
 
+  -- Hata, deneme kaydı geri alınmasın diye istisna yerine yanıt olarak döner (istemci "error" alanını gösterir).
+  insert into code_attempts(session_id, client) values (v_sess, v_client);
+  delete from code_attempts where at < clock_timestamp() - interval '1 day';
   perform pg_sleep(0.5);
-  raise exception 'Kod geçersiz veya artık kullanılmıyor. Kodu kontrol edin ya da yöneticiye başvurun.';
+  return jsonb_build_object('error', 'Kod geçersiz veya artık kullanılmıyor. Kodu kontrol edin ya da yöneticiye başvurun.');
 end $function$;
 
 -- ===== 6. Yetki yardımcıları =====
@@ -399,14 +431,22 @@ returns text language sql stable security definer set search_path = public as $f
   select role from groups where id = p.group_id;
 $function$;
 
--- Ortak karar için gereken destek: katılımcısı olan etkin alt sektör sayısı × uzlaşı oranı (yukarı yuvarlanır)
+-- Alt sektör oy verebilir mi: etkin ve kendi etkin katılımcısı var ya da etkin bir temsilci alt sektörün katılımcısı var
+create or replace function public.kz_sub_eligible(p_sub uuid)
+returns boolean language sql stable security definer set search_path = public as $function$
+  select exists (select 1 from subsectors ss where ss.id = p_sub and ss.enabled and (
+    exists (select 1 from participants p where p.subsector_id = ss.id and p.active and p.kind = 'alt_sektor')
+    or exists (select 1 from subsectors h join participants p on p.subsector_id = h.id and p.active and p.kind = 'alt_sektor'
+               where h.id = ss.represented_by and h.enabled)));
+$function$;
+
+-- Ortak karar için gereken destek: oy verebilen (katılımcısı olan ya da temsil edilen) etkin alt sektör sayısı × uzlaşı oranı (yukarı yuvarlanır)
 create or replace function public.kz_joint_need(p_session uuid, p_group uuid)
 returns jsonb language plpgsql stable security definer set search_path = public as $function$
 declare v_ratio numeric; n int;
 begin
   select coalesce((scenario->'organization'->>'consensus_ratio')::numeric, 0.5) into v_ratio from sessions where id = p_session;
-  select count(*) into n from subsectors ss where ss.group_id = p_group and ss.enabled
-    and exists (select 1 from participants p where p.subsector_id = ss.id and p.active and p.kind = 'alt_sektor');
+  select count(*) into n from subsectors ss where ss.group_id = p_group and kz_sub_eligible(ss.id);
   return jsonb_build_object('eligible', n, 'required', case when n = 0 then 0 else greatest(1, ceil(v_ratio * n)::int) end, 'ratio', v_ratio);
 end $function$;
 
@@ -519,6 +559,13 @@ begin
   insert into joint_votes(draft_id, subsector_id, participant_id, support, comment)
   values (d.id, p.subsector_id, p.id, p_support, left(coalesce(p_comment,''), 600))
   on conflict (draft_id, subsector_id) do update set support = excluded.support, comment = excluded.comment, participant_id = excluded.participant_id, voted_at = clock_timestamp();
+  -- Temsil edilen (kendi katılımcısı olmayan) alt sektörlerin oyu da aynı yönde verilir
+  insert into joint_votes(draft_id, subsector_id, participant_id, support, comment)
+  select d.id, ss.id, p.id, p_support, 'Temsilen: ' || left(coalesce(p_comment,''), 580)
+    from subsectors ss
+   where ss.represented_by = p.subsector_id and ss.enabled
+     and not exists (select 1 from participants x where x.subsector_id = ss.id and x.active and x.kind = 'alt_sektor')
+  on conflict (draft_id, subsector_id) do update set support = excluded.support, comment = excluded.comment, participant_id = excluded.participant_id, voted_at = clock_timestamp();
   perform kz_log(p.session_id, p.display_name, 'ortak_karar_oyu', jsonb_build_object('draft', d.id, 'support', p_support));
   perform kz_bump(p.session_id);
 end $function$;
@@ -545,8 +592,7 @@ begin
   select * into g from groups where session_id = d.session_id and role = d.role;
   v_need := kz_joint_need(d.session_id, g.id);
   select count(*) into n_sup from joint_votes v join subsectors ss on ss.id = v.subsector_id
-    where v.draft_id = d.id and v.support and ss.enabled
-      and exists (select 1 from participants p where p.subsector_id = ss.id and p.active and p.kind = 'alt_sektor');
+    where v.draft_id = d.id and v.support and kz_sub_eligible(ss.id);
   if not p_force then
     if (v_need->>'eligible')::int = 0 then raise exception 'Alt sektörlerde katılımcı yok; ortak karar oluşturulamaz.'; end if;
     if n_sup < (v_need->>'required')::int then
@@ -776,6 +822,26 @@ begin
   perform kz_bump(p.session_id);
 end $function$;
 
+-- Yönetici: katılımcısı olmayan alt sektörü başka bir alt sektörün temsiline verir (p_by null ise temsil kaldırılır)
+create or replace function public.admin_subsector_represent(p_subsector uuid, p_by uuid)
+returns void language plpgsql security definer set search_path = public as $function$
+declare ss subsectors; h subsectors;
+begin
+  perform kz_require_admin();
+  select * into ss from subsectors where id = p_subsector for update;
+  if ss.id is null then raise exception 'Alt sektör bulunamadı'; end if;
+  if p_by is not null then
+    select * into h from subsectors where id = p_by;
+    if h.id is null or h.group_id <> ss.group_id then raise exception 'Temsil eden alt sektör aynı ana aktöre ait olmalı'; end if;
+    if h.id = ss.id then raise exception 'Alt sektör kendini temsil edemez'; end if;
+    if h.represented_by is not null then raise exception 'Temsil edilen bir alt sektör başka bir alt sektörü temsil edemez'; end if;
+    if exists (select 1 from subsectors where represented_by = ss.id) then raise exception 'Bu alt sektör başka bir alt sektörü temsil ediyor; önce o temsili kaldırın'; end if;
+  end if;
+  update subsectors set represented_by = p_by where id = ss.id;
+  perform kz_log(ss.session_id, 'yonetici', 'alt_sektor_temsil', jsonb_build_object('role', ss.role, 'key', ss.key, 'by', (select key from subsectors where id = p_by)));
+  perform kz_bump(ss.session_id);
+end $function$;
+
 create or replace function public.admin_proposal_public(p_proposal uuid, p_public boolean)
 returns void language plpgsql security definer set search_path = public as $function$
 declare v_s uuid;
@@ -806,6 +872,7 @@ begin
   select * into v_lead from participants where id = g.leader_participant_id;
 
   select jsonb_build_object('id', ss.id, 'key', ss.key, 'name', ss.name, 'description', ss.description,
+           'represents', coalesce((select jsonb_agg(r.name order by r.sort) from subsectors r where r.represented_by = ss.id and r.enabled), '[]'::jsonb),
            'profile', (select x from jsonb_array_elements(coalesce(s.scenario->'organization'->'subsectors'->g.role,'[]'::jsonb)) x where x->>'key' = ss.key limit 1)->'profile')
     into v_sub from subsectors ss where ss.id = p.subsector_id;
 
@@ -818,6 +885,7 @@ begin
                'stage_deadline', s.stage_deadline, 'stage_key', v_key, 'leader_assessment_open', s.leader_assessment_open),
     'need', kz_joint_need(s.id, g.id),
     'subsectors', coalesce((select jsonb_agg(jsonb_build_object('id', ss.id, 'key', ss.key, 'name', ss.name, 'enabled', ss.enabled,
+               'represented_by', (select h.name from subsectors h where h.id = ss.represented_by), 'eligible', kz_sub_eligible(ss.id),
                'members', (select count(*) from participants x where x.subsector_id = ss.id and x.active and x.kind = 'alt_sektor')) order by ss.sort, ss.name)
              from subsectors ss where ss.group_id = g.id), '[]'::jsonb),
     'proposals', coalesce((select jsonb_agg(jsonb_build_object('id', sp.id, 'subsector_id', sp.subsector_id, 'subsector', ss.name,
@@ -905,6 +973,7 @@ begin
     'economy', v_eco,
     'roles', coalesce((select jsonb_object_agg(g.role, jsonb_build_object('has_leader', g.leader_participant_id is not null,
                'subsectors', coalesce((select jsonb_agg(jsonb_build_object('name', ss.name,
+                       'represented_by', (select h.name from subsectors h where h.id = ss.represented_by),
                        'members', (select count(*) from participants x where x.subsector_id = ss.id and x.active and x.kind = 'alt_sektor')) order by ss.sort)
                      from subsectors ss where ss.group_id = g.id and ss.enabled), '[]'::jsonb)))
              from groups g where g.session_id = v_sess), '{}'::jsonb),
@@ -949,6 +1018,43 @@ begin
 end $function$;
 
 -- ===== 12. Senaryo doğrulaması: yeni "hata" kuralları (lib/scenario.ts validateScenario ile aynı) =====
+-- Ekonomi etkisinin sayısal değer denetimi (istemcideki econValueErrors ile aynı kurallar)
+create or replace function public.kz_num_ok(v jsonb)
+returns boolean language sql immutable set search_path = public as $function$
+  select coalesce(jsonb_typeof(v) = 'number', false);
+$function$;
+
+create or replace function public.kz_num(v jsonb)
+returns numeric language sql immutable set search_path = public as $function$
+  select case when jsonb_typeof(v) = 'number' then (v::text)::numeric end;
+$function$;
+
+create or replace function public.kz_econ_value_errors(e jsonb, p_ctx text)
+returns jsonb language plpgsql immutable set search_path = public as $function$
+declare out jsonb := '[]'::jsonb; v_op text := e->>'op'; v_need text; a jsonb;
+begin
+  if jsonb_typeof(e) <> 'object' or v_op is null or not (v_op = any (array['capacity','level','efficiency','import','export','demand','storage','indicator','new_activity'])) then
+    return to_jsonb(array[p_ctx || ': bilinmeyen ekonomi işlemi "' || coalesce(case when jsonb_typeof(e) = 'object' then e->>'op' end, '') || '"']);
+  end if;
+  v_need := case when v_op in ('capacity','indicator') then 'delta' when v_op in ('level','efficiency') then 'pct'
+                 when v_op in ('import','export','storage') then 'amount' end;
+  if v_need is not null and not kz_num_ok(e->v_need) then out := out || to_jsonb(p_ctx || ': "' || v_op || '" etkisinde ' || v_need || ' sayı olmalı'); end if;
+  if v_op = 'demand' and not kz_num_ok(e->'pct') and not kz_num_ok(e->'amount') then out := out || to_jsonb(p_ctx || ': "demand" etkisinde pct veya amount sayı olmalı'); end if;
+  if v_op = 'level' and kz_num(e->'pct') < -100 then out := out || to_jsonb(p_ctx || ': üretim düzeyi -%100''ün altına inemez'); end if;
+  if v_op = 'efficiency' and kz_num(e->'pct') >= 100 then out := out || to_jsonb(p_ctx || ': verimlilik oranı 100''den küçük olmalı'); end if;
+  if v_op = 'new_activity' then
+    a := e->'activity';
+    if jsonb_typeof(a) is distinct from 'object' or coalesce(a->>'key','') = '' or not coalesce(kz_num(a->'output') >= 0, false) then
+      out := out || to_jsonb(p_ctx || ': yeni faaliyetin anahtarı veya üretimi geçersiz');
+    end if;
+  end if;
+  if (e ? 'delay' and jsonb_typeof(e->'delay') <> 'null' and not coalesce(kz_num(e->'delay') % 1 = 0 and kz_num(e->'delay') >= 0, false))
+     or (e ? 'duration' and jsonb_typeof(e->'duration') <> 'null' and not coalesce(kz_num(e->'duration') % 1 = 0 and kz_num(e->'duration') >= 1, false)) then
+    out := out || to_jsonb(p_ctx || ': gecikme 0 veya pozitif, süre pozitif tam sayı olmalı');
+  end if;
+  return out;
+end $function$;
+
 create or replace function public.kz_econ_ref_errors(p_eff jsonb, p_ctx text, p_has boolean, p_res text[], p_acts text[], p_inds text[])
 returns jsonb language plpgsql immutable set search_path = public as $function$
 declare out jsonb := '[]'::jsonb; e jsonb; v_op text;
@@ -966,6 +1072,7 @@ begin
     elsif v_op = 'new_activity' and coalesce(e->'activity'->>'output_resource','') <> '' and not ((e->'activity'->>'output_resource') = any (p_res)) then
       out := out || to_jsonb(p_ctx || ': yeni faaliyetin ürettiği kaynak tanımsız "' || (e->'activity'->>'output_resource') || '"');
     end if;
+    out := out || kz_econ_value_errors(e, p_ctx);
   end loop;
   return out;
 end $function$;
@@ -1032,6 +1139,15 @@ begin
           v_seen := v_seen || v_key;
           if coalesce(trim(s->>'name'),'') = '' then out := out || to_jsonb(r || ': alt sektör adı boş ("' || v_key || '")'); end if;
         end loop;
+        -- Temsil: aynı ana aktörde var olan, kendisi temsil edilmeyen başka bir alt sektör olmalı
+        for s in select value from jsonb_array_elements(p_sc->'organization'->'subsectors'->r) loop
+          if jsonb_typeof(s) <> 'object' or coalesce(s->>'represented_by','') = '' then continue; end if;
+          if s->>'represented_by' = s->>'key' or not ((s->>'represented_by') = any (v_seen))
+             or exists (select 1 from jsonb_array_elements(p_sc->'organization'->'subsectors'->r) h
+                        where jsonb_typeof(h) = 'object' and h->>'key' = s->>'represented_by' and coalesce(h->>'represented_by','') <> '') then
+            out := out || to_jsonb(r || ': alt sektör temsili geçersiz ("' || coalesce(s->>'key','') || '" → "' || (s->>'represented_by') || '")');
+          end if;
+        end loop;
       end if;
     end loop;
     v_cr := p_sc->'organization'->'consensus_ratio';
@@ -1055,6 +1171,20 @@ begin
     for a in select value from jsonb_array_elements(case when jsonb_typeof(v_eco->'demand') = 'array' then v_eco->'demand' else '[]'::jsonb end) loop
       if coalesce(a->>'resource','') <> '' and not ((a->>'resource') = any (v_res)) then
         out := out || to_jsonb('Ekonomi: talep tanımsız kaynağa bağlı "' || (a->>'resource') || '"');
+      end if;
+    end loop;
+    -- Faaliyet ve talep değerleri: negatif veya sayı olmayan değer kabul edilmez
+    for a in select value from jsonb_array_elements(case when jsonb_typeof(v_eco->'activities') = 'array' then v_eco->'activities' else '[]'::jsonb end) loop
+      if jsonb_typeof(a) <> 'object' or coalesce(a->>'key','') = '' then continue; end if;
+      if not coalesce(kz_num(a->'output') >= 0, false)
+         or (a ? 'capacity' and jsonb_typeof(a->'capacity') <> 'null' and not coalesce(kz_num(a->'capacity') >= 0, false))
+         or (jsonb_typeof(a->'inputs') = 'object' and exists (select 1 from jsonb_each(a->'inputs') x where not coalesce(kz_num(x.value) >= 0, false))) then
+        out := out || to_jsonb('Ekonomi: "' || coalesce(nullif(a->>'label',''), a->>'key') || '" faaliyetinde negatif veya sayı olmayan değer var');
+      end if;
+    end loop;
+    for a in select value from jsonb_array_elements(case when jsonb_typeof(v_eco->'demand') = 'array' then v_eco->'demand' else '[]'::jsonb end) loop
+      if coalesce(a->>'resource','') <> '' and not coalesce(kz_num(a->'amount') >= 0, false) then
+        out := out || to_jsonb('Ekonomi: "' || (a->>'resource') || '" talebi negatif veya sayı değil');
       end if;
     end loop;
   end if;
@@ -1172,10 +1302,12 @@ end $function$;
 revoke all on function public.kz_secure_code(int), public.kz_unique_code(uuid,int), public.kz_org_on(uuid),
   public.trg_group_org(), public.trg_decision_econ(), public.kz_member(uuid), public.kz_leader(uuid), public.kz_role_of(participants),
   public.kz_joint_need(uuid,uuid), public.kz_joint_send(uuid,uuid,text,boolean), public.kz_leader_total(uuid),
-  public.kz_econ_ref_errors(jsonb,text,boolean,text[],text[],text[]), public.kz_public_org(uuid) from public, anon, authenticated;
+  public.kz_econ_ref_errors(jsonb,text,boolean,text[],text[],text[]), public.kz_public_org(uuid), public.kz_sub_eligible(uuid),
+  public.kz_num(jsonb), public.kz_num_ok(jsonb), public.kz_econ_value_errors(jsonb,text) from public, anon, authenticated;
 revoke all on function public.kz_validate_org_econ(jsonb), public.kz_validate_scenario(jsonb) from public, anon;
 grant execute on function public.kz_validate_org_econ(jsonb), public.kz_validate_scenario(jsonb),
-  public.kz_econ_ref_errors(jsonb,text,boolean,text[],text[],text[]) to authenticated;
+  public.kz_econ_ref_errors(jsonb,text,boolean,text[],text[],text[]), public.kz_num(jsonb), public.kz_num_ok(jsonb),
+  public.kz_econ_value_errors(jsonb,text) to authenticated;
 
 revoke all on function public.join_session(text,text,text,text), public.participant_submit(uuid,text),
   public.participant_respond(uuid,uuid,boolean) from public;
@@ -1195,11 +1327,11 @@ revoke all on function public.admin_send_joint(uuid,text), public.admin_leader_a
   public.admin_leader_score(uuid,text,numeric), public.admin_assign_leader(uuid,text,uuid,text), public.admin_end_leader(uuid,text,text),
   public.admin_leader_code(uuid,text,text), public.admin_subsector_upsert(uuid,text,text,text,text,boolean,int),
   public.admin_subsector_regen_code(uuid), public.admin_participant_set(uuid,boolean,uuid), public.admin_proposal_public(uuid,boolean),
-  public.admin_public_org(uuid) from public, anon;
+  public.admin_public_org(uuid), public.admin_subsector_represent(uuid,uuid) from public, anon;
 grant execute on function public.admin_send_joint(uuid,text), public.admin_leader_assessment(uuid,boolean),
   public.admin_leader_score(uuid,text,numeric), public.admin_assign_leader(uuid,text,uuid,text), public.admin_end_leader(uuid,text,text),
   public.admin_leader_code(uuid,text,text), public.admin_subsector_upsert(uuid,text,text,text,text,boolean,int),
   public.admin_subsector_regen_code(uuid), public.admin_participant_set(uuid,boolean,uuid), public.admin_proposal_public(uuid,boolean),
-  public.admin_public_org(uuid) to authenticated;
+  public.admin_public_org(uuid), public.admin_subsector_represent(uuid,uuid) to authenticated;
 
 commit;

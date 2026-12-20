@@ -338,7 +338,8 @@
       ],
       "problems": "Güzergâh izinleri, ithal ekipman.",
       "dependencies": "Kamu izinleri, makine sanayi."
-     }
+     },
+     "represented_by": "enerji_yakit"
     },
     {
      "key": "su_altyapi",
@@ -350,7 +351,8 @@
       ],
       "problems": "Yüksek şebeke kaybı.",
       "dependencies": "Kamu su yönetimi."
-     }
+     },
+     "represented_by": "makine_bakim"
     },
     {
      "key": "makine_bakim",
@@ -555,7 +557,8 @@
       "activities": [],
       "problems": "Denetim kapasitesi.",
       "dependencies": "İşletmeler."
-     }
+     },
+     "represented_by": "lisans"
     },
     {
      "key": "kriz_yonetimi",

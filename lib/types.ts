@@ -138,6 +138,8 @@ export interface Economy {
 
 export interface SubsectorDef {
   key: string; name: string; description?: string; enabled?: boolean;
+  /** Kendi katılımcısı yoksa bu alt sektörü temsil eden (aynı ana aktördeki) alt sektörün anahtarı */
+  represented_by?: string;
   /** Alt sektör ekranında gösterilecek profil: kapasite, ihtiyaçlar, maliyet, sorunlar, bağımlılıklar */
   profile?: { activities?: string[]; problems?: string; dependencies?: string; notes?: string };
 }
