@@ -46,6 +46,15 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
       <Notice kind="warn">Bu bağlantı için şu anda yayında bir simülasyon yok. Lütfen yöneticiye danışın.</Notice>
     </main>
   );
+  // Bitmiş oturum: yeni katılım alınmaz. Daha önce katılmış kişi (kayıtlı anahtarı geçerliyse) yukarıda
+  // kendi ekranına yönlendirilir ve rapor ile geri bildirime erişmeye devam eder.
+  if (info.finished) return (
+    <main className="mx-auto max-w-md space-y-4 p-6">
+      <KzLogo priority className="mx-auto h-16" />
+      <h1 className="text-center text-xl font-bold">{info.simulation_name}</h1>
+      <Notice kind="info">Bu simülasyon sona erdi; yeni katılım alınmıyor. Simülasyona bu cihazdan katıldıysanız sonuçlar ve değerlendirme formu için sayfa sizi otomatik olarak kendi ekranınıza yönlendirir.</Notice>
+    </main>
+  );
 
   return (
     <main className="min-h-screen">

@@ -197,7 +197,19 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
       <FeedbackControl sessionId={sessionId} compact />
 
       <Card title="Tüm karar geçmişi">
-        <div className="overflow-x-auto">
+        {/* Telefon: her karar bir kart olarak; geniş ekran: tablo (aynı veri) */}
+        <ul className="space-y-2 sm:hidden">
+          {[...dec].reverse().map((x: any) => (
+            <li key={x.id} className={cls('rounded-lg border p-2 text-sm', x.status === 'void' && 'text-slate-400 line-through')}>
+              <div className="flex justify-between gap-2 text-xs text-slate-500">
+                <span>{new Date(x.created_at).toLocaleTimeString('tr-TR')} · {sc.stages.find((y: any) => y.key === x.stage_key)?.title}</span>
+                <span>{x.via}</span>
+              </div>
+              <div className="mt-1 font-medium">{roleName(sc, x.role)}: {optTitle(x.stage_key, x.role, x.option_key)}</div>
+              <div className="text-xs">{x.status === 'void' ? 'Geri alındı' : outcomeText(x)[0]}</div>
+            </li>))}
+        </ul>
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full text-sm">
             <thead><tr className="text-left text-slate-500"><th>Saat</th><th>Aşama</th><th>Grup</th><th>Seçenek</th><th>Durum</th><th>Gönderen</th></tr></thead>
             <tbody>{[...dec].reverse().map((x: any) => (

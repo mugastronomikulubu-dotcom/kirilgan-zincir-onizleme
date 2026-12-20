@@ -38,7 +38,8 @@ export default function PublishTab({ sim, dirty, onChanged }: { sim: SimulationR
 
   const approve = async () => {
     if (dirty) return setErr('Önce değişiklikleri kaydedin.');
-    if (errors.length && !confirm(`${errors.length} hata var. Yine de onaylamak istiyor musunuz?`)) return;
+    // Kontrol sekmesindeki "hata" düzeyindeki sorunlar onayı engeller; "uyarı"lar engellemez.
+    if (errors.length) return setErr(`${errors.length} hata giderilmeden simülasyon onaylanamaz. “Kontrol” sekmesine bakın.`);
     const { error } = await sb().rpc('admin_approve_simulation', { p_sim: sim.id, p_note: 'Yönetici onayı' });
     if (error) setErr(errText(error)); else onChanged();
   };
@@ -89,9 +90,9 @@ export default function PublishTab({ sim, dirty, onChanged }: { sim: SimulationR
         {sim.status === 'draft' && (
           <div className="space-y-2">
             <p className="text-sm">Simülasyon taslak durumunda; katılımcılar erişemez. Akışı, önizlemeyi ve provayı tamamladıktan sonra onaylayın.</p>
-            {errors.length > 0 && <Notice kind="error">{errors.length} hata giderilmeden yayımlamanız önerilmez. “Kontrol” sekmesine bakın.</Notice>}
+            {errors.length > 0 && <Notice kind="error">{errors.length} hata giderilmeden simülasyon onaylanamaz. “Kontrol” sekmesine bakın.</Notice>}
             {dirty && <Notice kind="warn">Kaydedilmemiş değişiklikler var.</Notice>}
-            <Btn kind="ok" disabled={dirty} onClick={approve}>✓ Bütün simülasyonu inceledim, onaylıyorum</Btn>
+            <Btn kind="ok" disabled={dirty || errors.length > 0} onClick={approve}>✓ Bütün simülasyonu inceledim, onaylıyorum</Btn>
           </div>
         )}
         {sim.status === 'approved' && (
@@ -103,7 +104,7 @@ export default function PublishTab({ sim, dirty, onChanged }: { sim: SimulationR
         {sim.status === 'published' && (
           <div className="flex flex-wrap items-center gap-2">
             <Badge color="green">Yayında</Badge>
-            {!sim.approved_at && <><Notice kind="warn">Yayından sonra senaryoda değişiklik yapıldı. Yürüyen canlı oturum eski (onaylı) hâlle devam eder; yeni hâli kullanmak için önce onaylayın, sonra yeni canlı oturum başlatın.</Notice><Btn small kind="ok" disabled={dirty} onClick={approve}>Son değişiklikleri onayla</Btn></>}
+            {!sim.approved_at && <><Notice kind="warn">Yayından sonra senaryoda değişiklik yapıldı. Yürüyen canlı oturum eski (onaylı) hâlle devam eder; yeni hâli kullanmak için önce onaylayın, sonra yeni canlı oturum başlatın.</Notice>{errors.length > 0 && <Notice kind="error">{errors.length} hata giderilmeden değişiklikler onaylanamaz. “Kontrol” sekmesine bakın.</Notice>}<Btn small kind="ok" disabled={dirty || errors.length > 0} onClick={approve}>Son değişiklikleri onayla</Btn></>}
             <Btn small kind="ghost" disabled={!sim.approved_at} onClick={publish}>Yeni canlı oturum başlat (sıfırla)</Btn>
             <Btn small kind="ghost" onClick={unpublish}>Yayından kaldır</Btn>
           </div>
