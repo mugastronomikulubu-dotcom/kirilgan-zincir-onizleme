@@ -6,7 +6,7 @@ Yapay zekâ destekli, gerçek zamanlı gıda krizi paydaş simülasyon platformu
 - Yönetici paneli: /yonetici · Katılımcı girişi: /k/<kod> · Projeksiyon: /ekran/<kod>
 
 ## Kurulum
-1. Supabase'de yeni proje açın, `supabase/001_schema.sql` … `006_kullanim_oncesi_duzeltmeler.sql` dosyalarını numara sırasıyla SQL Editor'de çalıştırın (001, 002, 003, 004, 005, 006). Eski migration dosyalarını değiştirmeyin; değişiklikler yeni numaralı dosyayla yapılır.
+1. Supabase'de yeni proje açın, `supabase/001_schema.sql` … `007_sunucu_senaryo_dogrulama.sql` dosyalarını numara sırasıyla SQL Editor'de çalıştırın (001, 002, 003, 004, 005, 006, 007). Eski migration dosyalarını değiştirmeyin; değişiklikler yeni numaralı dosyayla yapılır.
    `app_settings` tablosundaki `admin_email` değerini yönetici e-postanızla değiştirin.
 2. `.env.example` dosyasını `.env.local` olarak kopyalayıp Supabase URL ve publishable anahtarını yazın.
 3. `npm install` → `npm run dev` (yerel) · `npm test` (ayrıştırıcı testleri) · `npm run build`.

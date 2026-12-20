@@ -1,10 +1,10 @@
 #!/bin/bash
 # Yerel, izole test veritabanı kurar: Supabase iskeleti + supabase/00N_*.sql migration'ları.
 # YALNIZCA yerel PostgreSQL içindir; canlı veritabanında çalıştırmayın.
-# kullanım: tests/sql/veritabani_kur.sh <veritabanı adı> [son migration numarası, varsayılan 6]
+# kullanım: tests/sql/veritabani_kur.sh <veritabanı adı> [son migration numarası, varsayılan 7]
 # Bağlantı: PGHOST, PGPORT, PGUSER ortam değişkenleri (varsayılan /tmp, 5433, postgres)
 set -e
-DB=${1:?veritabanı adı gerekli}; LAST=${2:-6}
+DB=${1:?veritabanı adı gerekli}; LAST=${2:-7}
 cd "$(dirname "$0")/../.."
 export PGOPTIONS='-c client_min_messages=warning'
 export PGHOST=${PGHOST:-/tmp} PGPORT=${PGPORT:-5433} PGUSER=${PGUSER:-postgres}
