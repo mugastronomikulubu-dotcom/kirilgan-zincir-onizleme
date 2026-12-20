@@ -7,7 +7,7 @@ const T = ({ rows, head }: { rows: (string | number | null | undefined)[][]; hea
     <tbody>{rows.map((r, i) => <tr key={i} className="border-t">{r.map((c, j) => <td key={j} className={j ? 'text-right tabular-nums' : 'py-0.5'}>{c ?? '—'}</td>)}</tr>)}</tbody></table>
 );
 const chg = (v: number) => `${v > 0 ? '+' : ''}${fmt(v)}`;
-const tag = (i: any) => (i.assumption ? ' (varsayım)' : i.computed ? ' (model)' : i.source ? ' (kaynaklı)' : '');
+const tag = (i: any) => (i.computed ? ' (model)' : i.assumption ? ' (varsayım)' : i.source ? ' (kaynaklı)' : '');
 
 export default function OrgReportView({ org }: { org: any }) {
   if (!org) return null;

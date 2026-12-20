@@ -79,13 +79,13 @@ export default function AudienceDisplay({ s, org }: { s: any; org: any }) {
           {eco && eco.risks.length > 0 && (
             <section className="rounded-card border-2 border-amber-400 bg-amber-50 p-5" data-testid="riskler">
               <div className="text-xl font-semibold">Sonraki dönemin riskleri</div>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-lg">{eco.risks.slice(0, 5).map((r, i) => <li key={i}>{r}</li>)}</ul>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-lg">{eco.risks.slice(0, 4).map((r, i) => <li key={i}>{r}</li>)}</ul>
             </section>
           )}
           {eco && eco.now.chains.length > 0 && (
             <section className="rounded-card border border-line bg-white p-5" data-testid="zincir">
               <div className="text-xl font-semibold">Zincirleme etkiler</div>
-              <ul className="mt-2 space-y-1.5 text-lg">{eco.now.chains.slice(0, 6).map((c, i) => <li key={i} className="flex gap-2"><span className="text-rose-600">⛓</span><span>{c.note}</span></li>)}</ul>
+              <ul className="mt-2 space-y-1 text-base">{eco.now.chains.slice(0, 4).map((c, i) => <li key={i} className="flex gap-2"><span className="text-rose-600">⛓</span><span>{c.note}</span></li>)}</ul>
             </section>
           )}
         </div>
@@ -95,7 +95,7 @@ export default function AudienceDisplay({ s, org }: { s: any; org: any }) {
           {eco ? (
             <section className="rounded-card border border-line bg-white p-5" data-testid="arz-talep">
               <div className="mb-3 text-2xl font-semibold">Arz ve talep (dönem {eco.period})</div>
-              <div className="space-y-4">{resources.map((r) => <SupplyBar key={r.key} r={r} prev={prevRes(r.key)} />)}</div>
+              <div className="space-y-3">{resources.map((r) => <SupplyBar key={r.key} r={r} prev={prevRes(r.key)} />)}</div>
             </section>
           ) : <section className="rounded-card border border-line bg-white p-5 text-xl text-muted">Bu senaryoda kaynak ekonomisi tanımlı değil.</section>}
           {eco && eco.now.investments.length > 0 && (
@@ -153,10 +153,10 @@ export default function AudienceDisplay({ s, org }: { s: any; org: any }) {
               <section key={g} className="rounded-card border border-line bg-white p-4">
                 <div className="text-xl font-semibold">{GROUP_LABELS[g]}</div>
                 <ul className="mt-1 space-y-1">
-                  {list.slice(0, 7).map((i) => (
-                    <li key={i.key} className="flex items-baseline justify-between gap-2 text-base">
-                      <span className="min-w-0">{i.label}{i.assumption ? <span className="ml-1 rounded bg-amber-100 px-1 text-xs text-amber-900">varsayım</span> : i.source && !i.computed ? <span className="ml-1 rounded bg-sky-100 px-1 text-xs text-sky-900" title={i.source}>kaynaklı</span> : i.computed ? <span className="ml-1 rounded bg-slate-100 px-1 text-xs">model</span> : null}</span>
-                      <span className="flex-none tabular-nums">{fmt(i.value)} <span className="text-xs text-muted">{i.unit}</span> {i.delta !== 0 && <Delta v={i.delta} />}</span>
+                  {list.slice(0, 6).map((i) => (
+                    <li key={i.key} className="border-b border-line/60 pb-1 last:border-0">
+                      <div className="truncate text-sm text-slate-600" title={i.source || i.note || i.label}>{i.label}{i.computed ? <span className="ml-1 rounded bg-slate-100 px-1 text-[11px]">model</span> : i.assumption ? <span className="ml-1 rounded bg-amber-100 px-1 text-[11px] text-amber-900">varsayım</span> : i.source ? <span className="ml-1 rounded bg-sky-100 px-1 text-[11px] text-sky-900">kaynaklı</span> : null}</div>
+                      <div className="flex items-baseline justify-end gap-1.5 tabular-nums"><span className="text-lg font-semibold">{fmt(i.value)}</span><span className="text-xs text-muted">{i.unit}</span>{i.delta !== 0 && <Delta v={i.delta} />}</div>
                     </li>
                   ))}
                 </ul>
@@ -165,7 +165,7 @@ export default function AudienceDisplay({ s, org }: { s: any; org: any }) {
           </div>
         )}
       </div>
-      {eco && <footer className="border-t border-line bg-white px-6 py-2 text-center text-sm text-muted">Değerler simülasyon modeline göre hesaplanır. “Kaynaklı” değerler {eco.eco.reference_year || ''} referans yılı resmi verilerine dayanır; “varsayım” ve “model” değerleri gerçek ölçüm değildir.</footer>}
+      {eco && <footer className="border-t border-line bg-white px-6 py-2 text-center text-sm text-muted">Değerler simülasyon modeline göre hesaplanır. “Kaynaklı” değerler {eco.eco.reference_year || ''} referans yılı resmi verilerine dayanır. “Model” değerleri simülasyonda hesaplanır, “varsayım” değerleri tahmindir; ikisi de gerçek ölçüm değildir.</footer>}
     </div>
   );
 }

@@ -299,7 +299,7 @@ export function nextRisks(eco: Economy | undefined, events: EconEvent[], period:
   }
   for (const i of nxt.investments.filter((x) => x.ready_period === period + 1)) out.push(`${i.label} sonraki dönemde devreye giriyor.`);
   for (const ev of events) for (const e of ev.effects) if (e.duration && ev.period + num(e.delay) + e.duration === period + 1 && (e.op === 'import' || e.op === 'storage'))
-    out.push(`${(e as any).resource} için geçici ${e.op === 'import' ? 'ithalat' : 'depo çekişi'} sonraki dönemde bitiyor.`);
+    out.push(`${eco?.resources.find((r) => r.key === (e as any).resource)?.label || (e as any).resource} için geçici ${e.op === 'import' ? 'ithalat' : 'depo çekişi'} sonraki dönemde bitiyor.`);
   return out;
 }
 

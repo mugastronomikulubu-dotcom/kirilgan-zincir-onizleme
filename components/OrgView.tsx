@@ -129,7 +129,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
           </div>
           <div className="text-right">
             {org.session.stage_status === 'open' && ps && <Countdown key={ps.deadline + ps.now} deadline={ps.deadline} serverNow={ps.now} pausedSec={ps.status === 'paused' ? ps.paused_remaining_sec : null} />}
-            {ps && ps.stage_index >= 0 && <div className="text-xs text-muted">{stageLabel(ps.stage_index, ps.stage_count, ps.stage_types).split(':')[0]}</div>}
+            {ps && ps.stage_index >= 0 && <div className="whitespace-nowrap text-xs text-muted">{stageLabel(ps.stage_index, ps.stage_count, ps.stage_types).split(':')[0]}</div>}
           </div>
         </div>
       </header>
@@ -340,7 +340,10 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
               {org.subsector.profile.notes && <div><dt className="text-xs font-semibold text-accent-700">Notlar</dt><dd>{org.subsector.profile.notes}</dd></div>}
             </dl>
           )}
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{myActs.map((a) => <ActivityRow key={a.key} a={a} eco={eco} />)}</div>
+          {isLeader ? (
+            <details><summary className="cursor-pointer text-sm text-brand-600">Faaliyetleri göster ({myActs.length}; kısıtlı: {myActs.filter((a) => a.limited_by).length})</summary>
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">{myActs.map((a) => <ActivityRow key={a.key} a={a} eco={eco} />)}</div></details>
+          ) : <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{myActs.map((a) => <ActivityRow key={a.key} a={a} eco={eco} />)}</div>}
           {myActs.length === 0 && <p className="text-sm text-muted">Bu alt sektöre bağlı üretim faaliyeti tanımlanmamış.</p>}
           <details className="mt-2 text-sm"><summary className="cursor-pointer text-brand-600">Ülke arz–talep dengesi</summary>
             <table className="mt-1 w-full text-xs"><thead><tr className="text-left text-muted"><th>Kaynak</th><th className="text-right">Arz</th><th className="text-right">Talep</th><th className="text-right">Denge</th></tr></thead>

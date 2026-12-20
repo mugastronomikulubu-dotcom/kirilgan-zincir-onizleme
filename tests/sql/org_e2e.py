@@ -329,6 +329,20 @@ rec('Ortak karar gelmezse süre dolunca 5 aktöre varsayılan seçenek uygulanı
 ls = N("get_org_state(%s)" % lit(lt['uretici']))
 rec('Lider ekranında karar geçmişi (k1) görünüyor', any(h['stage_key'] == 'k1' and h['decision'] for h in ls['history']), ls['history'][:2])
 
+# ---------- 10. Arayüz için eklenen alanlar ----------
+st = N("get_org_state(%s)" % lit(first['uretici']))
+rec('Alt sektör ekranı seçenekleri ayrıntı, ekonomi etkisi ve yönetişimle alır', len(st['options']) >= 4 and all('details' in o and 'econ' in o for o in st['options']), len(st['options']))
+e = err(lambda: N("admin_public_org(%s)" % lit(sess)))
+rec('admin_public_org anonim kullanıcıya kapalı', e and 'permission denied' in e, e)
+ap = json.loads(q("select admin_public_org(%s)::text" % lit(sess), 'admin'))
+rec('admin_public_org yönetici için seyirci özetini döndürür', ap and ap['org_enabled'] and len(ap['decisions']) >= 5, len(ap['decisions']) if ap else None)
+pub = N("get_public_org(%s)" % lit(slug))
+rec('Seyirci verisinde kararlar seçenek başlığı ve onay durumlarıyla yer alır (adsız)', pub['decisions'] and all('title' in d and 'approvals' in d and 'submitted_by' not in d for d in pub['decisions']), pub['decisions'][:1])
+rec('Seyirci verisinde rol adları var', set(pub['role_names']) == set(R), pub['role_names'])
+A("update sessions set scenario = jsonb_set(scenario, '{organization,public_decisions}', 'false') where id=%s" % lit(sess))
+rec('Yönetici kararları seyirciden gizleyebilir (public_decisions=false)', N("get_public_org(%s)" % lit(slug))['decisions'] == [])
+A("update sessions set scenario = scenario #- '{organization,public_decisions}' where id=%s" % lit(sess))
+
 out = dict(total=len(results), passed=sum(1 for r in results if r[1]), failed=[r for r in results if not r[1]], results=results)
 json.dump(out, open(sys.argv[3], 'w'), ensure_ascii=False, indent=1)
 print('\nTOPLAM %d, BAŞARILI %d, BAŞARISIZ %d' % (out['total'], out['passed'], len(out['failed'])))

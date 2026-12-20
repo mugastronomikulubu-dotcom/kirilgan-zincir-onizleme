@@ -26,7 +26,7 @@ export default function OrgLivePanel({ sessionId, sc }: { sessionId: string; sc:
       c.from('sessions').select('id,leader_assessment_open,status,current_stage,mode,simulation_id').eq('id', sessionId).single(),
       c.from('groups').select('id,role,code,leader_code,leader_code_active,leader_participant_id,leader_login_id').eq('session_id', sessionId),
       c.from('subsectors').select('*').eq('session_id', sessionId).order('sort'),
-      c.from('participants').select('id,display_name,kind,active,subsector_id,group_id,last_seen,created_at').eq('session_id', sessionId),
+      c.from('participants').select('id,display_name,kind,active,subsector_id,group_id,last_seen').eq('session_id', sessionId),
       c.from('leader_answers').select('*').eq('session_id', sessionId),
       c.from('leader_assignments').select('*').eq('session_id', sessionId).order('assigned_at'),
       c.from('sub_proposals').select('*').eq('session_id', sessionId).order('created_at'),
