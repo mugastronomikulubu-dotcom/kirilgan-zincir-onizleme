@@ -1,0 +1,2968 @@
+{
+  "title": "Kırılgan Zincir: Gıda, İklim ve Ortak Karar Simülasyonu",
+  "purpose": "Katılımcıların iklim kaynaklı bir gıda krizinde farklı paydaşların çıkarlarını, bilgi asimetrisini ve kararların birbirine bağlılığını deneyimleyerek, ortak yarar ile grup çıkarı arasında denge kurmayı ve kriz yönetiminde iş birliğinin önemini öğrenmesi.",
+  "intro": "Varsel Cumhuriyeti, son kırk yılın en kurak dönemine giriyor. Beş paydaş grubu olarak bir yıla yayılan beş kriz aşamasında karar vereceksiniz. Her kararın hem kendi grubunuzu hem de ülkenin ortak göstergelerini etkilediğini, önceki kararların sonraki aşamalardaki koşulları ve seçenekleri değiştirdiğini unutmayın.",
+  "roles": {
+    "uretici": {
+      "name": "Üretici",
+      "description": "Tahıl, baklagil ve hayvancılık üreticileri ile kooperatifleri temsil eder.",
+      "responsibilities": "Üretim, su ve girdi kullanımı, ürün deseni ve satış kararları."
+    },
+    "tedarikci": {
+      "name": "Tedarikçi",
+      "description": "Toptancıları, lisanslı depoları, soğuk zinciri ve lojistik şirketlerini temsil eder.",
+      "responsibilities": "Depolama, taşıma, dağıtım önceliği ve stok yönetimi kararları."
+    },
+    "isletme": {
+      "name": "Gıda İşletmesi",
+      "description": "Un, makarna, süt ve yağ sanayisini, fırınları ve market tedarikçilerini temsil eder.",
+      "responsibilities": "Üretim kapasitesi, ham madde, fiyatlama ve istihdam kararları."
+    },
+    "kamu": {
+      "name": "Kamu",
+      "description": "Tarım, Ticaret, Hazine ve Su İşleri kurumlarını temsil eder.",
+      "responsibilities": "Su paylaşımı, stok, ticaret, destek ve düzenleme kararları; diğer grupların taleplerini onaylama."
+    },
+    "tuketici": {
+      "name": "Tüketici",
+      "description": "Haneleri, tüketici derneklerini ve mahalle dayanışma ağlarını temsil eder.",
+      "responsibilities": "Hane tüketimi, dayanışma, kamuoyu baskısı ve savunuculuk kararları."
+    }
+  },
+  "scoring": {
+    "indicators": [
+      {
+        "key": "arz",
+        "label": "Gıda arzı",
+        "initial": 62,
+        "weight": 1
+      },
+      {
+        "key": "erisim",
+        "label": "Gıdaya erişim",
+        "initial": 66,
+        "weight": 1
+      },
+      {
+        "key": "ekonomi",
+        "label": "Ekonomik denge",
+        "initial": 64,
+        "weight": 1
+      },
+      {
+        "key": "sureklilik",
+        "label": "Üretim ve tedarik sürekliliği",
+        "initial": 68,
+        "weight": 1
+      },
+      {
+        "key": "dayaniklilik",
+        "label": "Sistem dayanıklılığı",
+        "initial": 58,
+        "weight": 1
+      }
+    ],
+    "criteria": [
+      {
+        "key": "ortak_cikar",
+        "label": "Ortak çıkarı gözetme",
+        "weight": 1.5
+      },
+      {
+        "key": "isbirligi",
+        "label": "Diğer paydaşlarla iş birliği",
+        "weight": 1.2
+      },
+      {
+        "key": "kriz_yonetimi",
+        "label": "Kriz yönetimi",
+        "weight": 1
+      },
+      {
+        "key": "kaynak",
+        "label": "Kaynakların sorumlu kullanımı",
+        "weight": 1
+      },
+      {
+        "key": "uzun_vade",
+        "label": "Uzun vadeli düşünme",
+        "weight": 1
+      },
+      {
+        "key": "diger_etki",
+        "label": "Kararların diğer gruplara etkisi",
+        "weight": 1
+      },
+      {
+        "key": "butunluk",
+        "label": "Gıda sisteminin bütünlüğüne katkı",
+        "weight": 1
+      }
+    ]
+  },
+  "settings": {
+    "default_duration_sec": 540,
+    "approval_duration_sec": 150,
+    "timeout_behavior": "none",
+    "approval_timeout_behavior": "reject",
+    "auto_close_on_timeout": false
+  },
+  "stages": [
+    {
+      "key": "s0",
+      "title": "Başlangıç: Varsel Cumhuriyeti ve yaklaşan kriz",
+      "type": "intro",
+      "duration_sec": 600,
+      "public_text": "VARSEL CUMHURİYETİ\nVarsel, 40 milyon nüfuslu, orta gelirli bir ülkedir. Nüfusun %38'i kırsalda yaşar; tarım, istihdamın %21'ini ve ekonominin %9'unu oluşturur. Ülkenin tahıl ambarı olan Doğu Ovası buğday, arpa ve mısır üretir; batı kıyılarında meyve-sebze ve zeytin, iç bölgelerde baklagil ve hayvancılık öne çıkar.\n\nGIDA SİSTEMİ\nVarsel temel tahılda büyük ölçüde kendine yeter, ancak gübrenin %70'ini, hayvan yeminin %40'ını ve bitkisel yağın yarısını ithal eder. Gıda; binlerce küçük üretici, birkaç büyük toptancı ve lojistik şirketi, un-makarna-süt sanayisi ve zincir marketler aracılığıyla tüketiciye ulaşır. Kamu, stratejik tahıl stoku, tarımsal destekler, su yönetimi ve piyasa düzenlemesinden sorumludur. Hanelerin üçte biri gelirinin yarısından fazlasını gıdaya harcar.\n\nMEVCUT KOŞULLAR\nSon üç yıldır yağışlar ortalamanın altında. Barajların ortalama doluluğu %31, yeraltı suyu seviyesi düşüyor. Enerji ve gübre fiyatları bir yılda %60 arttı; tarımsal kredi faizleri yüksek. Ülkenin gıda sistemi şu an çalışıyor, ancak her halkası gerilmiş durumda.\n\nYAKLAŞAN KRİZ\nMeteoroloji, bu baharın son 40 yılın en kurak dönemi olacağını açıkladı. Kuraklık; hasadı, su paylaşımını, gıda fiyatlarını, tedarik zincirini ve hanelerin gıdaya erişimini art arda etkileyebilecek bir kriz zincirini başlatmak üzere.\n\nSİMÜLASYONUN AMACI VE İŞLEYİŞİ\nBeş paydaş grubu olarak (Üretici, Tedarikçi, Gıda İşletmesi, Kamu, Tüketici) yaklaşık bir yıla yayılan beş kriz aşamasında karar vereceksiniz. Her aşamada:\n• Ortak ekranda krizin yeni gelişmesini okuyacaksınız.\n• Kendi ekranınızda yalnızca grubunuzun bildiği özel bilgileri göreceksiniz.\n• Grubunuzla tartışıp temsilciniz aracılığıyla bir karar göndereceksiniz.\n• Bazı kararlar başka bir grubun onayını gerektirir; onay talebi o grubun ekranına düşer.\nKararlarınız ülkenin beş ortak göstergesini (gıda arzı, gıdaya erişim, ekonomik denge, üretim-tedarik sürekliliği, sistem dayanıklılığı) ve grubunuzun katkı puanını etkiler. Önceki kararlar sonraki aşamaların koşullarını, yaşanacak gelişmeleri ve önünüze gelecek seçenekleri değiştirir.\nHiçbir seçenek tek başına doğru değildir. Kendi grubunuzun çıkarı ile ülkenin ortak yararı arasında denge kurmanız beklenir.\n\nBu bölümde karar alınmayacak. Rolünüzü, özel bilgilerinizi ve diğer grupların çıkarlarını grubunuzla konuşun.",
+      "private_info": {
+        "uretici": "Grubunuz Doğu Ovası'ndaki tahıl üreticilerini, iç bölgelerdeki baklagil üreticilerini ve hayvancıları temsil ediyor. Üyelerinizin yaklaşık %40'ı gübre ve mazot borcu nedeniyle sıkışık; vadeler Haziran'da doluyor. Önceliğiniz üretimi ve geçiminizi sürdürmek; ancak ülkenin temel gıdası da büyük ölçüde sizin tarlalarınızdan çıkıyor.",
+        "tedarikci": "Grubunuz toptancıları, lisanslı depoları, soğuk zinciri ve kara-demiryolu lojistiğini temsil ediyor. Depolarınızın %45'i boş, enerji faturalarınız bir yılda %70 arttı. Kârlılığınız alım-satım zamanlamasına ve taşıma maliyetine bağlı. Zincirin ortasında durduğunuz için hem üreticiden hem işletmeden baskı görürsünüz.",
+        "isletme": "Grubunuz un, makarna, süt ve yağ sanayisini, fırınları ve zincir marketlerin tedarikçilerini temsil ediyor. Un ve yağ sözleşmelerinizin çoğu 10 hafta içinde bitiyor. Hissedarlarınız kârlılık beklerken tüketiciler ve kamu fiyatlarınızı yakından izliyor. Ar-Ge biriminiz yerli baklagil bazlı ürünler üzerinde çalışıyor.",
+        "kamu": "Grubunuz Tarım ve Orman, Ticaret, Hazine ve Su İşleri kurumlarını temsil ediyor. Stratejik buğday stoku yaklaşık 4,5 aylık tüketimi karşılıyor. Tarımsal destek bütçesinin %30'u yılın başında kullanıldı. Seçimlere 14 ay var. Kararlarınız hem bütçeyi hem de diğer dört grubun hareket alanını belirler.",
+        "tuketici": "Grubunuz haneleri, tüketici derneklerini ve mahalle dayanışma ağlarını temsil ediyor. Hanelerin üçte biri gelirinin yarısından fazlasını gıdaya harcıyor. Sosyal medyada kıtlık söylentileri dolaşıyor. Elinizde ekonomik bir güç (alım tercihleri) ve toplumsal bir güç (örgütlenme, kamuoyu) var."
+      },
+      "decisions": {},
+      "conditional_texts": []
+    },
+    {
+      "key": "s1",
+      "title": "1. Kriz aşaması: Kurak baharın erken uyarıları",
+      "type": "decision",
+      "duration_sec": 540,
+      "public_text": "Nisan sonu. Meteoroloji son üç ayın yağışının ortalamanın %35 altında kaldığını açıkladı. Barajların doluluğu %31; Doğu Ovası'nda toprak nemi kritik seviyede. Buğday ekili alanların üçte birinde çimlenme ve gelişme sorunu bildiriliyor.\n\nHenüz raflarda eksiklik yok. Ancak vadeli piyasada buğday fiyatı bir ayda %18 yükseldi, gübre ise ithal doğalgaza bağlı olduğu için pahalılığını koruyor. Sosyal medyada “un bitecek” söylentileri yayılıyor.\n\nHükümet resmî bir kriz ilan etmedi. Hasattan önceki bu dönemde alınacak kararlar, krizin ne kadar derinleşeceğini belirleyecek. Herkesin aynı anda kendi riskini azaltmaya çalışması bütün zinciri daha kırılgan hâle getirebilir.",
+      "private_info": {
+        "uretici": "Kooperatif kayıtlarına göre ekili alanın %22'sinde ciddi verim kaybı bekleniyor. Kuyu suyu kullanan üyeleriniz yeraltı suyunun bir yılda 12 metre düştüğünü söylüyor. Bir ihracat firması nohut ve mercimek için iç piyasanın %30 üzerinde peşin alım teklif ediyor.",
+        "tedarikci": "Yabancı bir tüccar, depodaki tahıl stokunuzun yarısını iç piyasanın %15 üzerinde bir fiyatla peşin almak istiyor. Büyük alıcılar fiyatların düşmesini beklediği için uzun vadeli sözleşme yapmaktan kaçınıyor.",
+        "isletme": "Perakende zincirleri fiyat artışını raflara yansıtmanıza direniyor ve raf alanınızı azaltmakla tehdit ediyor. Ar-Ge biriminiz baklagil unu içeren ekmek ve makarna reçeteleri için hazırlığını tamamladı.",
+        "kamu": "Meteoroloji kurumunun henüz açıklanmayan projeksiyonuna göre yaz boyunca kayda değer yağış beklenmiyor. Stratejik stoku piyasaya sürmek fiyatları hemen yatıştırır, ancak sonraki şoklara karşı tamponunuzu eritir.",
+        "tuketici": "Tüketici derneklerinin elinde, kooperatiflerle ortak alım için kullanılabilecek 200 mahallelik bir gönüllü ağı var. Dar gelirli hanelerde gıda harcaması son altı ayda %20 arttı."
+      },
+      "decisions": {
+        "uretici": {
+          "prompt": "Kurak bir sezon kapıda. Ekim planınızı ve sınırlı suyunuzu nasıl yöneteceksiniz?",
+          "options": [
+            {
+              "key": "s1_uretici_1",
+              "title": "Su isteyen tahılı bırakıp ihracat baklagillerine geç",
+              "description": "Sulama gerektiren buğday ve mısır alanlarını azaltıp ihracat firmasının yüksek fiyat teklif ettiği nohut ve mercimeğe yönelmek. Ürünün büyük kısmı peşin sözleşmeyle yurt dışına satılır.",
+              "rationale": "Borç baskısı altındaki üreticinin nakit ihtiyacını karşılamak, kuraklık riskini daha az su isteyen ve daha değerli ürünlere kaydırmak.",
+              "implementation": "İhracat sözleşmesinin bu ay imzalanması, tohum değişimi ve ekim takviminin üç hafta içinde yeniden planlanması gerekir. Karar her üreticinin kendi tarlasında uygulanır; başka bir grubun onayı gerekmez.",
+              "advantages": "Peşin ödeme sayesinde borçlar çevrilir. Baklagiller daha az su ister, döviz geliri artar.",
+              "risks": "İç piyasada buğday ve yem arzı azalır; ürün yurt dışına gittiği için iç fiyatlara katkısı olmaz. İhracat firması sezon ortasında fiyatı düşürmek isteyebilir.",
+              "requirements": "İhracat firmasının sözleşme teminatı ve sertifikalı baklagil tohumu.",
+              "short_term": "Üretici gelirleri artar, borç baskısı hafifler. Buğday vadeli fiyatları daha da yükselebilir.",
+              "long_term": "Temel tahıl üretimi daralır; ülke tahılda ithalata daha bağımlı hâle gelebilir.",
+              "effects_on_others": "Tedarikçi ve gıda işletmeleri yurt içinde hammadde bulmakta zorlanır; kamu ithalat baskısıyla karşılaşır.",
+              "stability_note": "Arzı azaltır, ekonomiyi kısa vadede destekler.",
+              "country_effects": {
+                "arz": -4,
+                "ekonomi": 3,
+                "sureklilik": -2,
+                "dayaniklilik": 1
+              },
+              "group_scores": {
+                "ortak_cikar": -2,
+                "kaynak": 2,
+                "uzun_vade": -1,
+                "diger_etki": -3
+              },
+              "approval": null
+            },
+            {
+              "key": "s1_uretici_2",
+              "title": "Kamu destekli damla sulamaya geçiş",
+              "description": "Buğday ve temel ürünleri korurken sulamayı damla sistemine çevirmek. Maliyetin %60'ı kamu hibesiyle, %40'ı üretici katkısıyla karşılanır.",
+              "rationale": "Temel ürünlerde üretimi sürdürmek, su kaybını azaltmak ve gelecek sezonlara yatırım yapmak.",
+              "implementation": "Kamunun hibe programını onaylaması ve hızlı ihale yapması gerekir. Kurulum 4–6 hafta sürer; bu sezon ancak alanların yarısında devreye girebilir.",
+              "advantages": "Aynı suyla daha fazla alan sulanır, ürün deseni korunur ve kalıcı bir altyapı kazanılır.",
+              "risks": "Üretici katkı payı zaten yüksek olan borçluluğu artırır. Kurulum gecikirse bu sezon fayda sınırlı kalır. Kamu bütçesine yük getirir.",
+              "requirements": "Kamunun hibe onayı ve bütçesi; tedarikçilerin ekipman lojistiği.",
+              "short_term": "Verim kaybı sınırlanır ama tamamen önlenmez; nakit sıkışıklığı sürer.",
+              "long_term": "Su kullanımı kalıcı olarak azalır, sonraki kuraklıklara dayanıklılık artar.",
+              "effects_on_others": "Kamu bütçesi daralır. Tedarikçilere ve işletmelere daha düzenli tahıl akışı sağlar.",
+              "stability_note": "Süreklilik ve dayanıklılığı güçlendirir.",
+              "country_effects": {
+                "arz": 2,
+                "sureklilik": 3,
+                "dayaniklilik": 4,
+                "ekonomi": -2
+              },
+              "group_scores": {
+                "ortak_cikar": 3,
+                "isbirligi": 3,
+                "uzun_vade": 4,
+                "kaynak": 2
+              },
+              "approval": {
+                "required_roles": [
+                  "kamu"
+                ],
+                "request_text": "Üretici grubu, damla sulamaya geçiş için maliyetin %60'ını karşılayacak bir kamu hibesi istiyor. Bu desteği onaylıyor musunuz?",
+                "on_reject": {
+                  "type": "fallback",
+                  "option_key": "s1_uretici_3"
+                }
+              }
+            },
+            {
+              "key": "s1_uretici_3",
+              "title": "Kooperatifle ortak ekipman, tohum ve sulama sırası",
+              "description": "Üreticilerin traktör, tohum ve depolarını kooperatif aracılığıyla paylaşması. Ekim alanları korunur; kıt su tarlalar arasında sırayla dağıtılır.",
+              "rationale": "Maliyeti bölüşerek üretimi sürdürmek ve tek tek üreticilerin iflasını önlemek.",
+              "implementation": "Kooperatif yönetiminin iki hafta içinde ortak plan çıkarması ve üreticilerin karar yetkisinin bir kısmını kooperatife devretmesi gerekir.",
+              "advantages": "Kamu kaynağı gerektirmez; maliyetler %15–20 düşer; dayanışma güçlenir.",
+              "risks": "Sulama sırası anlaşmazlık doğurabilir; büyük üreticiler katılmak istemeyebilir. Verim kaybının önemli kısmı sürer.",
+              "requirements": "Kooperatif yönetiminin koordinasyonu ve üyeler arası güven.",
+              "short_term": "Maliyetler bir miktar düşer, üretim kısmen korunur.",
+              "long_term": "Kooperatif kapasitesi güçlenir; sonraki krizlerde ortak hareket etmek kolaylaşır.",
+              "effects_on_others": "Tedarikçiler daha toplu ve öngörülebilir ürün alır.",
+              "stability_note": "Ilımlı olumlu etki.",
+              "country_effects": {
+                "arz": 1,
+                "sureklilik": 2,
+                "dayaniklilik": 2
+              },
+              "group_scores": {
+                "isbirligi": 3,
+                "kaynak": 2,
+                "ortak_cikar": 2,
+                "kriz_yonetimi": 1
+              },
+              "approval": null
+            }
+          ]
+        },
+        "tedarikci": {
+          "prompt": "Hasat beklentisi düşerken stok ve satın alma stratejiniz ne olacak?",
+          "options": [
+            {
+              "key": "s1_tedarikci_1",
+              "title": "Stoğun yarısını yabancı tüccara peşin sat",
+              "description": "Depodaki tahıl stokunun yarısını iç piyasanın %15 üzerinde fiyat teklif eden yabancı tüccara peşin satmak.",
+              "rationale": "Artan enerji maliyetleri karşısında nakit yaratmak ve fiyat riskini devretmek.",
+              "implementation": "Sözleşme hemen imzalanabilir; ihracat lisansınız var. Kamu ihracata kısıtlama getirmediği sürece engel yoktur.",
+              "advantages": "Anında nakit girer, enerji borçları kapanır, fiyat riskinden kurtulursunuz.",
+              "risks": "Yurt içi stok azalır. Kamu ileride ihracat yasağı getirirse itibarınız zarar görür; yerli alıcılarla ilişkiniz bozulabilir.",
+              "requirements": "Ek bir şey gerekmez; mevcut lisans yeterlidir.",
+              "short_term": "Şirketin likiditesi rahatlar; piyasada stok azaldığı algısı fiyatları yukarı iter.",
+              "long_term": "Kriz derinleşirse elinizde satacak ürün kalmaz, zincirdeki rolünüz zayıflar.",
+              "effects_on_others": "İşletmeler ve tüketiciler daha yüksek fiyatla karşılaşır; kamu stok açığını kapatmak zorunda kalabilir.",
+              "stability_note": "Arzı ve erişimi azaltır.",
+              "country_effects": {
+                "arz": -4,
+                "erisim": -2,
+                "ekonomi": 2
+              },
+              "group_scores": {
+                "ortak_cikar": -4,
+                "diger_etki": -3,
+                "butunluk": -2,
+                "kaynak": 1
+              },
+              "approval": null
+            },
+            {
+              "key": "s1_tedarikci_2",
+              "title": "Üreticilerle hasat öncesi ön alım sözleşmesi",
+              "description": "Üreticilere şimdiden avans ödeyerek hasadın bir kısmını sabit fiyatla satın almak.",
+              "rationale": "Gelecek aylarda arzı güvenceye almak ve fiyat dalgalanmalarına karşı korunmak.",
+              "implementation": "Üretici temsilcileriyle fiyat ve miktar üzerinde anlaşılması ve avans için banka kredisi kullanılması gerekir.",
+              "advantages": "Tedarik güvencesi sağlar, üreticiye nakit akar, zincirde güven oluşur.",
+              "risks": "Hasat beklenenden kötü olursa sözleşmeler yerine getirilemeyebilir. Fiyatlar daha da artarsa üreticiler sözleşmeden kaçmak isteyebilir. Kredi maliyeti vardır.",
+              "requirements": "Üretici grubunun onayı ve banka kredisi.",
+              "short_term": "Üreticilerin borç baskısı hafifler; sizin nakit çıkışınız artar.",
+              "long_term": "Uzun vadeli tedarik ilişkileri kurulur, zincir daha öngörülebilir olur.",
+              "effects_on_others": "Üreticiyi rahatlatır; işletmelerin hammadde planlamasını kolaylaştırır.",
+              "stability_note": "Sürekliliği güçlendirir.",
+              "country_effects": {
+                "sureklilik": 4,
+                "arz": 2,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "isbirligi": 4,
+                "ortak_cikar": 3,
+                "uzun_vade": 2
+              },
+              "approval": {
+                "required_roles": [
+                  "uretici"
+                ],
+                "request_text": "Tedarikçi grubu, hasattan önce avans ödeyerek ürününüzün bir kısmını sabit fiyatla almayı öneriyor. Kabul ediyor musunuz?",
+                "on_reject": {
+                  "type": "revote"
+                }
+              }
+            },
+            {
+              "key": "s1_tedarikci_3",
+              "title": "Depo enerjisini düşür, stok devrini hızlandır",
+              "description": "Soğuk depoların bir kısmını kapatmak, çatılara güneş paneli kiralamak, stokları daha hızlı devretmek ve dağıtım rotalarını birleştirmek.",
+              "rationale": "Maliyet baskısını kendi verimlilik önlemlerinizle azaltmak ve kimseye bağımlı olmamak.",
+              "implementation": "Teknik ekip üç haftada uygular. Bazı hassas ürünlerin depolanması azalır.",
+              "advantages": "Enerji maliyeti yaklaşık %25 düşer; dış onay gerekmez.",
+              "risks": "Taze ürün depolama kapasitesi azalır, kayıplar artabilir. Tedarik güvencesi sağlamaz.",
+              "requirements": "Şirket içi yatırım bütçesi.",
+              "short_term": "Maliyetler düşer; fiyatlar biraz dengelenir.",
+              "long_term": "Enerji dayanıklılığı artar ama tedarik riski yerinde kalır.",
+              "effects_on_others": "Taze ürün tedarikinde aksama işletmeleri etkileyebilir.",
+              "stability_note": "Ekonomiyi destekler, erişimi hafifçe zayıflatabilir.",
+              "country_effects": {
+                "ekonomi": 2,
+                "sureklilik": 1,
+                "erisim": -1,
+                "dayaniklilik": 1
+              },
+              "group_scores": {
+                "kaynak": 3,
+                "kriz_yonetimi": 1
+              },
+              "approval": null
+            }
+          ]
+        },
+        "isletme": {
+          "prompt": "Hammadde maliyetleri yükselirken üretim ve fiyat politikanızı nasıl belirleyeceksiniz?",
+          "options": [
+            {
+              "key": "s1_isletme_1",
+              "title": "Fiyatları hemen %15 artır, kâr marjını koru",
+              "description": "Maliyet artışını tamamen ürün fiyatlarına yansıtmak.",
+              "rationale": "Şirketin finansal sağlığını korumak, hammadde alım gücünü ve istihdamı sürdürmek.",
+              "implementation": "Perakende zincirleriyle yeni fiyat listesi üzerinde anlaşmak gerekir; bazı zincirler raf alanını azaltmakla tehdit ediyor.",
+              "advantages": "Kâr korunur; hammadde alım gücü sürer.",
+              "risks": "Talep düşer; tüketici tepkisi ve kamu denetimi gündeme gelebilir; enflasyon beklentisini besler.",
+              "requirements": "Perakende zincirlerinin yeni fiyatları kabul etmesi.",
+              "short_term": "Şirket kârlılığı korunur; dar gelirli haneler alımlarını azaltır.",
+              "long_term": "Marka güveni zedelenir; kamu fiyat müdahalesi riski artar.",
+              "effects_on_others": "Tüketicinin erişimi zayıflar; kamu üzerinde fiyat denetimi baskısı oluşur.",
+              "stability_note": "Erişimi zayıflatır.",
+              "country_effects": {
+                "erisim": -4,
+                "ekonomi": 2
+              },
+              "group_scores": {
+                "ortak_cikar": -3,
+                "diger_etki": -3,
+                "kaynak": 1
+              },
+              "approval": null
+            },
+            {
+              "key": "s1_isletme_2",
+              "title": "Temel gıdalara odaklan, lüks ürün hatlarını durdur",
+              "description": "Kapasiteyi ekmek, makarna, bulgur ve bakliyata kaydırmak; katma değeri yüksek ama temel olmayan ürünleri geçici olarak durdurmak.",
+              "rationale": "Krizde temel ihtiyaçları karşılayarak pazar payı ve toplumsal meşruiyet kazanmak.",
+              "implementation": "Üretim hattı değişikliği iki hafta sürer. Temel ürünlerin kâr marjı düşüktür.",
+              "advantages": "Temel gıda arzı güçlenir; tüketici güveni ve kamu ile ilişki iyileşir.",
+              "risks": "Şirket gelirleri düşer; durdurulan hatlarda işten çıkarma gerekebilir; ihracat pazarları kaybedilebilir.",
+              "requirements": "Yeterli un ve bakliyat tedariki; bu da tedarikçilere bağımlılığınızı artırır.",
+              "short_term": "Raflarda temel ürün bolluğu olur; şirket kârı düşer.",
+              "long_term": "Kriz boyunca pazar konumunuz güçlenebilir ama finansal tamponunuz incelir.",
+              "effects_on_others": "Tüketiciler rahatlar; tedarikçilerden temel hammadde talebi artar.",
+              "stability_note": "Arz ve erişimi güçlendirir.",
+              "country_effects": {
+                "arz": 3,
+                "erisim": 2,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "ortak_cikar": 3,
+                "butunluk": 3,
+                "kriz_yonetimi": 1
+              },
+              "approval": null
+            },
+            {
+              "key": "s1_isletme_3",
+              "title": "Yerli baklagille reçete dönüşümü başlat",
+              "description": "Buğday unu oranını düşürüp yerli nohut ve mercimek unu içeren ekmek ve makarna geliştirmek.",
+              "rationale": "Pahalı ve riskli hammaddeye bağımlılığı azaltmak, yeni bir ürün alanı yaratmak.",
+              "implementation": "6–8 haftalık Ar-Ge ve gıda güvenliği onayı gerekir. Üreticilerden düzenli baklagil temini şarttır.",
+              "advantages": "Hammadde çeşitlenir; uzun vadede maliyet avantajı sağlar; yerli üreticiye pazar açar.",
+              "risks": "Tüketici kabulü belirsiz; ilk aylarda maliyet artar. Baklagiller ihracata giderse hammadde bulunamayabilir.",
+              "requirements": "Baklagil tedariki ve gıda güvenliği onayı.",
+              "short_term": "Ar-Ge maliyeti oluşur; raflarda henüz bir değişiklik olmaz.",
+              "long_term": "Buğday şoklarına karşı dayanıklılık artar.",
+              "effects_on_others": "Baklagil üreticilerine yeni bir yurt içi pazar açar.",
+              "stability_note": "Dayanıklılığı artırır.",
+              "country_effects": {
+                "sureklilik": 2,
+                "dayaniklilik": 3,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "uzun_vade": 4,
+                "kaynak": 2,
+                "isbirligi": 1
+              },
+              "approval": null
+            }
+          ]
+        },
+        "kamu": {
+          "prompt": "Kriz henüz ilan edilmedi. İlk politika adımınız ne olacak?",
+          "options": [
+            {
+              "key": "s1_kamu_1",
+              "title": "Stratejik buğday stokunun bir kısmını piyasaya sür",
+              "description": "Stratejik stokun %20'sini indirimli fiyatla un sanayicilerine satmak.",
+              "rationale": "Fiyat artışını ve kıtlık söylentilerini erken bastırmak, toplumsal kaygıyı yatıştırmak.",
+              "implementation": "Bakanlık kararıyla bir hafta içinde uygulanabilir.",
+              "advantages": "Fiyatlar hızla dengelenir; panik alımı önlenir; görünür bir adım atılmış olur.",
+              "risks": "Stok 3,5 aylık tüketime iner; kriz uzarsa elde tampon kalmaz. Piyasa kamu müdahalesine alışabilir.",
+              "requirements": "Stoktan çıkış kararı; un sanayicilerinin indirimi fiyatlara yansıtması.",
+              "short_term": "Un fiyatları birkaç hafta durulur.",
+              "long_term": "Sonraki şoklara karşı kırılganlık artar.",
+              "effects_on_others": "İşletmeleri ve tüketiciyi rahatlatır; tedarikçilerin elindeki stokun değeri düşer.",
+              "stability_note": "Kısa vadede olumlu, dayanıklılığı azaltır.",
+              "country_effects": {
+                "arz": 3,
+                "erisim": 3,
+                "dayaniklilik": -4
+              },
+              "group_scores": {
+                "kriz_yonetimi": 3,
+                "uzun_vade": -2,
+                "ortak_cikar": 1
+              },
+              "approval": null
+            },
+            {
+              "key": "s1_kamu_2",
+              "title": "Ulusal su tasarrufu ve sulama destek paketi",
+              "description": "Sulama hibe programı başlatmak, yeni kuyu açmayı sınırlamak ve su kullanımına kademeli kota getirmek.",
+              "rationale": "Krizin kökündeki su sorununa erkenden müdahale etmek.",
+              "implementation": "Yönetmelikle üç haftada uygulanabilir; hibe bütçesi tarım kaleminden kaydırılır.",
+              "advantages": "Uzun vadeli dayanıklılık sağlar, üretimin korunmasına yardımcı olur.",
+              "risks": "Bütçe yükü getirir. Kota kararları üreticileri kızdırabilir. Bu sezondaki etkisi sınırlıdır.",
+              "requirements": "Bütçe ve üreticilerin katılımı.",
+              "short_term": "Fiyatlarda görünür bir etki olmaz; üretici tepkileri karışıktır.",
+              "long_term": "Su kullanımı kalıcı olarak düşer, tarım daha sürdürülebilir hâle gelir.",
+              "effects_on_others": "Üreticilerin dönüşümünü destekler; kota bazı üreticilere maliyet getirir.",
+              "stability_note": "Uzun vadede istikrarı güçlendirir.",
+              "country_effects": {
+                "sureklilik": 3,
+                "dayaniklilik": 4,
+                "ekonomi": -2
+              },
+              "group_scores": {
+                "uzun_vade": 4,
+                "ortak_cikar": 3,
+                "kaynak": 2
+              },
+              "approval": null
+            },
+            {
+              "key": "s1_kamu_3",
+              "title": "İzle ve bekle: veri topla, müdahaleyi ertele",
+              "description": "Durum tespit kurulu kurmak, hasat verilerini beklemek ve bütçeyi korumak.",
+              "rationale": "Erken müdahalenin yanlış çıkma riskini ve bütçe yükünü önlemek; kaynakları ileride kullanmak üzere saklamak.",
+              "implementation": "Ek bütçe gerekmez.",
+              "advantages": "Kaynaklar korunur; yanlış alarmla piyasaya yanlış sinyal verilmez.",
+              "risks": "Kriz büyürse müdahale gecikir ve pahalılaşır; kamuya güven azalır.",
+              "requirements": "Herhangi bir kaynak gerekmez.",
+              "short_term": "Bütçe korunur, belirsizlik sürer.",
+              "long_term": "Geciken müdahale krizin derinleşmesine yol açabilir.",
+              "effects_on_others": "Diğer paydaşlar kendi başlarına hareket etmek zorunda kalır.",
+              "stability_note": "Kısa vadede bütçeyi korur, riskleri büyütür.",
+              "country_effects": {
+                "ekonomi": 2,
+                "arz": -2,
+                "dayaniklilik": -2,
+                "erisim": -1
+              },
+              "group_scores": {
+                "kriz_yonetimi": -3,
+                "kaynak": 2,
+                "ortak_cikar": -1
+              },
+              "approval": null
+            }
+          ]
+        },
+        "tuketici": {
+          "prompt": "Fiyatlar artmaya, söylentiler yayılmaya başladı. Haneler olarak nasıl hareket edeceksiniz?",
+          "options": [
+            {
+              "key": "s1_tuketici_1",
+              "title": "Hanenizi koruyun: temel gıdaları stoklayın",
+              "description": "Un, yağ ve makarna gibi ürünleri birkaç ay yetecek kadar toplu almak.",
+              "rationale": "Kendi hanesini olası yokluk ve fiyat artışından korumak.",
+              "implementation": "Her hane bireysel olarak uygular; etkisi hemen görülür.",
+              "advantages": "Alım gücü olan haneler gelecek fiyat artışlarından korunur.",
+              "risks": "Raflar boşalır, fiyatlar hızla yükselir; alım gücü olmayan haneler mağdur olur; gıda israfı artar.",
+              "requirements": "Hane bütçesi.",
+              "short_term": "Panik alımı rafları boşaltır.",
+              "long_term": "Toplumda güvensizlik ve eşitsizlik derinleşir.",
+              "effects_on_others": "İşletmelerin ve kamunun yükünü artırır; dar gelirli tüketicileri zor durumda bırakır.",
+              "stability_note": "Arzı ve erişimi bozar.",
+              "country_effects": {
+                "arz": -3,
+                "erisim": -4
+              },
+              "group_scores": {
+                "ortak_cikar": -4,
+                "diger_etki": -3,
+                "isbirligi": -1
+              },
+              "approval": null
+            },
+            {
+              "key": "s1_tuketici_2",
+              "title": "Mahalle dayanışma ağı ve kooperatiflerden ortak alım",
+              "description": "Mahallelerde ortak alım grupları kurmak, kooperatiflerden toplu ürün almak ve kırılgan hanelere öncelik vermek.",
+              "rationale": "Toplu pazarlık gücüyle fiyatları düşürmek ve kimsenin geride kalmamasını sağlamak.",
+              "implementation": "Derneklerin altyapısı ve gönüllülerle 2–3 haftada kurulur.",
+              "advantages": "Daha düşük fiyat, kırılgan hanelere destek ve kooperatiflere düzenli talep sağlar.",
+              "risks": "Gönüllü emeğine bağımlıdır; büyük ölçekte sürdürmek zordur.",
+              "requirements": "Kooperatiflerle anlaşma ve gönüllüler.",
+              "short_term": "Katılan hanelerde fiyat yükü hafifler.",
+              "long_term": "Toplumsal dayanıklılık ve tüketici örgütlülüğü artar.",
+              "effects_on_others": "Üreticilere doğrudan pazar açar; işletmelerin satışlarında hafif düşüş olabilir.",
+              "stability_note": "Erişimi destekler.",
+              "country_effects": {
+                "erisim": 3,
+                "dayaniklilik": 2
+              },
+              "group_scores": {
+                "isbirligi": 4,
+                "ortak_cikar": 3
+              },
+              "approval": null
+            },
+            {
+              "key": "s1_tuketici_3",
+              "title": "Kamudan fiyat izleme ve şeffaflık talep et",
+              "description": "Dernekler aracılığıyla kamudan fiyat izleme sistemi ve fahiş fiyat denetimi istemek; imza kampanyası başlatmak.",
+              "rationale": "Tüketiciyi fırsatçılığa karşı korumak ve kamuyu harekete geçirmek.",
+              "implementation": "Kamuoyu kampanyası ve kamu ile görüşme talebiyle yürütülür.",
+              "advantages": "Fiyat şeffaflığı sağlar, fırsatçı fiyatlamayı caydırır.",
+              "risks": "Aşırı denetim işletmeleri baskı altına alıp üretimi azaltabilir; kamu kaynağı gerektirir.",
+              "requirements": "Kamunun denetim kapasitesi.",
+              "short_term": "Fiyat artışları bir miktar yavaşlar.",
+              "long_term": "Piyasa güveni artar; ancak aşırı denetim yatırımı caydırabilir.",
+              "effects_on_others": "İşletmeler üzerinde baskı oluşturur; kamunun gündemini belirler.",
+              "stability_note": "Ilımlı olumlu etki.",
+              "country_effects": {
+                "erisim": 2,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "kriz_yonetimi": 2,
+                "diger_etki": 1,
+                "ortak_cikar": 1
+              },
+              "approval": null
+            }
+          ]
+        }
+      },
+      "conditional_texts": []
+    },
+    {
+      "key": "s2",
+      "title": "2. Kriz aşaması: Hasat kaybı ve su paylaşımı",
+      "type": "decision",
+      "duration_sec": 540,
+      "public_text": "Temmuz. Hasat sonuçları açıklandı: buğday rekoltesi geçen yıla göre %28, mısır %35 düştü. Barajların doluluğu %19'a geriledi. Üç büyük kentte planlı su kesintileri başladı.\n\nHayvancılıkta yem açığı büyüyor. Yem bulamayan üreticiler hayvanlarını satmaya başladı; et fiyatları geçici olarak düşerken süt üretimi azalıyor. Hasat sonrası tahıl alım fiyatları %25 arttı.\n\nBu aşamanın asıl sorusu şu: Kıt su ve azalan hasat kime, hangi öncelikle ve hangi bedelle paylaştırılacak? Kentlerin içme suyu, tarımın sulama suyu, hayvancılığın yemi ve tüketicinin bütçesi aynı kaynaklar için yarışıyor.",
+      "private_info": {
+        "uretici": "Yem bulunamazsa hayvancı üyeleriniz sonbaharda sürülerin yaklaşık %30'unu satmak zorunda kalacak. Su kotası uygulanırsa ilk etkilenecek yer en verimli ovalarınız.",
+        "tedarikci": "Demiryolu hattında kullanılmayan vagon kapasitesi var; karayolu taşımasına göre ton başına %30 daha ucuz, ancak teslim süresi daha uzun.",
+        "isletme": "Un stoklarınız yaklaşık 6 hafta yetiyor. Kamu, fiyatlarını sabitleyen işletmelere vergi indirimi vermeyi tartışıyor.",
+        "kamu": "Bütçe açığı yıl sonu hedefini aştı. Yem ithalatında gümrük vergisini kaldırmak hayvancıları rahatlatır, ancak yerli yem üreticilerini zor durumda bırakır.",
+        "tuketici": "Süt ve peynir fiyatları bir ayda %20 arttı. Su kesintileri yaşanan mahallelerde hanelerin yemek hazırlaması zorlaştı; okul yaz kursları beslenme programlarını askıya aldı."
+      },
+      "decisions": {
+        "uretici": {
+          "prompt": "Su kotası ve yem açığı karşısında hangi ürünlere ve hayvanlara öncelik vereceksiniz?",
+          "options": [
+            {
+              "key": "s2_uretici_1",
+              "title": "Kalan suyu yüksek getirili ihraç ürünlerine ayır",
+              "description": "Kalan sulama suyunu meyve-sebze ve ihraç ürünleri gibi birim suyu en yüksek geliri getiren ürünlere yönlendirmek.",
+              "rationale": "Hasat kaybını telafi etmek ve borçlarını ödeyebilmek için gelirini en üst düzeye çıkarmak.",
+              "implementation": "Üreticiler kendi tarlalarında uygular; ihracat bağlantıları mevcut.",
+              "advantages": "Döviz geliri ve üretici geliri artar; borç ödemeleri kolaylaşır.",
+              "risks": "Temel gıdaya ayrılan su azalır; iç piyasada sebze dışı ürünlerde açık büyür. Kamu bunu su kotası kararlarında aleyhinize kullanabilir.",
+              "requirements": "İhracat bağlantıları ve soğuk zincir kapasitesi.",
+              "short_term": "Üretici geliri artar, iç piyasada temel ürün fiyatları yükselir.",
+              "long_term": "Ülkenin temel gıda üretimi yapısal olarak zayıflar.",
+              "effects_on_others": "İşletmeler temel hammadde bulmakta zorlanır; tüketicinin erişimi daralır.",
+              "stability_note": "Ekonomiyi destekler, arzı zayıflatır.",
+              "country_effects": {
+                "arz": -4,
+                "ekonomi": 3,
+                "erisim": -2
+              },
+              "group_scores": {
+                "ortak_cikar": -3,
+                "diger_etki": -2,
+                "kaynak": 1
+              },
+              "approval": null
+            },
+            {
+              "key": "s2_uretici_2",
+              "title": "Temel gıdaya öncelik ver, su kotasında öncelik iste",
+              "description": "Buğday, baklagil ve yem bitkilerini öncelikli sulamak; bunun için kamudan temel gıda üretimine su kotasında öncelik istemek.",
+              "rationale": "Ülkenin temel gıdasını üretmeye devam etmek ve bunun karşılığında suya erişimi güvenceye almak.",
+              "implementation": "Kamunun kota düzenlemesini temel gıda lehine yapması gerekir; bu da kentlerde daha uzun kesintiler anlamına gelebilir.",
+              "advantages": "Temel gıda arzı korunur; üreticinin toplumsal rolü güçlenir.",
+              "risks": "Temel ürünlerin fiyatı düşük olduğu için üretici geliri sınırlı kalır. Kentli tüketiciler su kesintileri nedeniyle tepki gösterebilir.",
+              "requirements": "Kamunun su kotası kararı.",
+              "short_term": "Gelir bir miktar düşer; temel gıda üretimi sürer.",
+              "long_term": "Ülkenin gıda arzı korunur; üretici-kamu ilişkisi güçlenir.",
+              "effects_on_others": "Tüm zincire hammadde sağlar; kentlerde su kısıtını artırabilir.",
+              "stability_note": "Arzı ve sürekliliği güçlendirir.",
+              "country_effects": {
+                "arz": 4,
+                "sureklilik": 2,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "ortak_cikar": 4,
+                "butunluk": 3,
+                "isbirligi": 2
+              },
+              "approval": {
+                "required_roles": [
+                  "kamu"
+                ],
+                "request_text": "Üretici grubu, temel gıda üretimine su kotasında öncelik verilmesini istiyor. Bu, kentlerde daha uzun su kesintileri anlamına gelebilir. Onaylıyor musunuz?",
+                "on_reject": {
+                  "type": "fallback",
+                  "option_key": "s2_uretici_3"
+                }
+              }
+            },
+            {
+              "key": "s2_uretici_3",
+              "title": "Sürüyü küçült, eldeki yemi ortak kullan",
+              "description": "Hayvanların yaklaşık üçte birini şimdi satmak, kalan yemi kooperatif üzerinden ortak kullanmak ve sulamayı yalnızca en verimli tarlalarda sürdürmek.",
+              "rationale": "Yem açığını kısa vadede kapatmak ve borç baskısını hayvan satışıyla hafifletmek.",
+              "implementation": "Hayvan pazarları ve mezbahalar hazır; kararı üreticiler hemen uygulayabilir.",
+              "advantages": "Nakit girer, yem açığı kapanır; kalan hayvanlar daha iyi beslenir.",
+              "risks": "Et fiyatları geçici düşer, ancak süt ve gelecek yıl et üretimi azalır. Sürüyü yeniden büyütmek yıllar sürer.",
+              "requirements": "Kooperatif koordinasyonu.",
+              "short_term": "Et bollaşır, süt üretimi düşer.",
+              "long_term": "Hayvancılık kapasitesi kalıcı olarak zayıflayabilir.",
+              "effects_on_others": "Süt sanayisi hammadde bulmakta zorlanır; süt ürünlerinin fiyatı tüketici için artar.",
+              "stability_note": "Kısa vadede ekonomiyi rahatlatır, sürekliliği zayıflatır.",
+              "country_effects": {
+                "ekonomi": 2,
+                "sureklilik": -3,
+                "arz": -1
+              },
+              "group_scores": {
+                "kriz_yonetimi": 2,
+                "kaynak": 1,
+                "uzun_vade": -2
+              },
+              "approval": null
+            },
+            {
+              "key": "s2_uretici_4",
+              "title": "Kooperatif su bankası: suyu en verimli tarlalara devret",
+              "description": "İlk aşamada kurulan kooperatif yapısını kullanarak üyelerin su haklarını ortak bir “su bankası”nda toplamak ve suyu en verimli tarlalara devretmek. Suyunu devreden üye, hasattan pay alır.",
+              "rationale": "Aynı suyla daha fazla ürün almak ve kayıpları adil biçimde bölüşmek.",
+              "implementation": "Bu seçenek yalnızca kooperatif altyapısı kurulduğu için mümkün. Üyelerin devir sözleşmesi imzalaması iki hafta sürer.",
+              "advantages": "Su verimliliği belirgin artar; kamu kaynağı gerekmez; üyeler arası dayanışma güçlenir.",
+              "risks": "Suyunu devreden üyeler bu sezon kendi tarlasını ekemez; hasat payının adil dağıtılmaması anlaşmazlık yaratabilir.",
+              "requirements": "Kooperatif yönetimi ve üyeler arası güven.",
+              "short_term": "Hasat kaybı sınırlanır, üretim korunur.",
+              "long_term": "Kalıcı bir su yönetişimi modeli oluşur.",
+              "effects_on_others": "Tedarikçilere ve işletmelere daha istikrarlı ürün akışı sağlar.",
+              "stability_note": "Arz ve dayanıklılığı güçlendirir.",
+              "country_effects": {
+                "arz": 3,
+                "sureklilik": 2,
+                "dayaniklilik": 3
+              },
+              "group_scores": {
+                "isbirligi": 4,
+                "kaynak": 4,
+                "uzun_vade": 3
+              },
+              "approval": null,
+              "available_when": {
+                "stage_key": "s1",
+                "role": "uretici",
+                "option_key": "s1_uretici_3"
+              }
+            }
+          ]
+        },
+        "tedarikci": {
+          "prompt": "Yüksek alım fiyatları ve yakıt maliyetleri karşısında dağıtımı nasıl organize edeceksiniz?",
+          "options": [
+            {
+              "key": "s2_tedarikci_1",
+              "title": "Yalnızca kârlı bölgelere sevkiyat yap",
+              "description": "Taşıma maliyeti yüksek uzak bölgelere sevkiyatı azaltıp büyük kentlerdeki kârlı pazarlara yoğunlaşmak.",
+              "rationale": "Artan maliyetler karşısında şirketin ayakta kalmasını sağlamak.",
+              "implementation": "Rota planları bir haftada değiştirilir.",
+              "advantages": "Maliyetler kontrol altında kalır; kâr marjı korunur.",
+              "risks": "Doğu ve kırsal ilçelerde raflar boşalabilir; bölgesel eşitsizlik derinleşir; kamu müdahalesini davet eder.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "Şirket kârlılığı korunur; uzak bölgelerde fiyatlar yükselir.",
+              "long_term": "Uzak bölgelerdeki pazarlar kalıcı olarak kaybedilebilir; kamu düzenleme getirebilir.",
+              "effects_on_others": "Kırsal tüketiciler ve oradaki küçük işletmeler zarar görür.",
+              "stability_note": "Erişimi bozar.",
+              "country_effects": {
+                "erisim": -4,
+                "ekonomi": 2
+              },
+              "group_scores": {
+                "ortak_cikar": -3,
+                "diger_etki": -3,
+                "kaynak": 1
+              },
+              "approval": null
+            },
+            {
+              "key": "s2_tedarikci_2",
+              "title": "Gıda işletmeleriyle ortak lojistik havuzu kur",
+              "description": "Araç, depo ve rota kapasitesini gıda işletmeleriyle ortak bir havuzda birleştirmek; boş seferleri ortadan kaldırmak.",
+              "rationale": "Maliyetleri bölüşmek ve dağıtımı tüm bölgelere sürdürebilmek.",
+              "implementation": "İşletmelerin havuza katılmayı kabul etmesi ve ortak bir planlama ekibi kurulması gerekir.",
+              "advantages": "Boş sefer sayısı azalır; maliyetler düşer; uzak bölgeler de beslenebilir.",
+              "risks": "Ticari bilgilerin paylaşılması gerekir; rekabet hukuku sınırlarına dikkat edilmelidir; koordinasyon maliyetlidir.",
+              "requirements": "Gıda işletmelerinin onayı ve ortak planlama ekibi.",
+              "short_term": "Dağıtım maliyetleri düşer, raflar daha dengeli dolar.",
+              "long_term": "Zincirde kalıcı bir iş birliği modeli oluşur.",
+              "effects_on_others": "İşletmelerin tedarik sorununu hafifletir; tüketicinin erişimini iyileştirir.",
+              "stability_note": "Erişim ve sürekliliği güçlendirir.",
+              "country_effects": {
+                "erisim": 3,
+                "sureklilik": 3,
+                "ekonomi": 1
+              },
+              "group_scores": {
+                "isbirligi": 4,
+                "kaynak": 3,
+                "ortak_cikar": 2
+              },
+              "approval": {
+                "required_roles": [
+                  "isletme"
+                ],
+                "request_text": "Tedarikçi grubu, araç ve depoları paylaşacağınız ortak bir lojistik havuzu öneriyor. Bunun için bazı ticari bilgilerinizi paylaşmanız gerekecek. Katılıyor musunuz?",
+                "on_reject": {
+                  "type": "revote"
+                }
+              }
+            },
+            {
+              "key": "s2_tedarikci_3",
+              "title": "Taşımacılığı demiryoluna ve kooperatif depolarına kaydır",
+              "description": "Uzun mesafeli taşımayı boştaki demiryolu kapasitesine kaydırmak, kooperatif depolarını aktarma merkezi olarak kullanmak.",
+              "rationale": "Yakıt maliyetine bağımlılığı azaltmak ve kapasiteyi verimli kullanmak.",
+              "implementation": "Geçiş 3–4 hafta sürer; ilk haftalarda teslimatlar gecikebilir.",
+              "advantages": "Ton başına taşıma maliyeti yaklaşık %30 düşer; yakıt şoklarına dayanıklılık artar.",
+              "risks": "Teslim süreleri uzar; taze ürünler için uygun değildir; geçiş döneminde aksaklıklar yaşanabilir.",
+              "requirements": "Demiryolu işletmesiyle anlaşma ve kooperatif depolarının kullanım izni.",
+              "short_term": "Geçiş döneminde küçük aksamalar, ardından maliyet düşüşü.",
+              "long_term": "Ulaştırma altyapısı çeşitlenir, gelecek krizlere dayanıklılık artar.",
+              "effects_on_others": "Kooperatiflere ek gelir sağlar; işletmeler daha uzun teslim sürelerine uyum sağlamak zorunda kalır.",
+              "stability_note": "Dayanıklılığı artırır.",
+              "country_effects": {
+                "sureklilik": 2,
+                "dayaniklilik": 3,
+                "ekonomi": 1,
+                "erisim": -1
+              },
+              "group_scores": {
+                "uzun_vade": 3,
+                "kaynak": 3
+              },
+              "approval": null
+            },
+            {
+              "key": "s2_tedarikci_4",
+              "title": "Ön alım sözleşmeli ürünü sabit fiyatla işletmelere aktar",
+              "description": "Birinci aşamada üreticilerle yapılan ön alım sözleşmesi sayesinde elinizde piyasa fiyatının altında maliyetli ürün var. Bu ürünü fırsat fiyatına değil, maliyet artı makul bir marjla gıda işletmelerine aktarmak.",
+              "rationale": "Zincirin geri kalanında fiyat artışını sınırlamak ve uzun vadeli müşteri ilişkileri kurmak.",
+              "implementation": "Yalnızca ön alım sözleşmesi uygulandığı için mümkün. İşletmelerle sabit fiyatlı satış sözleşmesi bir haftada yapılabilir.",
+              "advantages": "Un ve makarna fiyatlarındaki artış yavaşlar; güvenilir tedarikçi olarak konumunuz güçlenir.",
+              "risks": "Piyasa fiyatından satsaydınız elde edeceğiniz ek kârdan vazgeçersiniz; hissedarlarınız tepki gösterebilir.",
+              "requirements": "İşletmelerle satış sözleşmesi.",
+              "short_term": "İşletmelerin maliyeti düşer, raf fiyatları daha yavaş artar.",
+              "long_term": "Zincir boyunca güvene dayalı uzun vadeli ilişkiler oluşur.",
+              "effects_on_others": "İşletmeleri ve dolaylı olarak tüketiciyi korur.",
+              "stability_note": "Erişimi ve sürekliliği güçlendirir.",
+              "country_effects": {
+                "erisim": 3,
+                "sureklilik": 2,
+                "ekonomi": 1
+              },
+              "group_scores": {
+                "ortak_cikar": 4,
+                "isbirligi": 3,
+                "butunluk": 2
+              },
+              "approval": null,
+              "available_when": {
+                "stage_key": "s1",
+                "role": "tedarikci",
+                "option_key": "s1_tedarikci_2"
+              }
+            }
+          ]
+        },
+        "isletme": {
+          "prompt": "Un stoğunuz altı hafta yetiyor. Üretimi sürdürmek için ne yapacaksınız?",
+          "options": [
+            {
+              "key": "s2_isletme_1",
+              "title": "Üretimi azalt, kâr marjını koru",
+              "description": "Pahalı hammaddeyle tam kapasite çalışmak yerine üretimi %25 azaltıp yalnızca kârlı ürünleri üretmek.",
+              "rationale": "Şirketin nakit akışını ve kâr marjını korumak.",
+              "implementation": "Vardiyalar azaltılır; bazı ürünler geçici olarak raftan çekilir.",
+              "advantages": "Zarar riski azalır; stok daha uzun süre yeter.",
+              "risks": "Raflardaki boşluk büyür; çalışanlar ücretsiz izne çıkarılabilir; pazar payı kaybedilebilir.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "Arz azalır, fiyatlar yükselir.",
+              "long_term": "Kriz sonrası pazar payını geri kazanmak zorlaşabilir.",
+              "effects_on_others": "Tüketicinin erişimi zayıflar; tedarikçilerin satışları düşer.",
+              "stability_note": "Arzı ve erişimi azaltır.",
+              "country_effects": {
+                "arz": -3,
+                "erisim": -2,
+                "ekonomi": 2
+              },
+              "group_scores": {
+                "ortak_cikar": -2,
+                "diger_etki": -2,
+                "kaynak": 1
+              },
+              "approval": null
+            },
+            {
+              "key": "s2_isletme_2",
+              "title": "Vergi indirimi karşılığında temel ürün fiyatlarını sabitle",
+              "description": "Ekmek, makarna ve süt gibi temel ürünlerin fiyatlarını üç ay sabitlemeyi taahhüt etmek; karşılığında kamudan bu ürünlerde vergi indirimi istemek.",
+              "rationale": "Tüketicinin güvenini ve kamu ile ilişkiyi güçlendirirken kayıpları vergi indirimiyle telafi etmek.",
+              "implementation": "Kamunun vergi indirimini onaylaması gerekir. Sabitleme süresince maliyetler artarsa fark şirketçe karşılanır.",
+              "advantages": "Temel ürünlerde fiyat istikrarı sağlanır; marka güveni artar.",
+              "risks": "Maliyetler beklenenden çok artarsa zarar edilir. Kamunun vergi kaybı bütçe açığını büyütür.",
+              "requirements": "Kamunun vergi indirimi onayı.",
+              "short_term": "Temel ürün fiyatları donar; şirket marjı daralır.",
+              "long_term": "Şirket kriz boyunca güvenilir marka konumuna gelebilir.",
+              "effects_on_others": "Tüketiciyi korur; kamu bütçesine yük getirir.",
+              "stability_note": "Erişimi güçlendirir.",
+              "country_effects": {
+                "erisim": 4,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "ortak_cikar": 4,
+                "butunluk": 3,
+                "isbirligi": 2
+              },
+              "approval": {
+                "required_roles": [
+                  "kamu"
+                ],
+                "request_text": "Gıda işletmeleri, temel ürün fiyatlarını üç ay sabitlemeyi; karşılığında bu ürünlerde vergi indirimi almayı öneriyor. Onaylıyor musunuz?",
+                "on_reject": {
+                  "type": "fallback",
+                  "option_key": "s2_isletme_3"
+                }
+              }
+            },
+            {
+              "key": "s2_isletme_3",
+              "title": "Açığı ithal buğday ve unla kapat",
+              "description": "Yurt içi hammadde açığını yüksek döviz kuruna rağmen ithalatla kapatmak.",
+              "rationale": "Üretimi kesintisiz sürdürmek ve rafları dolu tutmak.",
+              "implementation": "İthalat 4–6 haftada gelir; döviz bulunması ve gümrük işlemleri gerekir.",
+              "advantages": "Raflar dolu kalır; üretim aksamaz.",
+              "risks": "Maliyet artar ve fiyatlara yansır; döviz kuruna açık hâle gelirsiniz; yerli üreticinin pazarı daralır.",
+              "requirements": "Döviz finansmanı ve ithalat lisansları.",
+              "short_term": "Arz korunur, fiyatlar yine de yükselir.",
+              "long_term": "Dışa bağımlılık artar; kur şoklarına karşı kırılganlık büyür.",
+              "effects_on_others": "Yerli üreticilerin satışları düşer; kamunun döviz rezervleri üzerinde baskı oluşur.",
+              "stability_note": "Arzı korur, dayanıklılığı azaltır.",
+              "country_effects": {
+                "arz": 3,
+                "ekonomi": -2,
+                "dayaniklilik": -2
+              },
+              "group_scores": {
+                "kriz_yonetimi": 2,
+                "uzun_vade": -2,
+                "diger_etki": -1
+              },
+              "approval": null
+            }
+          ]
+        },
+        "kamu": {
+          "prompt": "Kıt suyu ve sınırlı bütçeyi nasıl paylaştıracaksınız?",
+          "options": [
+            {
+              "key": "s2_kamu_1",
+              "title": "Suyu kentlere öncelikli ver, tarımı daha da kıs",
+              "description": "İçme ve kullanma suyunu güvenceye almak için tarımsal sulamayı %40 daha kısmak.",
+              "rationale": "Kentlerdeki kesintileri sonlandırmak ve kamu sağlığını korumak.",
+              "implementation": "Su idareleri kararı bir hafta içinde uygular.",
+              "advantages": "Kentlerde su kesintileri azalır; kamu sağlığı riski düşer; kentli seçmenin tepkisi yatışır.",
+              "risks": "Sonbahar ekimi tehlikeye girer; üreticiler ağır kayıp yaşar; gelecek yılın arzı azalır.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "Kentlerde rahatlama, tarımda ağır kayıp.",
+              "long_term": "Gelecek yılın üretimi düşer; ülke ithalata daha bağımlı hâle gelir.",
+              "effects_on_others": "Üreticiler ağır zarar görür; işletmeler ve tüketiciler ileride hammadde ve fiyat sorunu yaşar.",
+              "stability_note": "Bugünü korur, yarını zayıflatır.",
+              "country_effects": {
+                "arz": -4,
+                "erisim": 2,
+                "sureklilik": -3
+              },
+              "group_scores": {
+                "kriz_yonetimi": 1,
+                "diger_etki": -2,
+                "uzun_vade": -2
+              },
+              "approval": null
+            },
+            {
+              "key": "s2_kamu_2",
+              "title": "Temel gıda üretimine öncelikli su kotası",
+              "description": "Su kotasını temel gıda üretimine öncelik verecek biçimde düzenlemek; kentlerde planlı kesintileri sürdürmek ve su israfına ceza getirmek.",
+              "rationale": "Hem içme suyunu hem de ülkenin temel gıda üretimini dengeli biçimde korumak.",
+              "implementation": "Yönetmelik değişikliği iki haftada yapılır; kentlerde kesintiler sürer.",
+              "advantages": "Temel gıda üretimi korunur; su daha verimli kullanılır.",
+              "risks": "Kentlerde su kesintileri sürdüğü için tepki artar; bazı sektörler (turizm, sanayi) tepki gösterir.",
+              "requirements": "Su idarelerinin denetim kapasitesi.",
+              "short_term": "Kentlerde memnuniyetsizlik, tarımda rahatlama.",
+              "long_term": "Temel gıda arzı korunur; su yönetimi kurumsallaşır.",
+              "effects_on_others": "Üreticiyi korur; kentli tüketiciler kesintilerle yaşamayı sürdürür.",
+              "stability_note": "Arz ve sürekliliği güçlendirir.",
+              "country_effects": {
+                "arz": 3,
+                "sureklilik": 3,
+                "ekonomi": -1,
+                "erisim": -1
+              },
+              "group_scores": {
+                "ortak_cikar": 3,
+                "butunluk": 3,
+                "uzun_vade": 2
+              },
+              "approval": null
+            },
+            {
+              "key": "s2_kamu_3",
+              "title": "Yem ithalatında gümrük vergisini kaldır",
+              "description": "Hayvancıların yem açığını kapatmak için yem ithalatında gümrük vergisini altı ay sıfırlamak.",
+              "rationale": "Sürü kayıplarını ve süt ürünlerindeki fiyat artışını hızla durdurmak.",
+              "implementation": "Cumhurbaşkanlığı kararıyla bir hafta içinde yürürlüğe girer.",
+              "advantages": "Yem fiyatı düşer, sürü kayıpları azalır, süt üretimi korunur.",
+              "risks": "Vergi geliri kaybedilir; yerli yem üreticilerinin fiyatları düşer ve bazıları üretimi bırakabilir; döviz çıkışı artar.",
+              "requirements": "Gümrük idaresinin hızlı işlem yapması.",
+              "short_term": "Süt ve et arzı korunur.",
+              "long_term": "Yerli yem üretimi zayıflayabilir; dışa bağımlılık artar.",
+              "effects_on_others": "Hayvancıları ve tüketiciyi rahatlatır; yem bitkisi üreten çiftçileri zor durumda bırakır.",
+              "stability_note": "Kısa vadede arzı korur, dayanıklılığı azaltır.",
+              "country_effects": {
+                "arz": 2,
+                "erisim": 2,
+                "ekonomi": -2,
+                "dayaniklilik": -2
+              },
+              "group_scores": {
+                "kriz_yonetimi": 3,
+                "uzun_vade": -1,
+                "diger_etki": -1
+              },
+              "approval": null
+            },
+            {
+              "key": "s2_kamu_4",
+              "title": "Su paketinin ikinci fazı: arıtılmış atık suyla tarımsal sulama",
+              "description": "İlk aşamada başlatılan su tasarrufu programını genişletip kent atık su arıtma tesislerinin çıkış suyunu kent çevresindeki tarlalara yönlendirmek.",
+              "rationale": "Kentlerle tarım arasındaki su rekabetini azaltmak ve yeni bir su kaynağı yaratmak.",
+              "implementation": "Bu seçenek yalnızca su tasarrufu paketi başlatıldığı için mümkün; ihale ve boru hattı çalışmaları 8–10 hafta sürer.",
+              "advantages": "Kentlerin içme suyuna dokunmadan tarıma yeni su sağlanır; kalıcı bir çözüm oluşur.",
+              "risks": "Yatırım maliyeti yüksektir; kalite denetimi şarttır; bu sezona etkisi sınırlıdır.",
+              "requirements": "Bütçe, belediyelerle iş birliği ve su kalitesi denetimi.",
+              "short_term": "Bu sezona etkisi küçüktür; bütçe yükü oluşur.",
+              "long_term": "Su kaynakları çeşitlenir, gelecek kuraklıklara dayanıklılık belirgin biçimde artar.",
+              "effects_on_others": "Kent çevresindeki üreticilere su sağlar; belediyelerin iş yükünü artırır.",
+              "stability_note": "Dayanıklılığı güçlü biçimde artırır.",
+              "country_effects": {
+                "dayaniklilik": 5,
+                "sureklilik": 2,
+                "ekonomi": -3
+              },
+              "group_scores": {
+                "uzun_vade": 5,
+                "isbirligi": 2,
+                "kaynak": 3
+              },
+              "approval": null,
+              "available_when": {
+                "stage_key": "s1",
+                "role": "kamu",
+                "option_key": "s1_kamu_2"
+              }
+            }
+          ]
+        },
+        "tuketici": {
+          "prompt": "Süt ürünleri pahalandı, su kesintileri başladı. Hane ve topluluk olarak ne yapacaksınız?",
+          "options": [
+            {
+              "key": "s2_tuketici_1",
+              "title": "Kamudan kırılgan hanelere acil gıda yardımı iste",
+              "description": "Dar gelirli ve çocuklu hanelere aylık gıda kolisi ve süt desteği verilmesini kamudan talep etmek.",
+              "rationale": "En kırılgan haneleri hızla korumak.",
+              "implementation": "Kamunun programı onaylaması ve bütçe ayırması gerekir; dağıtım belediyeler aracılığıyla yapılır.",
+              "advantages": "Kırılgan haneler hızla desteklenir; çocukların beslenmesi korunur.",
+              "risks": "Kamu bütçesine yük getirir; hedefleme hataları olabilir; yardıma bağımlılık oluşabilir.",
+              "requirements": "Kamunun onayı ve bütçesi.",
+              "short_term": "Kırılgan hanelerin gıdaya erişimi iyileşir.",
+              "long_term": "Program iyi hedeflenmezse kalıcı bir bütçe yükü oluşur.",
+              "effects_on_others": "Kamu kaynaklarının yeniden dağıtımını gerektirir.",
+              "stability_note": "Erişimi destekler.",
+              "country_effects": {
+                "erisim": 3,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "isbirligi": 2,
+                "kriz_yonetimi": 2,
+                "ortak_cikar": 2
+              },
+              "approval": {
+                "required_roles": [
+                  "kamu"
+                ],
+                "request_text": "Tüketici grubu, dar gelirli ve çocuklu hanelere aylık gıda kolisi ve süt desteği istiyor. Onaylıyor musunuz?",
+                "on_reject": {
+                  "type": "no_effect"
+                }
+              }
+            },
+            {
+              "key": "s2_tuketici_2",
+              "title": "Kooperatiflerden doğrudan alım ağını genişlet",
+              "description": "Mahalle ağları üzerinden üretici kooperatiflerinden aracısız ve düzenli alım yapmak.",
+              "rationale": "Aracı maliyetlerini azaltarak fiyatları düşürmek ve üreticiye adil gelir sağlamak.",
+              "implementation": "Kooperatiflerle aylık sözleşme ve dağıtım noktaları gerekir.",
+              "advantages": "Fiyatlar %10–15 düşer; üretici ile tüketici arasında güven oluşur.",
+              "risks": "Tedarikçilerin ve işletmelerin satışları azalır; dağıtım gönüllülere bağlı kalır.",
+              "requirements": "Kooperatiflerle anlaşma ve dağıtım noktaları.",
+              "short_term": "Katılımcı hanelerde gıda maliyeti düşer.",
+              "long_term": "Kısa tedarik zincirleri güçlenir.",
+              "effects_on_others": "Üreticinin gelirini artırır; tedarikçi ve işletmelerin pazarını daraltır.",
+              "stability_note": "Erişim ve sürekliliği destekler.",
+              "country_effects": {
+                "erisim": 2,
+                "sureklilik": 2
+              },
+              "group_scores": {
+                "isbirligi": 3,
+                "ortak_cikar": 2,
+                "kaynak": 1
+              },
+              "approval": null
+            },
+            {
+              "key": "s2_tuketici_3",
+              "title": "Su ve gıda tasarrufu kampanyası, tüketimi temel ürünlere indir",
+              "description": "Hanelerde su tasarrufu, artık gıdanın değerlendirilmesi ve alışverişin temel ürünlerle sınırlanması için ulusal bir kampanya yürütmek.",
+              "rationale": "Talep baskısını azaltarak hem fiyatları hem su tüketimini dengelemek.",
+              "implementation": "Dernekler ve gönüllülerle hemen başlatılabilir.",
+              "advantages": "Su ve gıda israfı azalır, talep baskısı düşer; kamu kaynağı gerekmez.",
+              "risks": "Hanelerin yaşam kalitesi düşer; temel olmayan ürünlerin satışı azaldığı için bazı işletmeler zarar eder.",
+              "requirements": "Gönüllüler ve iletişim kanalları.",
+              "short_term": "Talep ve su tüketimi biraz azalır.",
+              "long_term": "Tasarruf alışkanlıkları kalıcılaşabilir.",
+              "effects_on_others": "İşletmelerin satışları düşer; kamunun su yönetimini kolaylaştırır.",
+              "stability_note": "Dayanıklılığı destekler.",
+              "country_effects": {
+                "dayaniklilik": 2,
+                "ekonomi": 1,
+                "erisim": -1
+              },
+              "group_scores": {
+                "kaynak": 4,
+                "uzun_vade": 2
+              },
+              "approval": null
+            }
+          ]
+        }
+      },
+      "conditional_texts": [
+        {
+          "when": {
+            "stage_key": "s1",
+            "role": "kamu",
+            "option_key": "s1_kamu_1"
+          },
+          "text": "Stratejik stoktan yapılan satışlar un fiyatlarını bir süre dengeledi; ancak stok yaklaşık 3,5 aylık tüketime indi."
+        },
+        {
+          "when": {
+            "stage_key": "s1",
+            "role": "kamu",
+            "option_key": "s1_kamu_3"
+          },
+          "text": "Kamu ilk aşamada müdahaleyi ertelediği için sulama ve tohum desteği geç kaldı; hasat kaybı beklenenden ağır oldu.",
+          "effects": {
+            "arz": -3,
+            "sureklilik": -2
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s1",
+            "role": "tedarikci",
+            "option_key": "s1_tedarikci_1"
+          },
+          "text": "Yurt dışına satılan tahıl nedeniyle iç piyasada stok algısı zayıfladı; un fiyatı bir ayda %12 arttı.",
+          "effects": {
+            "erisim": -2
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s1",
+            "role": "uretici",
+            "option_key": "s1_uretici_2"
+          },
+          "text": "Damla sulamaya geçilen bölgelerde verim kaybı %10'da kaldı; bu bölgeler ülkenin buğday açığını kısmen kapattı.",
+          "effects": {
+            "arz": 2
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s1",
+            "role": "uretici",
+            "option_key": "s1_uretici_1"
+          },
+          "text": "Baklagile geçen üreticiler yüksek gelir elde etti; ancak buğday ekili alan %15 azaldı ve iç piyasadaki tahıl açığı büyüdü.",
+          "audience": [
+            "kamu",
+            "isletme",
+            "tedarikci"
+          ],
+          "effects": {
+            "arz": -2
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s1",
+            "role": "tuketici",
+            "option_key": "s1_tuketici_1"
+          },
+          "text": "Panik alımları nedeniyle iki hafta boyunca birçok markette un ve yağ bulunamadı.",
+          "effects": {
+            "erisim": -2
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s1",
+            "role": "tuketici",
+            "option_key": "s1_tuketici_2"
+          },
+          "text": "Mahalle dayanışma ağınız 40.000 haneye ulaştı; üretici kooperatifleri sizinle düzenli çalışmak istiyor.",
+          "audience": [
+            "tuketici",
+            "uretici"
+          ]
+        },
+        {
+          "when": {
+            "stage_key": "s1",
+            "role": "isletme",
+            "option_key": "s1_isletme_1"
+          },
+          "text": "İlk aşamadaki %15'lik zam sonrası Ticaret Bakanlığı gıda fiyatlarını izlemeye aldı.",
+          "audience": [
+            "isletme",
+            "kamu"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "s3",
+      "title": "3. Kriz aşaması: Küresel şok ve tedarik zincirinde kopuşlar",
+      "type": "decision",
+      "duration_sec": 540,
+      "public_text": "Eylül. Kuraklık yalnızca Varsel'i değil, bölgeyi de vurdu. İki büyük tahıl ihracatçısı ülke ihracat yasağı ilan etti; uluslararası navlun ücretleri %40, akaryakıt fiyatları %30 arttı. Varsel'in para birimi iki ayda %15 değer kaybetti; ithalat çok pahalı hâle geldi.\n\nGübre bulunamadığı için sonbahar ekimi tehlikede. Kamyon şoförleri yakıt fiyatları nedeniyle sefer sayısını azalttı; soğuk zincirde enerji kesintileri yaşanıyor. Doğu ve kırsal ilçelerin bazılarında temel gıda raflardan kayboldu.\n\nUluslararası bir kalkınma bankası Varsel'e düşük faizli “gıda güvenliği kredisi” teklif etti; şart olarak gıdadaki fiyat kontrollerinin ve sübvansiyonların kaldırılmasını istiyor.\n\nKriz artık yalnızca bir üretim sorunu değil; zincirin halkaları birbirinden kopuyor.",
+      "private_info": {
+        "uretici": "Gübre bayileri yalnızca peşin satış yapıyor ve stokları sonbahar ekiminin yarısına yetiyor. Organik gübre ve azaltılmış toprak işleme denemeleri yapan bir grup üyeniz verimde sınırlı kayıp bildiriyor.",
+        "tedarikci": "Yakıt stoğunuz üç hafta yetiyor. Bölgesel depolardaki taze ürünlerde enerji kesintileri nedeniyle %8 kayıp var. Kamu, temel gıda taşıyan araçlara öncelikli yakıt tahsisi yapmayı düşünüyor.",
+        "isletme": "İki küçük fabrikanız kapanma eşiğinde; 1.200 kişi çalışıyor. Rakip büyük bir şirket küçük üreticilerin kapasitesini düşük fiyattan kiralamak istiyor.",
+        "kamu": "Kalkınma bankası kredisi döviz rezervlerini rahatlatır, ancak fiyat kontrollerinin kaldırılması seçimlere 8 ay kala gıda fiyatlarını hızla artırabilir. Gıda ihracatını yasaklarsanız ticaret ortaklarınız misilleme yapabilir; gübre ithalatı en büyük risk.",
+        "tuketici": "Bazı ilçelerde en yakın açık market 25 km uzakta. Kentteki dayanışma ağlarınızın kırsal ilçelere gıda ulaştırma kapasitesi var, ancak taşıma için araca ve yakıta ihtiyaç duyuyorsunuz."
+      },
+      "decisions": {
+        "uretici": {
+          "prompt": "Gübre ve mazot bulunamıyor; sonbahar ekimi riskte. Ne yapacaksınız?",
+          "options": [
+            {
+              "key": "s3_uretici_1",
+              "title": "Ekimi ertele, elindeki ürünü yüksek fiyattan sat",
+              "description": "Gübre ve yakıt pahalıyken sonbahar ekimini erteleyip depodaki ürünü yükselen fiyatlardan satmak.",
+              "rationale": "Maliyet riskini azaltmak ve bugünkü yüksek fiyatlardan yararlanarak nakit biriktirmek.",
+              "implementation": "Her üretici kendi kararını hemen uygulayabilir.",
+              "advantages": "Bugün yüksek gelir elde edilir; borçlar kapanır; pahalı girdiye para harcanmaz.",
+              "risks": "Gelecek yılın hasadı ciddi biçimde azalır; ertelenen ekim ilkbaharda telafi edilemeyebilir; kamuyla ilişki bozulabilir.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "Üretici geliri artar; piyasaya kısa süreli ürün girer.",
+              "long_term": "Gelecek yıl arz açığı büyür; kriz ikinci yıla uzayabilir.",
+              "effects_on_others": "Tedarikçi, işletme ve tüketici gelecek yıl daha büyük bir açıkla karşılaşır.",
+              "stability_note": "Sürekliliği ağır biçimde zayıflatır.",
+              "country_effects": {
+                "ekonomi": 2,
+                "arz": 1,
+                "sureklilik": -5
+              },
+              "group_scores": {
+                "ortak_cikar": -3,
+                "uzun_vade": -4,
+                "kaynak": 1
+              },
+              "approval": null
+            },
+            {
+              "key": "s3_uretici_2",
+              "title": "Organik gübre ve azaltılmış toprak işlemeyle ekime devam et",
+              "description": "Kimyasal gübreyi azaltıp hayvan gübresi ve kompost kullanmak; yakıt tüketimini düşürmek için azaltılmış toprak işleme yöntemine geçmek.",
+              "rationale": "Girdi bağımlılığını azaltarak üretimi sürdürmek.",
+              "implementation": "Kooperatif aracılığıyla gübre ve ekipman paylaşımı; ziraat odalarının teknik desteği gerekir.",
+              "advantages": "Girdi maliyeti düşer; toprak sağlığı uzun vadede iyileşir; ekim sürer.",
+              "risks": "Bu sezon verim %10–15 düşebilir; yeni yöntemi öğrenmek zaman alır; tüm bölgelerde uygulanamaz.",
+              "requirements": "Kooperatif koordinasyonu ve teknik danışmanlık.",
+              "short_term": "Ekim sürer, verim bir miktar düşer.",
+              "long_term": "Dışa bağımlılık azalır, toprak verimliliği artar.",
+              "effects_on_others": "Gelecek yılın arzını korur; tedarikçiye öngörülebilirlik sağlar.",
+              "stability_note": "Süreklilik ve dayanıklılığı güçlendirir.",
+              "country_effects": {
+                "sureklilik": 3,
+                "dayaniklilik": 3,
+                "arz": -1
+              },
+              "group_scores": {
+                "uzun_vade": 4,
+                "kaynak": 3,
+                "isbirligi": 1
+              },
+              "approval": null
+            },
+            {
+              "key": "s3_uretici_3",
+              "title": "Kamudan girdi kredisi ve garanti alım fiyatı iste",
+              "description": "Gübre ve mazot için faizsiz girdi kredisi ve hasat için önceden açıklanmış garanti alım fiyatı istemek; karşılığında ekimin tam yapılmasını taahhüt etmek.",
+              "rationale": "Riski kamuyla paylaşarak üretimi tam kapasite sürdürmek.",
+              "implementation": "Kamunun kredi ve garanti fiyatını onaylaması gerekir; bankalar aracılığıyla iki haftada uygulanır.",
+              "advantages": "Ekim tam yapılır; üretici geliri güvenceye alınır.",
+              "risks": "Kamu bütçesine büyük yük getirir; garanti fiyat piyasanın üzerinde kalırsa ek maliyet doğar; kamuya bağımlılık artar.",
+              "requirements": "Kamunun onayı ve bütçesi.",
+              "short_term": "Ekim tam yapılır; bütçe yükü oluşur.",
+              "long_term": "Gelecek yılın arzı güvenceye alınır.",
+              "effects_on_others": "Kamu bütçesini zorlar; tedarikçi ve işletmelere gelecek yıl için güvence sağlar.",
+              "stability_note": "Arz ve sürekliliği güçlendirir.",
+              "country_effects": {
+                "arz": 3,
+                "sureklilik": 4,
+                "ekonomi": -2
+              },
+              "group_scores": {
+                "isbirligi": 3,
+                "ortak_cikar": 3,
+                "kriz_yonetimi": 2
+              },
+              "approval": {
+                "required_roles": [
+                  "kamu"
+                ],
+                "request_text": "Üretici grubu, gübre ve mazot için faizsiz girdi kredisi ve önceden açıklanmış garanti alım fiyatı istiyor. Karşılığında ekimin tam yapılmasını taahhüt ediyor. Onaylıyor musunuz?",
+                "on_reject": {
+                  "type": "fallback",
+                  "option_key": "s3_uretici_2"
+                }
+              }
+            }
+          ]
+        },
+        "tedarikci": {
+          "prompt": "Yakıt ve enerji kısıtında hangi ürünlerin ve bölgelerin taşınmasına öncelik vereceksiniz?",
+          "options": [
+            {
+              "key": "s3_tedarikci_1",
+              "title": "Kârlı kentsel pazarlara ve ithal ürüne odaklan",
+              "description": "Sınırlı yakıtı büyük kentlere ve yüksek marjlı ithal ürünlerin dağıtımına ayırmak.",
+              "rationale": "Maliyetlerin en hızlı karşılandığı pazarlarda kalarak şirketi ayakta tutmak.",
+              "implementation": "Rota değişikliği hemen yapılabilir.",
+              "advantages": "Nakit akışı korunur; zarar riski azalır.",
+              "risks": "Kırsal ilçelerdeki kıtlık derinleşir; kamu zorunlu tahsis getirebilir; itibar kaybı yaşanır.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "Kentlerde raflar dolu kalır; kırsalda kıtlık büyür.",
+              "long_term": "Bölgesel eşitsizlik kalıcılaşır.",
+              "effects_on_others": "Kırsal tüketiciler ve küçük işletmeler zarar görür.",
+              "stability_note": "Erişimi bozar.",
+              "country_effects": {
+                "erisim": -4,
+                "ekonomi": 2,
+                "arz": -1
+              },
+              "group_scores": {
+                "ortak_cikar": -4,
+                "diger_etki": -3
+              },
+              "approval": null
+            },
+            {
+              "key": "s3_tedarikci_2",
+              "title": "Kamu koordinasyonunda “temel gıda koridoru”",
+              "description": "Temel gıdaların (un, bakliyat, yağ, süt) ve dezavantajlı bölgelerin taşınmasına öncelik veren ortak bir plan uygulamak; karşılığında kamudan öncelikli ve indirimli yakıt tahsisi almak.",
+              "rationale": "Zincirin kopmasını önlemek ve tüm bölgelere temel gıdayı ulaştırmak.",
+              "implementation": "Kamunun yakıt tahsisini onaylaması ve ortak bir koordinasyon masası kurulması gerekir.",
+              "advantages": "Kırsal kıtlık hızla azalır; yakıt güvencesi sağlanır; zincirde koordinasyon oluşur.",
+              "risks": "Ürün ve rota seçiminde serbestliğinizi kaybedersiniz; kâr marjı düşer.",
+              "requirements": "Kamunun yakıt tahsisi ve koordinasyon masası.",
+              "short_term": "Temel gıda bütün bölgelere ulaşır.",
+              "long_term": "Kriz yönetimi için kalıcı bir koordinasyon modeli oluşabilir.",
+              "effects_on_others": "Tüketiciyi ve küçük işletmeleri korur; kamuya yakıt sübvansiyonu yükü getirir.",
+              "stability_note": "Erişim ve sürekliliği güçlü biçimde artırır.",
+              "country_effects": {
+                "erisim": 4,
+                "sureklilik": 3,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "isbirligi": 5,
+                "ortak_cikar": 4,
+                "kriz_yonetimi": 2
+              },
+              "approval": {
+                "required_roles": [
+                  "kamu"
+                ],
+                "request_text": "Tedarikçi grubu, temel gıda ve dezavantajlı bölgelere öncelik veren bir “gıda koridoru” için öncelikli ve indirimli yakıt tahsisi istiyor. Onaylıyor musunuz?",
+                "on_reject": {
+                  "type": "revote"
+                }
+              }
+            },
+            {
+              "key": "s3_tedarikci_3",
+              "title": "Soğuk zinciri küçült, kuru gıdaya odaklan",
+              "description": "Enerji yoğun soğuk depoların yarısını kapatmak, taze ürün yerine uzun ömürlü kuru gıdaların taşınmasına yoğunlaşmak.",
+              "rationale": "Enerji maliyetini düşürmek ve kayıpları önlemek.",
+              "implementation": "İki hafta içinde uygulanır; taze ürün sözleşmeleri askıya alınır.",
+              "advantages": "Enerji maliyeti ve fire belirgin düşer.",
+              "risks": "Taze meyve-sebze ve süt ürünlerinin dağıtımı aksar; bu ürünleri üreten çiftçiler zarar eder; beslenme kalitesi düşer.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "Kuru gıda arzı korunur, taze ürün arzı düşer.",
+              "long_term": "Soğuk zincir kapasitesini yeniden kurmak pahalı olabilir.",
+              "effects_on_others": "Meyve-sebze üreticileri ve süt sanayisi zarar görür; tüketicinin beslenme kalitesi düşer.",
+              "stability_note": "Karma etki.",
+              "country_effects": {
+                "ekonomi": 2,
+                "arz": -2,
+                "erisim": -1
+              },
+              "group_scores": {
+                "kaynak": 3,
+                "kriz_yonetimi": 1,
+                "diger_etki": -2
+              },
+              "approval": null
+            },
+            {
+              "key": "s3_tedarikci_4",
+              "title": "Demiryolu hattını işletmelerle ortak kullanıma aç",
+              "description": "İkinci aşamada demiryoluna kaydırılan taşıma kapasitesini gıda işletmelerinin de kullanımına açmak; ortak sefer planlamasıyla yakıt şokunu bölüşmek.",
+              "rationale": "Demiryolunun maliyet avantajını tüm zincire yayarak kopuşları önlemek.",
+              "implementation": "Yalnızca demiryolu altyapısı kurulduğu için mümkün; işletmelerle ortak sefer planı bir haftada çıkarılabilir.",
+              "advantages": "Yakıt bağımlılığı tüm zincir için azalır; uzak bölgelere düşük maliyetle ulaşılır.",
+              "risks": "Sefer kapasitesi sınırlıdır; öncelik anlaşmazlıkları yaşanabilir; taze ürün için uygun değildir.",
+              "requirements": "İşletmelerle ortak planlama.",
+              "short_term": "Taşıma maliyetleri düşer, kopuşlar azalır.",
+              "long_term": "Kalıcı ve dayanıklı bir lojistik omurgası oluşur.",
+              "effects_on_others": "İşletmeleri ve dolaylı olarak tüketiciyi korur.",
+              "stability_note": "Süreklilik ve dayanıklılığı güçlendirir.",
+              "country_effects": {
+                "sureklilik": 4,
+                "dayaniklilik": 3,
+                "erisim": 2,
+                "ekonomi": 1
+              },
+              "group_scores": {
+                "isbirligi": 4,
+                "uzun_vade": 3,
+                "kaynak": 2
+              },
+              "approval": null,
+              "available_when": {
+                "stage_key": "s2",
+                "role": "tedarikci",
+                "option_key": "s2_tedarikci_3"
+              }
+            }
+          ]
+        },
+        "isletme": {
+          "prompt": "Kapanma eşiğindeki küçük fabrikalar ve artan maliyetler karşısında ne yapacaksınız?",
+          "options": [
+            {
+              "key": "s3_isletme_1",
+              "title": "Küçük fabrikaları kapat, büyük tesislerde yoğunlaş",
+              "description": "Kapanma eşiğindeki iki küçük fabrikayı kapatıp üretimi büyük ve verimli tesislerde toplamak.",
+              "rationale": "Maliyetleri azaltmak ve şirketin bütününü korumak.",
+              "implementation": "Yasal süreçler ve kıdem tazminatları ile bir ayda tamamlanır.",
+              "advantages": "Birim maliyet düşer; şirketin finansal durumu güçlenir.",
+              "risks": "1.200 kişi işsiz kalır; kapanan fabrikaların bulunduğu bölgelerde yerel ekonomi sarsılır; bölgesel tedarik zayıflar.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "Şirketin maliyetleri düşer; bölgesel istihdam kaybı yaşanır.",
+              "long_term": "Üretim coğrafi olarak yoğunlaşır; yerel krizlere karşı kırılganlık artar.",
+              "effects_on_others": "Kapanan bölgelerdeki tüketicilerin gelir ve gıdaya erişimi zayıflar; kamuya sosyal yük getirir.",
+              "stability_note": "Ekonomiyi şirket düzeyinde korur, dayanıklılığı azaltır.",
+              "country_effects": {
+                "ekonomi": 1,
+                "dayaniklilik": -3,
+                "erisim": -2
+              },
+              "group_scores": {
+                "diger_etki": -3,
+                "ortak_cikar": -2,
+                "kaynak": 2
+              },
+              "approval": null
+            },
+            {
+              "key": "s3_isletme_2",
+              "title": "Sektör içi kapasite paylaşımı: küçük fabrikalara fason üretim",
+              "description": "Rakip büyük şirketin düşük fiyatlı teklifine karşı, sektör derneği üzerinden küçük fabrikalara adil fiyatla fason üretim yaptırarak onları ayakta tutmak.",
+              "rationale": "İstihdamı ve bölgesel üretim kapasitesini korumak.",
+              "implementation": "Sektör derneğinde ortak bir fason üretim havuzu kurulması gerekir; üç haftada çalışır hâle gelir.",
+              "advantages": "Fabrikalar açık kalır; bölgesel üretim sürer; sektörde dayanışma güçlenir.",
+              "risks": "Kâr marjınız düşer; koordinasyon ve kalite güvencesi maliyetlidir.",
+              "requirements": "Sektör derneğinin koordinasyonu.",
+              "short_term": "İstihdam korunur, şirketin marjı daralır.",
+              "long_term": "Bölgesel üretim ağı ayakta kalır, dayanıklılık artar.",
+              "effects_on_others": "Bölgesel tüketicileri ve tedarikçileri korur.",
+              "stability_note": "Dayanıklılığı güçlendirir.",
+              "country_effects": {
+                "dayaniklilik": 3,
+                "sureklilik": 2,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "isbirligi": 4,
+                "ortak_cikar": 3,
+                "butunluk": 2
+              },
+              "approval": null
+            },
+            {
+              "key": "s3_isletme_3",
+              "title": "Kur riskini üstlenerek ithal hammaddeye geç",
+              "description": "Yurt içinde bulunamayan buğdayı ve yağı, değer kaybeden kura rağmen ithal etmek.",
+              "rationale": "Rafları dolu tutmak ve sözleşmeleri yerine getirmek.",
+              "implementation": "İthalat 4–6 haftada gelir; döviz finansmanı ve kur riski yönetimi gerekir.",
+              "advantages": "Üretim aksamaz; raflar dolu kalır.",
+              "risks": "Maliyetler kur nedeniyle hızla artar ve fiyatlara yansır; dışa bağımlılık büyür; kamu döviz rezervleri zorlanır.",
+              "requirements": "Döviz finansmanı.",
+              "short_term": "Arz korunur ama fiyatlar yükselir.",
+              "long_term": "Dış şoklara karşı kırılganlık artar.",
+              "effects_on_others": "Tüketici daha yüksek fiyatla karşılaşır; yerli üreticinin pazarı daralır.",
+              "stability_note": "Arzı korur, ekonomiyi ve dayanıklılığı zayıflatır.",
+              "country_effects": {
+                "arz": 3,
+                "ekonomi": -3,
+                "dayaniklilik": -2,
+                "erisim": -1
+              },
+              "group_scores": {
+                "kriz_yonetimi": 2,
+                "uzun_vade": -2
+              },
+              "approval": null
+            },
+            {
+              "key": "s3_isletme_4",
+              "title": "Baklagil bazlı ürün hattını seri üretime al",
+              "description": "Birinci aşamada başlatılan Ar-Ge çalışması sayesinde baklagil unu içeren ekmek ve makarnayı seri üretime almak; yerli baklagil üreticileriyle alım anlaşması yapmak.",
+              "rationale": "İthal buğdaya bağımlılığı azaltmak ve kriz koşullarına uygun yeni bir ürün sunmak.",
+              "implementation": "Yalnızca Ar-Ge tamamlandığı için mümkün; üretim hattı uyarlaması iki hafta sürer.",
+              "advantages": "Buğday açığı kısmen kapanır; yerli üreticilere pazar açılır; maliyet ithal buğdaya göre düşüktür.",
+              "risks": "Tüketici alışkanlıklarını değiştirmek zaman alır; ilk aylarda satışlar düşük kalabilir.",
+              "requirements": "Yerli baklagil tedariki.",
+              "short_term": "Raflara yerli hammaddeli yeni ürünler gelir.",
+              "long_term": "Buğday şoklarına karşı kalıcı bir dayanıklılık kazanılır.",
+              "effects_on_others": "Baklagil üreticilerini destekler; kamunun ithalat yükünü hafifletir.",
+              "stability_note": "Arz ve dayanıklılığı güçlendirir.",
+              "country_effects": {
+                "arz": 3,
+                "dayaniklilik": 4,
+                "ekonomi": 1
+              },
+              "group_scores": {
+                "uzun_vade": 4,
+                "isbirligi": 2,
+                "butunluk": 3
+              },
+              "approval": null,
+              "available_when": {
+                "stage_key": "s1",
+                "role": "isletme",
+                "option_key": "s1_isletme_3"
+              }
+            }
+          ]
+        },
+        "kamu": {
+          "prompt": "Kredi teklifi ve tedarik krizi karşısında hangi yolu seçeceksiniz?",
+          "options": [
+            {
+              "key": "s3_kamu_1",
+              "title": "Krediyi al, fiyat kontrollerini kaldır",
+              "description": "Kalkınma bankasının düşük faizli kredisini kabul edip gıdadaki fiyat kontrollerini ve bazı sübvansiyonları kaldırmak.",
+              "rationale": "Döviz rezervlerini güçlendirmek ve ithalatı finanse edebilmek.",
+              "implementation": "Kredi anlaşması bir ayda imzalanır; fiyat kontrolleri kademeli olarak kaldırılır.",
+              "advantages": "Döviz rezervi rahatlar; ithalat finansmanı mümkün olur; uluslararası güven artar.",
+              "risks": "Gıda fiyatları hızla yükselir; dar gelirli haneler ağır etkilenir; toplumsal tepki ve seçim riski doğar.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "Ekonomik göstergeler iyileşir, gıda fiyatları artar.",
+              "long_term": "Dış borç yükü artar; sosyal kırılganlık büyür.",
+              "effects_on_others": "İşletmelerin fiyatlama özgürlüğü artar; tüketici ağır biçimde etkilenir.",
+              "stability_note": "Ekonomiyi destekler, erişimi bozar.",
+              "country_effects": {
+                "ekonomi": 4,
+                "erisim": -4,
+                "arz": 1
+              },
+              "group_scores": {
+                "kriz_yonetimi": 1,
+                "diger_etki": -3,
+                "ortak_cikar": -1
+              },
+              "approval": null
+            },
+            {
+              "key": "s3_kamu_2",
+              "title": "Temel gıda koridoru: yakıt tahsisi ve lojistik koordinasyon",
+              "description": "Temel gıda taşıyan araçlara öncelikli yakıt tahsis etmek, beş paydaşın katıldığı bir koordinasyon masası kurmak ve dezavantajlı bölgelere sevkiyatı izlemek.",
+              "rationale": "Zincirin kopmasını önlemek ve kırsal kıtlığı hızla gidermek.",
+              "implementation": "Kararname ile bir haftada kurulur; yakıt sübvansiyonu bütçeden karşılanır.",
+              "advantages": "Kırsal kıtlık azalır; paydaşlar arası koordinasyon güçlenir.",
+              "risks": "Yakıt sübvansiyonu bütçeye yük getirir; tahsis denetimi zordur ve kötüye kullanım riski taşır.",
+              "requirements": "Tedarikçilerin ve işletmelerin katılımı.",
+              "short_term": "Temel gıda tüm bölgelere ulaşır.",
+              "long_term": "Kalıcı bir kriz koordinasyon mekanizması oluşabilir.",
+              "effects_on_others": "Tedarikçilere yakıt güvencesi sağlar; tüketiciyi korur.",
+              "stability_note": "Erişim ve sürekliliği güçlendirir.",
+              "country_effects": {
+                "erisim": 4,
+                "sureklilik": 3,
+                "ekonomi": -2
+              },
+              "group_scores": {
+                "isbirligi": 4,
+                "kriz_yonetimi": 3,
+                "ortak_cikar": 3
+              },
+              "approval": null
+            },
+            {
+              "key": "s3_kamu_3",
+              "title": "Temel gıda ihracatını yasakla",
+              "description": "Buğday, un, bakliyat ve bitkisel yağ ihracatını altı ay yasaklamak.",
+              "rationale": "Yurt içi arzı güvenceye almak ve fiyatları hızla düşürmek.",
+              "implementation": "Bakanlık kararıyla hemen yürürlüğe girer.",
+              "advantages": "İç piyasada arz artar, fiyatlar geçici olarak düşer.",
+              "risks": "İhracat yapan üreticiler ve tedarikçiler gelir kaybeder; ticaret ortakları misilleme yapabilir (özellikle gübre ihracatını kısıtlayarak); güvenilir tedarikçi itibarı zedelenir.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "İç fiyatlar düşer; ihracatçılar zarar eder.",
+              "long_term": "Misilleme ve ihracat pazarlarının kaybı gelecek yılı zorlaştırabilir.",
+              "effects_on_others": "Tüketiciyi rahatlatır; ihracat yapan üretici ve tedarikçileri zarara uğratır.",
+              "stability_note": "Kısa vadede erişimi destekler, uzun vadede riskli.",
+              "country_effects": {
+                "arz": 3,
+                "erisim": 3,
+                "ekonomi": -3,
+                "dayaniklilik": -2
+              },
+              "group_scores": {
+                "kriz_yonetimi": 2,
+                "diger_etki": -2,
+                "uzun_vade": -2
+              },
+              "approval": null
+            }
+          ]
+        },
+        "tuketici": {
+          "prompt": "Bazı ilçelerde temel gıda bulunamıyor. Nasıl tepki vereceksiniz?",
+          "options": [
+            {
+              "key": "s3_tuketici_1",
+              "title": "Fiyatları en çok artıran markalara boykot ve protesto",
+              "description": "Fiyatları en çok artıran büyük gıda markalarına karşı boykot ve kamuya yönelik protesto kampanyası başlatmak.",
+              "rationale": "Fırsatçı fiyatlamayı durdurmak ve kamuyu müdahaleye zorlamak.",
+              "implementation": "Sosyal medya ve dernekler aracılığıyla hemen başlatılır.",
+              "advantages": "Kamuoyunun dikkati gıda fiyatlarına çekilir; işletmeler üzerinde etkili bir baskı oluşur.",
+              "risks": "Boykot edilen işletmelerde işten çıkarmalar olabilir; protestolar gerginliği artırır; kalıcı çözüm üretmez.",
+              "requirements": "Gönüllüler ve iletişim kanalları.",
+              "short_term": "Bazı markalar fiyat indirimine gidebilir; toplumsal gerilim artar.",
+              "long_term": "Tüketicinin gücü görünür olur, ancak güven ortamı zarar görebilir.",
+              "effects_on_others": "İşletmeler satış kaybeder; kamu üzerinde siyasi baskı artar.",
+              "stability_note": "Karma etki.",
+              "country_effects": {
+                "erisim": 1,
+                "ekonomi": -2
+              },
+              "group_scores": {
+                "kriz_yonetimi": 1,
+                "isbirligi": -2,
+                "diger_etki": -1
+              },
+              "approval": null
+            },
+            {
+              "key": "s3_tuketici_2",
+              "title": "Kent-kır dayanışması: kırsal ilçelere gıda ulaştır",
+              "description": "Kentteki dayanışma ağlarının topladığı gıdayı, tedarikçilerin boş dönen araçlarıyla kıtlık yaşanan kırsal ilçelere ulaştırmak.",
+              "rationale": "Kırsal tüketicilerin temel gıdaya erişimini hızla sağlamak.",
+              "implementation": "Tedarikçilerin boş dönüş seferlerini ayırmayı kabul etmesi gerekir; gönüllüler dağıtımı üstlenir.",
+              "advantages": "Kırsal kıtlık hızla hafifler; kent ve kır arasında dayanışma güçlenir.",
+              "risks": "Gönüllü kapasitesi sınırlıdır; düzenli sürdürmek zordur.",
+              "requirements": "Tedarikçilerin araç desteği.",
+              "short_term": "Kıtlık yaşanan ilçelerde gıdaya erişim artar.",
+              "long_term": "Toplumsal dayanıklılık güçlenir.",
+              "effects_on_others": "Tedarikçilerin boş seferlerini değerlendirir; kamunun yükünü hafifletir.",
+              "stability_note": "Erişimi güçlendirir.",
+              "country_effects": {
+                "erisim": 3,
+                "dayaniklilik": 2
+              },
+              "group_scores": {
+                "isbirligi": 4,
+                "ortak_cikar": 4
+              },
+              "approval": {
+                "required_roles": [
+                  "tedarikci"
+                ],
+                "request_text": "Tüketici grubu, kentlerde toplanan gıdayı boş dönen araçlarınızla kıtlık yaşanan kırsal ilçelere ulaştırmanızı istiyor. Kabul ediyor musunuz?",
+                "on_reject": {
+                  "type": "no_effect"
+                }
+              }
+            },
+            {
+              "key": "s3_tuketici_3",
+              "title": "Mahalle bahçeleri ve ortak mutfaklar kur",
+              "description": "Okul bahçeleri, boş belediye arazileri ve balkonlarda sebze yetiştirmek; ortak mutfaklarla toplu yemek pişirmek.",
+              "rationale": "Hanelerin gıda maliyetini düşürmek ve kendi kendine yetme kapasitesini artırmak.",
+              "implementation": "Belediyelerle arazi kullanım izni ve gönüllü koordinasyonu gerekir.",
+              "advantages": "Topluluk bağları güçlenir; enerji ve gıda israfı azalır; çocukların beslenmesi desteklenir.",
+              "risks": "Ölçeği sınırlıdır; su kısıtı sebze yetiştirmeyi zorlaştırır; düzenli emek gerektirir.",
+              "requirements": "Belediyelerle iş birliği ve gönüllüler.",
+              "short_term": "Katılan hanelerin gıda harcaması azalır.",
+              "long_term": "Kentsel gıda üretimi ve toplumsal dayanıklılık kalıcılaşabilir.",
+              "effects_on_others": "Kamunun yükünü hafifletir; işletmelerin satışlarını biraz düşürür.",
+              "stability_note": "Dayanıklılığı destekler.",
+              "country_effects": {
+                "dayaniklilik": 2,
+                "erisim": 1
+              },
+              "group_scores": {
+                "kaynak": 3,
+                "uzun_vade": 2,
+                "isbirligi": 2
+              },
+              "approval": null
+            }
+          ]
+        }
+      },
+      "conditional_texts": [
+        {
+          "when": {
+            "stage_key": "s2",
+            "role": "kamu",
+            "option_key": "s2_kamu_1"
+          },
+          "text": "Tarıma verilen suyun kısılması nedeniyle sonbahar ekim planları %20 azaldı.",
+          "effects": {
+            "arz": -3,
+            "sureklilik": -2
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s2",
+            "role": "tedarikci",
+            "option_key": "s2_tedarikci_1"
+          },
+          "text": "Kârsız bulunan doğu bölgelerine sevkiyat azaldı; dört ilde temel gıda bulunamıyor.",
+          "effects": {
+            "erisim": -3
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s2",
+            "role": "tedarikci",
+            "option_key": "s2_tedarikci_2"
+          },
+          "text": "Ortak lojistik havuzu sayesinde dağıtım maliyetleri %12 düştü; havuzdaki araçlar yakıt krizine daha hazırlıklı yakalandı.",
+          "effects": {
+            "sureklilik": 1
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s2",
+            "role": "uretici",
+            "option_key": "s2_uretici_3"
+          },
+          "text": "Sürülerin küçülmesiyle süt üretimi %18 azaldı; peynir ve yoğurt fiyatları yükseldi.",
+          "effects": {
+            "erisim": -2,
+            "arz": -1
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s2",
+            "role": "kamu",
+            "option_key": "s2_kamu_3"
+          },
+          "text": "Gümrüksüz yem ithalatı yerli yem fiyatlarını düşürdü; yem bitkisi eken üyelerinizin bir kısmı bu ürünü bırakmayı düşünüyor.",
+          "audience": [
+            "uretici"
+          ]
+        },
+        {
+          "when": {
+            "stage_key": "s2",
+            "role": "isletme",
+            "option_key": "s2_isletme_2"
+          },
+          "text": "Kamu ile yapılan fiyat sabitleme anlaşması ekmek ve makarna fiyatlarını üç ay dondurdu."
+        },
+        {
+          "when": {
+            "stage_key": "s2",
+            "role": "uretici",
+            "option_key": "s2_uretici_4"
+          },
+          "text": "Kooperatif su bankası sayesinde Doğu Ovası'nda sonbahar ekimi için yeterli su ayrılabildi.",
+          "effects": {
+            "sureklilik": 2
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s2",
+            "role": "tuketici",
+            "option_key": "s2_tuketici_3"
+          },
+          "text": "Tasarruf kampanyası sonrası kentlerde su tüketimi %11, gıda israfı %15 azaldı."
+        },
+        {
+          "when": {
+            "stage_key": "s1",
+            "role": "kamu",
+            "option_key": "s1_kamu_1"
+          },
+          "text": "Stratejik stok bu aşamada yalnızca 2 aylık tüketimi karşılıyor; yeni bir dış şokta piyasaya sürülecek tampon kalmadı.",
+          "audience": [
+            "kamu"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "s4",
+      "title": "4. Kriz aşaması: Fiyat şoku ve toplumsal gerilim",
+      "type": "decision",
+      "duration_sec": 540,
+      "public_text": "Kasım. Yıllık gıda enflasyonu %48'e ulaştı. Ekmek, yağ ve süt ürünleri bir yılda neredeyse iki katına çıktı. Hanelerin üçte biri öğün atladığını söylüyor; okul müdürleri öğrencilerin aç geldiğini bildiriyor.\n\nBüyük kentlerde market önlerinde kuyruklar oluştu, bazı ilçelerde protestolar başladı. Sosyal medyada “fırsatçılar” listeleri dolaşıyor; bazı işletmelerin depolarında ürün beklettiği iddia ediliyor.\n\nHükümet üzerindeki siyasi baskı büyüyor; seçimlere altı ay var. Muhalefet tüm gıdalara tavan fiyat getirilmesini istiyor. Ekonomistler ise tavan fiyatın karaborsa ve raf boşluğu yaratabileceği uyarısında bulunuyor.\n\nKriz artık bir güven krizine dönüşüyor: Kim kime güveniyor, kim bedeli üstleniyor?",
+      "private_info": {
+        "uretici": "Sonbahar ekiminin ne kadarının yapıldığı önceki kararlarınıza bağlı. Tavan fiyat çiğ ürüne de uygulanırsa bazı üyeleriniz ürünlerini piyasaya sürmek yerine stoklamayı düşünüyor.",
+        "tedarikci": "Depolarınızdaki ürünlerin bir kısmı üretici ve işletmelerle yapılmış sözleşmelere bağlı. Kamu, depo stoklarının şeffaf biçimde bildirilmesini zorunlu hâle getirmeyi tartışıyor.",
+        "isletme": "Hammadde maliyetleriniz son altı ayda %55 arttı; raf fiyatlarınız ise %42 arttı. Fark kâr marjınızdan karşılandı. Tavan fiyat maliyetin altında belirlenirse bazı ürünlerin üretimini durdurmak zorunda kalabilirsiniz.",
+        "kamu": "Bütçede gıda desteği için kalan kaynak sınırlı. Hedefli bir gıda kartı programı 4 milyon haneye ulaşabilir; tüm gıdalara tavan fiyat ise bütçeye yük getirmez ama karaborsa riskini artırır. Seçim takvimi kararlarınızı yakından etkiliyor.",
+        "tuketici": "Derneklerinize yapılan şikâyetler üç katına çıktı. Bazı gruplar sert protestolar ve zincir marketlerin önünde oturma eylemleri planlıyor. Bir televizyon kanalı canlı yayında sizinle işletme temsilcilerini karşı karşıya getirmek istiyor."
+      },
+      "decisions": {
+        "uretici": {
+          "prompt": "Fiyatlar tırmanırken ürününüzü nasıl ve kime satacaksınız?",
+          "options": [
+            {
+              "key": "s4_uretici_1",
+              "title": "Ürünü stokta tut, fiyatların daha da artmasını bekle",
+              "description": "Depodaki ürünü piyasaya hemen sürmeyip fiyatların daha da yükselmesini beklemek.",
+              "rationale": "Kuraklık yılının kayıplarını telafi edecek en yüksek geliri elde etmek.",
+              "implementation": "Üreticiler ve kooperatif depoları kararı hemen uygulayabilir.",
+              "advantages": "Gelir potansiyeli artar; borç ödemeleri kolaylaşabilir.",
+              "risks": "Piyasadaki arz azalır ve fiyatlar daha da yükselir; kamu stok denetimi veya el koyma yoluna gidebilir; üreticinin toplumsal itibarı zarar görür.",
+              "requirements": "Depolama kapasitesi.",
+              "short_term": "Fiyatlar yükselir, raflarda açık büyür.",
+              "long_term": "Üretici “fırsatçı” olarak algılanabilir; kamu kalıcı denetim mekanizmaları getirebilir.",
+              "effects_on_others": "İşletmeler hammadde bulamaz; tüketicinin erişimi ağır biçimde zayıflar.",
+              "stability_note": "Erişimi ve güveni bozar.",
+              "country_effects": {
+                "erisim": -4,
+                "arz": -3,
+                "ekonomi": 1
+              },
+              "group_scores": {
+                "ortak_cikar": -4,
+                "butunluk": -4,
+                "diger_etki": -3
+              },
+              "approval": null
+            },
+            {
+              "key": "s4_uretici_2",
+              "title": "Kamuya sabit fiyatla tahıl sat, karşılığında ekim desteği al",
+              "description": "Ürünün bir kısmını kamunun stratejik stoğuna piyasa fiyatının altında, sabit bir fiyatla satmak; karşılığında gelecek sezonun girdi desteğini güvenceye almak.",
+              "rationale": "Toplumun gıdaya erişimine katkı sağlarken gelecek sezonun üretimini güvenceye almak.",
+              "implementation": "Kamunun alım fiyatını ve ekim desteğini onaylaması gerekir; teslimat kooperatifler aracılığıyla yapılır.",
+              "advantages": "Kamu stoğu yenilenir; üretici gelecek sezona güvenle girer; itibar güçlenir.",
+              "risks": "Piyasaya göre daha düşük gelir elde edilir; kamunun destek sözünü tutmaması riski vardır.",
+              "requirements": "Kamunun onayı ve bütçesi.",
+              "short_term": "Kamu stoğu güçlenir, fiyat baskısı azalır.",
+              "long_term": "Üretici-kamu arasında güvene dayalı bir ilişki kurulur.",
+              "effects_on_others": "Tüketiciyi ve işletmeleri dolaylı yoldan rahatlatır; kamu bütçesine sınırlı yük getirir.",
+              "stability_note": "Arz, erişim ve sürekliliği güçlendirir.",
+              "country_effects": {
+                "arz": 3,
+                "erisim": 2,
+                "sureklilik": 2,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "ortak_cikar": 4,
+                "isbirligi": 4,
+                "butunluk": 3
+              },
+              "approval": {
+                "required_roles": [
+                  "kamu"
+                ],
+                "request_text": "Üretici grubu, tahılın bir kısmını stratejik stoğa piyasanın altında sabit bir fiyatla satmayı; karşılığında gelecek sezon için girdi desteği almayı öneriyor. Onaylıyor musunuz?",
+                "on_reject": {
+                  "type": "fallback",
+                  "option_key": "s4_uretici_3"
+                }
+              }
+            },
+            {
+              "key": "s4_uretici_3",
+              "title": "Tüketici ağlarına doğrudan ve adil fiyatla sat",
+              "description": "Ürünün bir kısmını mahalle dayanışma ağları ve belediye pazarları üzerinden aracısız, maliyet artı makul kârla satmak.",
+              "rationale": "Aracı marjını ortadan kaldırarak hem üreticiye hem tüketiciye adil fiyat sağlamak.",
+              "implementation": "Belediye pazarlarında yer tahsisi ve tüketici ağlarıyla teslimat planı gerekir.",
+              "advantages": "Üretici geliri korunur; tüketici daha ucuza alır; doğrudan güven ilişkisi kurulur.",
+              "risks": "Lojistik ve satış emeği üreticiye kalır; ölçek sınırlıdır; tedarikçi ve işletmelerin hammadde akışı azalır.",
+              "requirements": "Belediye pazarları ve tüketici ağları.",
+              "short_term": "Katılan bölgelerde fiyatlar düşer.",
+              "long_term": "Kısa tedarik zincirleri kalıcılaşabilir.",
+              "effects_on_others": "Tüketiciyi rahatlatır; tedarikçi ve işletmelerin hacmini azaltır.",
+              "stability_note": "Erişimi güçlendirir.",
+              "country_effects": {
+                "erisim": 3,
+                "ekonomi": 1,
+                "sureklilik": -1
+              },
+              "group_scores": {
+                "ortak_cikar": 3,
+                "isbirligi": 2,
+                "diger_etki": 1
+              },
+              "approval": null
+            }
+          ]
+        },
+        "tedarikci": {
+          "prompt": "Depo stokları ve fırsatçılık suçlamaları karşısında nasıl davranacaksınız?",
+          "options": [
+            {
+              "key": "s4_tedarikci_1",
+              "title": "Stokları açıklama, piyasayı kendi takviminle besle",
+              "description": "Depo stoklarını açıklamadan ürünü piyasaya kendi belirlediğiniz takvimle ve fiyatla sürmek.",
+              "rationale": "Ticari sırları korumak ve fiyat dalgalanmalarından en iyi biçimde yararlanmak.",
+              "implementation": "Herhangi bir değişiklik gerekmez.",
+              "advantages": "Ticari esneklik ve kâr korunur.",
+              "risks": "“Fırsatçılık” suçlamaları güçlenir; kamu zorunlu stok beyanı veya el koyma yoluna gidebilir; tüketici boykotlarının hedefi olabilirsiniz.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "Kâr korunur, güven azalır.",
+              "long_term": "Kalıcı düzenleme ve itibar kaybı riski.",
+              "effects_on_others": "Tüketicinin güveni zayıflar; kamu üzerindeki baskı artar.",
+              "stability_note": "Erişimi ve güveni bozar.",
+              "country_effects": {
+                "erisim": -3,
+                "ekonomi": 2
+              },
+              "group_scores": {
+                "butunluk": -4,
+                "ortak_cikar": -3
+              },
+              "approval": null
+            },
+            {
+              "key": "s4_tedarikci_2",
+              "title": "Stokları şeffaf biçimde bildir, kamu ile ortak piyasa takvimi yap",
+              "description": "Depo stoklarını kamuya gönüllü olarak bildirmek ve stokların piyasaya dengeli biçimde sürülmesi için kamu ile ortak bir takvim yapmak.",
+              "rationale": "Fırsatçılık suçlamalarını dağıtmak ve piyasada güveni yeniden kurmak.",
+              "implementation": "Kamunun ortak takvimi kabul etmesi ve stok verilerini gizlilik içinde işlemesi gerekir.",
+              "advantages": "Panik ve spekülasyon azalır; sektöre güven yeniden kurulur; zorunlu düzenleme riski azalır.",
+              "risks": "Ticari bilgiler paylaşılır; fiyatlama esnekliği azalır; rakipler bilgiden yararlanabilir.",
+              "requirements": "Kamunun onayı ve veri gizliliği güvencesi.",
+              "short_term": "Fiyat dalgalanması azalır.",
+              "long_term": "Şeffaf ve öngörülebilir bir piyasa düzeni oluşur.",
+              "effects_on_others": "Tüketicinin güvenini artırır; kamunun piyasa yönetimini kolaylaştırır.",
+              "stability_note": "Erişim ve sürekliliği güçlendirir.",
+              "country_effects": {
+                "erisim": 3,
+                "sureklilik": 2,
+                "ekonomi": 1
+              },
+              "group_scores": {
+                "butunluk": 5,
+                "isbirligi": 4,
+                "ortak_cikar": 3
+              },
+              "approval": {
+                "required_roles": [
+                  "kamu"
+                ],
+                "request_text": "Tedarikçi grubu depo stoklarını şeffaf biçimde bildirmeyi ve stokların piyasaya sürülmesi için sizinle ortak bir takvim yapmayı öneriyor. Bu bilgilerin gizliliğini güvenceye almanız gerekiyor. Kabul ediyor musunuz?",
+                "on_reject": {
+                  "type": "revote"
+                }
+              }
+            },
+            {
+              "key": "s4_tedarikci_3",
+              "title": "Tüketici kooperatiflerine indirimli toplu satış",
+              "description": "Mahalle dayanışma ağları ve tüketici kooperatiflerine toplu alım karşılığında indirimli satış yapmak.",
+              "rationale": "Talebi güvenceye almak, satış hacmini korumak ve itibarı onarmak.",
+              "implementation": "Tüketici ağlarıyla aylık sözleşme ve teslimat noktaları gerekir.",
+              "advantages": "Satış hacmi korunur; tüketiciyle doğrudan bağ kurulur; itibar iyileşir.",
+              "risks": "Kâr marjı düşer; zincir marketler ve işletmelerle ilişkiler gerilebilir.",
+              "requirements": "Tüketici ağlarının katılımı.",
+              "short_term": "Kooperatif üyesi hanelerde fiyatlar düşer.",
+              "long_term": "Yeni bir dağıtım kanalı oluşur.",
+              "effects_on_others": "Tüketiciyi rahatlatır; işletmelerin pazar payını azaltır.",
+              "stability_note": "Erişimi güçlendirir.",
+              "country_effects": {
+                "erisim": 2,
+                "ekonomi": 1
+              },
+              "group_scores": {
+                "ortak_cikar": 2,
+                "isbirligi": 2,
+                "kaynak": 1
+              },
+              "approval": null
+            }
+          ]
+        },
+        "isletme": {
+          "prompt": "Tavan fiyat tartışması ve tüketici öfkesi karşısında nasıl bir tutum alacaksınız?",
+          "options": [
+            {
+              "key": "s4_isletme_1",
+              "title": "Tavan fiyata karşı lobi yap, maliyet artışlarını fiyata yansıt",
+              "description": "Tavan fiyat uygulamasına karşı kamu nezdinde lobi yapmak ve maliyet artışlarını raf fiyatlarına tam olarak yansıtmak.",
+              "rationale": "Zarar etmeden üretime devam edebilmek ve sektörün finansal sağlığını korumak.",
+              "implementation": "Sektör derneği aracılığıyla kamuyla görüşmeler yapılır; fiyat güncellemeleri hemen uygulanır.",
+              "advantages": "Kâr marjı korunur; zararına üretim ve raf boşluğu riski azalır.",
+              "risks": "Tüketici öfkesi ve boykot riski artar; kamu, sert düzenlemeler getirebilir; marka itibarı zarar görür.",
+              "requirements": "Sektör derneğinin desteği.",
+              "short_term": "Fiyatlar yükselmeye devam eder.",
+              "long_term": "Kalıcı itibar kaybı ve sıkı denetim riski.",
+              "effects_on_others": "Tüketici ağır etkilenir; kamu üzerindeki siyasi baskı artar.",
+              "stability_note": "Erişimi bozar.",
+              "country_effects": {
+                "erisim": -4,
+                "ekonomi": 2
+              },
+              "group_scores": {
+                "ortak_cikar": -3,
+                "diger_etki": -3,
+                "butunluk": -1
+              },
+              "approval": null
+            },
+            {
+              "key": "s4_isletme_2",
+              "title": "Maliyetleri şeffaf biçimde açıkla, temel ürünlerde marjı düşür",
+              "description": "Ekmek, makarna, süt ve yağ gibi temel ürünlerin maliyet yapısını kamuoyuna açıklamak ve bu ürünlerde kâr marjını gönüllü olarak düşürmek; kaybı temel olmayan ürünlerden telafi etmek.",
+              "rationale": "Güveni yeniden kazanmak ve tavan fiyat gibi sert müdahalelerin önüne geçmek.",
+              "implementation": "Maliyet raporu iki haftada hazırlanır; fiyat değişiklikleri hemen uygulanır.",
+              "advantages": "Tüketici güveni artar; tavan fiyat baskısı azalır; marka itibarı güçlenir.",
+              "risks": "Kâr düşer; ticari bilgilerin açıklanması rakiplere fikir verir; hissedarlar tepki gösterebilir.",
+              "requirements": "Yönetim kurulu kararı.",
+              "short_term": "Temel ürün fiyatları düşer.",
+              "long_term": "Şeffaflık sektörde yeni bir standart hâline gelebilir.",
+              "effects_on_others": "Tüketiciyi korur; kamu üzerindeki baskıyı azaltır.",
+              "stability_note": "Erişimi ve güveni güçlendirir.",
+              "country_effects": {
+                "erisim": 3,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "butunluk": 5,
+                "ortak_cikar": 4
+              },
+              "approval": null
+            },
+            {
+              "key": "s4_isletme_3",
+              "title": "Ürün boyutunu küçült, fiyatı sabit tut",
+              "description": "Raf fiyatlarını sabit tutup paket gramajlarını %10–15 azaltmak.",
+              "rationale": "Fiyat artışı algısı yaratmadan maliyetleri karşılamak.",
+              "implementation": "Ambalaj değişikliği üç haftada yapılır.",
+              "advantages": "Fiyat istikrarı görüntüsü korunur; kâr marjı korunur.",
+              "risks": "Ortaya çıkarsa ciddi bir güven kaybı ve “gizli zam” tepkisi oluşur; tüketici dernekleri ve kamu denetimi tetiklenebilir.",
+              "requirements": "Ambalaj tedariği.",
+              "short_term": "Kısa vadede fiyat istikrarı görüntüsü sağlanır.",
+              "long_term": "Güven kaybı ve düzenleme riski yüksektir.",
+              "effects_on_others": "Tüketicinin gerçek erişimi azalır; derneklerle çatışma doğabilir.",
+              "stability_note": "Görünürde istikrar, gerçekte erişim kaybı.",
+              "country_effects": {
+                "erisim": -2,
+                "ekonomi": 2
+              },
+              "group_scores": {
+                "butunluk": -5,
+                "diger_etki": -2,
+                "kaynak": 1
+              },
+              "approval": null
+            },
+            {
+              "key": "s4_isletme_4",
+              "title": "Fiyat sabitleme anlaşmasını sosyal market ağına genişlet",
+              "description": "İkinci aşamada kamu ile yapılan fiyat sabitleme deneyimini kullanarak belediyelerle birlikte dar gelirli hanelere yönelik “sosyal market” rafları açmak; temel ürünleri bu raflarda maliyetine satmak.",
+              "rationale": "Kırılgan haneleri korurken kamu ile kurulan güveni kalıcı bir modele dönüştürmek.",
+              "implementation": "Yalnızca fiyat sabitleme anlaşması yapıldığı için mümkün; belediyelerle protokol iki haftada imzalanabilir.",
+              "advantages": "En kırılgan haneler hedefli biçimde korunur; marka güveni güçlenir.",
+              "risks": "Sosyal market raflarındaki ürünler zararına satılır; kötüye kullanım ve hak sahipliği denetimi gerekir.",
+              "requirements": "Belediyeler ve hak sahipliği sistemi.",
+              "short_term": "Kırılgan hanelerin erişimi belirgin biçimde iyileşir.",
+              "long_term": "Kalıcı bir kamu-özel sektör sosyal koruma modeli oluşabilir.",
+              "effects_on_others": "Tüketiciyi korur; kamunun yükünü paylaşır.",
+              "stability_note": "Erişimi güçlü biçimde artırır.",
+              "country_effects": {
+                "erisim": 5,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "ortak_cikar": 5,
+                "isbirligi": 4
+              },
+              "approval": null,
+              "available_when": {
+                "stage_key": "s2",
+                "role": "isletme",
+                "option_key": "s2_isletme_2"
+              }
+            }
+          ]
+        },
+        "kamu": {
+          "prompt": "Yükselen fiyatlar ve protestolar karşısında hangi politikayı uygulayacaksınız?",
+          "options": [
+            {
+              "key": "s4_kamu_1",
+              "title": "Tüm temel gıdalara tavan fiyat uygula",
+              "description": "Ekmek, un, yağ, süt, bakliyat ve şekere ulusal tavan fiyat getirmek ve denetimleri artırmak.",
+              "rationale": "Fiyat artışını hızla durdurmak ve toplumsal tepkiyi yatıştırmak.",
+              "implementation": "Kararname ile hemen yürürlüğe girer; denetim ekipleri sahaya çıkar.",
+              "advantages": "Fiyat artışı anında durur; toplumsal tepki kısa vadede azalır.",
+              "risks": "Maliyetin altında kalan ürünlerde üretim durabilir; raf boşlukları ve karaborsa oluşur; denetim maliyeti yüksektir.",
+              "requirements": "Denetim kapasitesi.",
+              "short_term": "Fiyatlar durur, bazı ürünler raflardan kaybolur.",
+              "long_term": "Piyasa sinyalleri bozulur; üretim yatırımları azalabilir.",
+              "effects_on_others": "Tüketiciyi rahatlatır; işletmeleri ve üreticileri zor durumda bırakır.",
+              "stability_note": "Kısa vadede erişimi destekler, arzı zayıflatır.",
+              "country_effects": {
+                "erisim": 3,
+                "arz": -3,
+                "sureklilik": -2
+              },
+              "group_scores": {
+                "kriz_yonetimi": 2,
+                "diger_etki": -2,
+                "uzun_vade": -2
+              },
+              "approval": null
+            },
+            {
+              "key": "s4_kamu_2",
+              "title": "Hedefli gıda kartı ve stok şeffaflığı düzenlemesi",
+              "description": "4 milyon dar gelirli haneye aylık gıda kartı vermek; büyük depolar için stok beyanını zorunlu hâle getirmek.",
+              "rationale": "Kırılgan haneleri doğrudan desteklerken piyasa mekanizmasını bozmamak ve spekülasyonu önlemek.",
+              "implementation": "Kart programı 3 haftada başlar; stok beyanı yönetmeliği bir ayda yürürlüğe girer.",
+              "advantages": "Kırılgan haneler hedefli biçimde korunur; spekülasyon azalır; piyasa işlemeye devam eder.",
+              "risks": "Bütçe yükü büyüktür; hak sahipliğinin belirlenmesinde hatalar olabilir; orta gelirliler destek dışında kalır.",
+              "requirements": "Bütçe ve hane veri tabanı.",
+              "short_term": "Kırılgan hanelerin erişimi iyileşir.",
+              "long_term": "Hedefli sosyal koruma kapasitesi güçlenir.",
+              "effects_on_others": "Tüketiciyi korur; tedarikçilere şeffaflık yükü getirir.",
+              "stability_note": "Erişim ve sürekliliği dengeli biçimde güçlendirir.",
+              "country_effects": {
+                "erisim": 4,
+                "sureklilik": 1,
+                "ekonomi": -3
+              },
+              "group_scores": {
+                "ortak_cikar": 4,
+                "kriz_yonetimi": 3,
+                "butunluk": 2
+              },
+              "approval": null
+            },
+            {
+              "key": "s4_kamu_3",
+              "title": "Faiz artışı ve kamu harcamalarında kısıntı",
+              "description": "Enflasyonla mücadele için faizleri artırmak ve kamu harcamalarını kısmak; gıda piyasasına doğrudan müdahale etmemek.",
+              "rationale": "Genel enflasyonu ve kur baskısını kontrol altına alarak makroekonomik istikrarı sağlamak.",
+              "implementation": "Merkez bankası ve Hazine kararıyla hemen uygulanır.",
+              "advantages": "Kur ve genel enflasyon baskısı azalır; uluslararası güven artar.",
+              "risks": "Kredi maliyetleri artar ve üretici ile işletmeler finansmana erişmekte zorlanır; kısa vadede gıda fiyatları düşmez; toplumsal tepki büyür.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "Kurlar sakinleşir, gıda fiyatları hemen düşmez.",
+              "long_term": "Makroekonomik istikrar güçlenir, ancak gıda sektörünün yatırım kapasitesi azalır.",
+              "effects_on_others": "Üretici ve işletmelerin finansman maliyeti artar; tüketicinin satın alma gücü düşer.",
+              "stability_note": "Ekonomiyi destekler, erişimi zayıflatır.",
+              "country_effects": {
+                "ekonomi": 4,
+                "erisim": -3,
+                "sureklilik": -1
+              },
+              "group_scores": {
+                "uzun_vade": 2,
+                "diger_etki": -3
+              },
+              "approval": null
+            }
+          ]
+        },
+        "tuketici": {
+          "prompt": "Toplumsal öfke yükselirken hangi stratejiyi izleyeceksiniz?",
+          "options": [
+            {
+              "key": "s4_tuketici_1",
+              "title": "Kitlesel protesto ve market önü eylemleri",
+              "description": "Büyük kentlerde kitlesel protestolar ve zincir marketlerin önünde oturma eylemleri düzenlemek.",
+              "rationale": "Gıda fiyatlarını gündemin merkezine taşımak ve karar vericileri hızlı adım atmaya zorlamak.",
+              "implementation": "Dernekler ve sosyal medya aracılığıyla bir hafta içinde düzenlenir.",
+              "advantages": "Kamuoyu baskısı en üst düzeye çıkar; karar vericiler hızla tepki vermek zorunda kalır.",
+              "risks": "Gerilim tırmanabilir; bazı eylemler kontrolden çıkabilir; işletmeler ve çalışanlar zarar görebilir; diyalog zorlaşır.",
+              "requirements": "Gönüllüler ve güvenlik koordinasyonu.",
+              "short_term": "Siyasi baskı artar, toplumsal gerilim yükselir.",
+              "long_term": "Kamu politikalarını değiştirebilir, ancak paydaşlar arası güveni zayıflatabilir.",
+              "effects_on_others": "İşletmeler ve kamu üzerinde baskı yaratır; ortak çözüm arayışını zorlaştırabilir.",
+              "stability_note": "Karma etki; güveni zayıflatır.",
+              "country_effects": {
+                "erisim": 1,
+                "ekonomi": -2,
+                "dayaniklilik": -1
+              },
+              "group_scores": {
+                "kriz_yonetimi": 1,
+                "isbirligi": -3
+              },
+              "approval": null
+            },
+            {
+              "key": "s4_tuketici_2",
+              "title": "Fiyat izleme platformu kur, işletmelerle masaya otur",
+              "description": "Gönüllülerle temel gıda fiyatlarını izleyen açık bir platform kurmak ve verilerle işletmeler ve kamu ile müzakere masasına oturmak.",
+              "rationale": "Öfkeyi verilere dayalı bir baskıya dönüştürmek ve ortak çözüm üretmek.",
+              "implementation": "Gönüllüler fiyatları bir hafta içinde toplamaya başlar; müzakere için işletmelerin daveti kabul etmesi gerekir.",
+              "advantages": "Fırsatçılık görünür hâle gelir; diyalog kurulur; kalıcı bir izleme mekanizması oluşur.",
+              "risks": "Sonuç almak zaman alır; işletmeler masaya oturmayı reddedebilir; tabandaki öfkeli gruplar bunu yetersiz bulabilir.",
+              "requirements": "Gönüllüler ve işletmelerin katılımı.",
+              "short_term": "Fiyat şeffaflığı artar.",
+              "long_term": "Tüketicinin kurumsal gücü kalıcı biçimde artar.",
+              "effects_on_others": "İşletmelere şeffaflık baskısı getirir; kamuya veri sağlar.",
+              "stability_note": "Güveni ve dayanıklılığı güçlendirir.",
+              "country_effects": {
+                "erisim": 2,
+                "dayaniklilik": 2
+              },
+              "group_scores": {
+                "isbirligi": 4,
+                "butunluk": 3,
+                "ortak_cikar": 2
+              },
+              "approval": {
+                "required_roles": [
+                  "isletme"
+                ],
+                "request_text": "Tüketici grubu, kurduğu fiyat izleme platformunun verileriyle sizinle ve kamuyla müzakere masasına oturmak istiyor. Masaya oturmayı kabul ediyor musunuz?",
+                "on_reject": {
+                  "type": "no_effect"
+                }
+              }
+            },
+            {
+              "key": "s4_tuketici_3",
+              "title": "Ortak mutfak ve gıda bankası ağını büyüt",
+              "description": "Mahalle ortak mutfaklarını ve gıda bankalarını büyütmek; işletmelerden son tüketim tarihi yaklaşan ürünleri bağış olarak toplamak.",
+              "rationale": "Öğün atlayan hanelere doğrudan ulaşmak ve israfı önlemek.",
+              "implementation": "Belediyelerden mekân desteği ve işletmelerle bağış protokolleri gerekir.",
+              "advantages": "En kırılgan haneler hemen desteklenir; gıda israfı azalır.",
+              "risks": "Ölçek sınırlıdır; yapısal sorunu çözmez; gönüllüler tükenebilir.",
+              "requirements": "Mekân, gönüllüler ve bağış protokolleri.",
+              "short_term": "Öğün atlayan hanelerin sayısı azalır.",
+              "long_term": "Toplumsal dayanışma altyapısı kalıcılaşabilir.",
+              "effects_on_others": "İşletmelerin israfını azaltır; kamunun yükünü hafifletir.",
+              "stability_note": "Erişimi ve dayanıklılığı destekler.",
+              "country_effects": {
+                "erisim": 2,
+                "dayaniklilik": 2
+              },
+              "group_scores": {
+                "ortak_cikar": 3,
+                "kaynak": 3
+              },
+              "approval": null
+            }
+          ]
+        }
+      },
+      "conditional_texts": [
+        {
+          "when": {
+            "stage_key": "s3",
+            "role": "uretici",
+            "option_key": "s3_uretici_1"
+          },
+          "text": "Ertelenen sonbahar ekimi nedeniyle gelecek yılın buğday hasadının %30 daha düşük olacağı tahmin ediliyor; vadeli piyasalarda fiyatlar şimdiden yükseldi.",
+          "effects": {
+            "sureklilik": -3,
+            "erisim": -1
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s3",
+            "role": "uretici",
+            "option_key": "s3_uretici_3"
+          },
+          "text": "Girdi kredisi ve garanti alım fiyatıyla sonbahar ekiminin %90'ı tamamlandı.",
+          "effects": {
+            "sureklilik": 2
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s3",
+            "role": "kamu",
+            "option_key": "s3_kamu_1"
+          },
+          "text": "Kalkınma bankası kredisinin şartı olarak fiyat kontrolleri kaldırıldı; ekmek fiyatı bir ayda %22 arttı.",
+          "effects": {
+            "erisim": -3
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s3",
+            "role": "kamu",
+            "option_key": "s3_kamu_3"
+          },
+          "text": "İhracat yasağına misilleme olarak bir ticaret ortağı gübre ihracatını kısıtladı; ilkbahar gübresi için yeni bir kaynak bulunması gerekiyor.",
+          "audience": [
+            "kamu",
+            "uretici"
+          ],
+          "effects": {
+            "dayaniklilik": -2
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s3",
+            "role": "kamu",
+            "option_key": "s3_kamu_2"
+          },
+          "text": "Temel gıda koridoru sayesinde kırsal ilçelerdeki raflar yeniden doldu; koordinasyon masası her hafta toplanıyor."
+        },
+        {
+          "when": {
+            "stage_key": "s3",
+            "role": "isletme",
+            "option_key": "s3_isletme_1"
+          },
+          "text": "İki fabrikanın kapanmasıyla 1.200 kişi işsiz kaldı; bu ilçelerde gıda yardımı başvuruları iki katına çıktı.",
+          "effects": {
+            "erisim": -2
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s3",
+            "role": "tuketici",
+            "option_key": "s3_tuketici_1"
+          },
+          "text": "Boykot edilen markalardan biri 300 çalışanını ücretsiz izne çıkardı; işletme grubunun size güveni azaldı.",
+          "audience": [
+            "tuketici",
+            "isletme"
+          ]
+        },
+        {
+          "when": {
+            "stage_key": "s3",
+            "role": "tedarikci",
+            "option_key": "s3_tedarikci_3"
+          },
+          "text": "Soğuk depo kapasitesinin küçülmesiyle süt ürünleri ve sebzede bölgesel kıtlıklar yaşanıyor.",
+          "effects": {
+            "erisim": -1
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s2",
+            "role": "tedarikci",
+            "option_key": "s2_tedarikci_4"
+          },
+          "text": "Ön alım sözleşmeli ürünün sabit fiyatla aktarılması sayesinde un ve makarnadaki fiyat artışı diğer ürünlere göre daha sınırlı kaldı.",
+          "effects": {
+            "erisim": 1
+          }
+        }
+      ]
+    },
+    {
+      "key": "s5",
+      "title": "5. Kriz aşaması: Yeni sezon — toparlanma mı, kalıcı kırılganlık mı?",
+      "type": "decision",
+      "duration_sec": 540,
+      "public_text": "Mart. Kış yağışları normale yakın geçti; barajların doluluğu %42'ye yükseldi. Uzmanlar en kötü dönemin geride kaldığını, ancak iklim projeksiyonlarına göre bu tür kuraklıkların on yılda iki-üç kez yaşanabileceğini söylüyor.\n\nÜlke kriz döneminden derin izlerle çıkıyor: Üreticilerin önemli bir kısmı borçlu, bazı fabrikalar kapandı, hanelerin tasarrufları eridi, paydaşlar arasındaki güven sarsıldı.\n\nHükümet “Gıda Sistemi Dayanıklılık Planı” hazırlıyor ve paydaşlardan öneri istiyor. Kısıtlı bütçe nedeniyle her şeyi aynı anda yapmak mümkün değil.\n\nBu aşamanın sorusu şu: Kriz bittiğinde eski düzene mi dönülecek, yoksa bir sonraki kuraklığa daha hazırlıklı bir sistem mi kurulacak? Bunun bedelini kim, ne zaman ödeyecek?",
+      "private_info": {
+        "uretici": "Bankalar borç yapılandırması teklif ediyor; ancak şartlar ağır. Kuraklığa dayanıklı tohum çeşitleri mevcut, ancak verimleri normal yıllarda %10 daha düşük.",
+        "tedarikci": "Kriz döneminde kurulan ilişkiler, ortak planlama ekipleri ve yeni lojistik kanallar ya kalıcı hâle getirilecek ya da dağılacak. Yatırımcılar iklim riskine dayanıklı depolama projelerine ilgi gösteriyor.",
+        "isletme": "Hissedarlarınız kriz dönemindeki kâr kaybının hızla telafi edilmesini istiyor. Öte yandan uzun vadeli yerli tedarik sözleşmeleri ile ham madde riskinizi azaltabilirsiniz.",
+        "kamu": "Dayanıklılık planı için ayrılabilecek bütçe sınırlı: ya su altyapısı, ya stratejik stoklar, ya da sosyal koruma ağırlıklı bir paket seçilebilir. Seçimlere üç ay kaldı.",
+        "tuketici": "Kriz döneminde kurulan dayanışma ağları ve ortak mutfaklar ya kurumsallaşacak ya da gönüllüler dağıldıkça zayıflayacak. Hanelerin tüketim alışkanlıkları kalıcı olarak değişti."
+      },
+      "decisions": {
+        "uretici": {
+          "prompt": "Yeni sezonda nasıl bir üretim modeliyle devam edeceksiniz?",
+          "options": [
+            {
+              "key": "s5_uretici_1",
+              "title": "Eski ürün desenine dön, verimi en üst düzeye çıkar",
+              "description": "Kriz öncesindeki ürün desenine ve yoğun girdi kullanımına geri dönmek; normal yağışlardan yararlanarak verimi en üst düzeye çıkarmak.",
+              "rationale": "Kriz döneminin kayıplarını hızla telafi etmek ve borçları ödemek.",
+              "implementation": "Bilinen yöntemler olduğu için hemen uygulanabilir.",
+              "advantages": "Bu sezon yüksek hasat ve gelir beklenir; borçlar daha hızlı kapanır.",
+              "risks": "Bir sonraki kuraklıkta aynı kırılganlıkla karşılaşılır; su ve girdi bağımlılığı sürer.",
+              "requirements": "Girdi finansmanı.",
+              "short_term": "Hasat ve gelir artar.",
+              "long_term": "Sistem bir sonraki krize hazırlıksız kalır.",
+              "effects_on_others": "Kısa vadede tüm zinciri rahatlatır; uzun vadede riski herkese yayar.",
+              "stability_note": "Arzı artırır, dayanıklılığı azaltır.",
+              "country_effects": {
+                "arz": 4,
+                "ekonomi": 2,
+                "dayaniklilik": -4
+              },
+              "group_scores": {
+                "uzun_vade": -4,
+                "kaynak": -1,
+                "kriz_yonetimi": 1
+              },
+              "approval": null
+            },
+            {
+              "key": "s5_uretici_2",
+              "title": "Kuraklığa dayanıklı tohum ve ürün çeşitlendirmesine geç",
+              "description": "Kuraklığa dayanıklı tohum çeşitlerine, baklagil-tahıl münavebesine ve damla sulamaya kademeli olarak geçmek; bunun için kamudan geçiş desteği istemek.",
+              "rationale": "Bir sonraki kuraklıkta kayıpları en aza indirmek ve üretimi kalıcı olarak güvenceye almak.",
+              "implementation": "Kamunun üç yıllık geçiş desteğini onaylaması gerekir; geçiş kademeli olarak yapılır.",
+              "advantages": "Kuraklık riskine karşı dayanıklılık belirgin biçimde artar; su tüketimi azalır.",
+              "risks": "Normal yıllarda verim %10 daha düşük olur; geçiş maliyetlidir; öğrenme süreci gerektirir.",
+              "requirements": "Kamunun geçiş desteği ve teknik danışmanlık.",
+              "short_term": "Bu sezon gelir biraz düşer.",
+              "long_term": "Tarım iklim değişikliğine uyum sağlar.",
+              "effects_on_others": "Tüm zincir için daha öngörülebilir bir arz sağlar; kamu bütçesine yük getirir.",
+              "stability_note": "Dayanıklılık ve sürekliliği güçlü biçimde artırır.",
+              "country_effects": {
+                "dayaniklilik": 5,
+                "sureklilik": 3,
+                "arz": -1,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "uzun_vade": 5,
+                "kaynak": 3,
+                "isbirligi": 2
+              },
+              "approval": {
+                "required_roles": [
+                  "kamu"
+                ],
+                "request_text": "Üretici grubu kuraklığa dayanıklı tohum, ürün çeşitlendirmesi ve damla sulamaya geçiş için üç yıllık geçiş desteği istiyor. Onaylıyor musunuz?",
+                "on_reject": {
+                  "type": "fallback",
+                  "option_key": "s5_uretici_3"
+                }
+              }
+            },
+            {
+              "key": "s5_uretici_3",
+              "title": "Borç yapılandırmasını kabul et, üretimi küçült",
+              "description": "Bankaların ağır şartlı borç yapılandırma teklifini kabul etmek ve verimsiz arazileri ekmeyip üretimi küçültmek.",
+              "rationale": "Borç baskısını hafifletmek ve finansal açıdan ayakta kalmak.",
+              "implementation": "Bankalarla sözleşmeler bir ayda imzalanır.",
+              "advantages": "Finansal risk azalır; verimsiz arazilerde zarar edilmez.",
+              "risks": "Ekilen alan azalır; bazı küçük üreticiler tarımı bırakır; kırsaldan göç hızlanabilir.",
+              "requirements": "Bankaların onayı.",
+              "short_term": "Üretim azalır, finansal baskı hafifler.",
+              "long_term": "Tarımsal üretim kapasitesi kalıcı olarak küçülebilir.",
+              "effects_on_others": "Tedarikçi ve işletmelerin yurt içi hammadde kaynağı daralır.",
+              "stability_note": "Ekonomiyi rahatlatır, arzı zayıflatır.",
+              "country_effects": {
+                "ekonomi": 2,
+                "arz": -3,
+                "sureklilik": -2
+              },
+              "group_scores": {
+                "kaynak": 2,
+                "uzun_vade": -2
+              },
+              "approval": null
+            }
+          ]
+        },
+        "tedarikci": {
+          "prompt": "Kriz döneminde kurulan iş birliklerinin geleceği ne olacak?",
+          "options": [
+            {
+              "key": "s5_tedarikci_1",
+              "title": "Ortak yapıları dağıt, rekabete geri dön",
+              "description": "Kriz döneminde kurulan ortak planlama ve lojistik yapıları sonlandırmak; normal rekabet koşullarına dönmek.",
+              "rationale": "Ticari bağımsızlığı yeniden kazanmak ve büyüme fırsatlarını değerlendirmek.",
+              "implementation": "Ortak yapılar bir ay içinde sonlandırılır.",
+              "advantages": "Ticari esneklik artar; koordinasyon maliyeti ortadan kalkar.",
+              "risks": "Bir sonraki krizde koordinasyonun sıfırdan kurulması gerekir; paydaşlar arası güven zayıflar.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "Rekabet artar, koordinasyon kaybolur.",
+              "long_term": "Sistemin kriz hafızası kaybolur.",
+              "effects_on_others": "İşletmeler ve kamu, bir sonraki krizde hazırlıksız kalır.",
+              "stability_note": "Dayanıklılığı zayıflatır.",
+              "country_effects": {
+                "ekonomi": 2,
+                "dayaniklilik": -3
+              },
+              "group_scores": {
+                "isbirligi": -3,
+                "uzun_vade": -3
+              },
+              "approval": null
+            },
+            {
+              "key": "s5_tedarikci_2",
+              "title": "İklime dayanıklı depolama ve erken uyarı ağına yatırım",
+              "description": "Yatırımcılarla birlikte iklim riskine dayanıklı, enerji verimli depolar kurmak ve kamu ile ortak bir “gıda tedarik erken uyarı sistemi” geliştirmek.",
+              "rationale": "Bir sonraki krizde stokları ve dağıtımı daha hızlı ve güvenli yönetebilmek.",
+              "implementation": "Yatırım ortaklığı ve kamu ile veri paylaşım protokolü gerekir; projeler 1–2 yılda tamamlanır.",
+              "advantages": "Kriz anında stok yönetimi kolaylaşır; enerji maliyetleri düşer; yeni yatırım kaynakları girer.",
+              "risks": "Yüksek başlangıç yatırımı gerekir; geri dönüş süresi uzundur; veri paylaşımı ticari kaygılar yaratabilir.",
+              "requirements": "Yatırımcılar ve kamu ile veri paylaşım protokolü.",
+              "short_term": "Bu yıl yatırım harcaması yapılır.",
+              "long_term": "Zincirin dayanıklılığı kalıcı olarak artar.",
+              "effects_on_others": "Tüm paydaşlara kriz anında daha hızlı tepki imkânı sağlar.",
+              "stability_note": "Dayanıklılığı güçlü biçimde artırır.",
+              "country_effects": {
+                "dayaniklilik": 4,
+                "sureklilik": 3,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "uzun_vade": 5,
+                "isbirligi": 3
+              },
+              "approval": null
+            },
+            {
+              "key": "s5_tedarikci_3",
+              "title": "Üreticilerle uzun vadeli sözleşmeli tarım modeli",
+              "description": "Üreticilerle 3 yıllık, fiyat bandı içeren sözleşmeli tarım anlaşmaları yapmak; karşılığında üreticilere teknik destek ve girdi ön finansmanı sağlamak.",
+              "rationale": "Arz güvenliğini sağlamak ve fiyat dalgalanmalarından hem üreticiyi hem şirketi korumak.",
+              "implementation": "Kooperatiflerle müzakere ve sözleşme süreci iki ay sürer.",
+              "advantages": "Arz öngörülebilir hâle gelir; üretici geliri istikrar kazanır; fiyat dalgalanmaları azalır.",
+              "risks": "Fiyat bandı piyasaya göre aleyhinize kalabilir; sözleşme ihlalleri riski vardır; ön finansman yükü taşınır.",
+              "requirements": "Kooperatiflerin katılımı ve ön finansman kaynağı.",
+              "short_term": "Üretici ile tedarikçi arasında istikrar oluşur.",
+              "long_term": "Kalıcı ve güvenilir bir tedarik ilişkisi kurulur.",
+              "effects_on_others": "Üreticiyi güvenceye alır; işletmelere istikrarlı ham madde sağlar.",
+              "stability_note": "Süreklilik ve dayanıklılığı güçlendirir.",
+              "country_effects": {
+                "sureklilik": 4,
+                "dayaniklilik": 2,
+                "arz": 1
+              },
+              "group_scores": {
+                "isbirligi": 4,
+                "ortak_cikar": 3,
+                "uzun_vade": 3
+              },
+              "approval": null
+            }
+          ]
+        },
+        "isletme": {
+          "prompt": "Kriz sonrası iş stratejiniz ne olacak?",
+          "options": [
+            {
+              "key": "s5_isletme_1",
+              "title": "Fiyatları hızla artırarak kayıpları telafi et",
+              "description": "Maliyetler düşmeye başlarken raf fiyatlarını düşürmeyip kriz döneminin kayıplarını telafi etmek.",
+              "rationale": "Hissedarların beklentilerini karşılamak ve finansal yapıyı güçlendirmek.",
+              "implementation": "Fiyatların sabit tutulması yeterlidir.",
+              "advantages": "Kâr marjı hızla iyileşir; yatırım kapasitesi artar.",
+              "risks": "Tüketici “fiyatlar düşmüyor” tepkisi gösterir; kamu denetimi ve rekabet soruşturması riski artar; güven daha da zayıflar.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "Kâr artar, tüketici fiyat düşüşünü göremez.",
+              "long_term": "Güven krizi kalıcılaşabilir.",
+              "effects_on_others": "Tüketiciyi olumsuz etkiler; kamu üzerinde düzenleme baskısı yaratır.",
+              "stability_note": "Ekonomiyi şirket düzeyinde destekler, erişimi zayıflatır.",
+              "country_effects": {
+                "ekonomi": 3,
+                "erisim": -3
+              },
+              "group_scores": {
+                "ortak_cikar": -3,
+                "butunluk": -3
+              },
+              "approval": null
+            },
+            {
+              "key": "s5_isletme_2",
+              "title": "Yerli ham maddeyle uzun vadeli tedarik ve ürün çeşitlendirme",
+              "description": "Yerli üreticilerle uzun vadeli alım sözleşmeleri yapmak; kuraklığa dayanıklı ürünlerden (baklagil, darı vb.) yeni ürünler geliştirmek.",
+              "rationale": "İthalata ve kur şoklarına bağımlılığı azaltmak; yeni pazarlar oluşturmak.",
+              "implementation": "Ürün geliştirme 6 ay sürer; sözleşmeler kooperatiflerle yapılır.",
+              "advantages": "Ham madde riski azalır; yerli üretim desteklenir; yeni ürünler pazar fırsatı yaratır.",
+              "risks": "Ar-Ge ve pazarlama yatırımı gerekir; tüketici kabulü zaman alabilir; kısa vadede kâr düşer.",
+              "requirements": "Kooperatiflerle sözleşmeler ve Ar-Ge bütçesi.",
+              "short_term": "Yatırım harcaması yapılır.",
+              "long_term": "Zincirin dayanıklılığı ve yerli katma değer artar.",
+              "effects_on_others": "Üreticilere istikrarlı pazar sağlar; kamunun ithalat yükünü hafifletir.",
+              "stability_note": "Dayanıklılık ve sürekliliği güçlendirir.",
+              "country_effects": {
+                "dayaniklilik": 4,
+                "sureklilik": 3,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "uzun_vade": 4,
+                "isbirligi": 3,
+                "ortak_cikar": 2
+              },
+              "approval": null
+            },
+            {
+              "key": "s5_isletme_3",
+              "title": "Maliyet düşüşünü fiyatlara yansıt, sosyal sorumluluk fonu kur",
+              "description": "Maliyetlerdeki düşüşü fiyatlara hızla yansıtmak ve kârın bir kısmıyla bir sonraki kriz için “gıda dayanışma fonu” kurmak.",
+              "rationale": "Güveni yeniden inşa etmek ve gelecekteki krizlere karşı sosyal bir tampon oluşturmak.",
+              "implementation": "Fiyat güncellemeleri hemen yapılır; fonun yönetişim yapısı iki ayda kurulur.",
+              "advantages": "Tüketici güveni artar; kriz anında hızla kullanılabilecek bir kaynak oluşur.",
+              "risks": "Kâr telafisi yavaşlar; hissedarlar itiraz edebilir; fonun şeffaf yönetimi gerekir.",
+              "requirements": "Yönetim kurulu kararı ve fon yönetişimi.",
+              "short_term": "Fiyatlar düşer, güven artar.",
+              "long_term": "Kriz anında devreye girebilecek bir sosyal tampon oluşur.",
+              "effects_on_others": "Tüketiciyi korur; kamunun yükünü paylaşır.",
+              "stability_note": "Erişimi ve dayanıklılığı güçlendirir.",
+              "country_effects": {
+                "erisim": 3,
+                "dayaniklilik": 2,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "butunluk": 4,
+                "ortak_cikar": 4
+              },
+              "approval": null
+            }
+          ]
+        },
+        "kamu": {
+          "prompt": "Sınırlı bütçeyle hangi dayanıklılık paketini seçeceksiniz?",
+          "options": [
+            {
+              "key": "s5_kamu_1",
+              "title": "Su altyapısı paketi: barajlar, iletim hatları ve modern sulama",
+              "description": "Bütçenin büyük kısmını su depolama, iletim kayıplarının azaltılması ve modern sulama sistemlerine ayırmak.",
+              "rationale": "Kuraklığın kök nedenine, yani su yönetimine kalıcı bir çözüm getirmek.",
+              "implementation": "Projeler 2–5 yılda tamamlanır; ihale süreçleri gerekir.",
+              "advantages": "Uzun vadede su güvenliği belirgin biçimde artar; tarımsal üretim kuraklığa karşı korunur.",
+              "risks": "Etkisi yıllar sonra görülür; bu dönemde sosyal destek ve stoklar zayıf kalır; seçim öncesi görünür sonuç üretmez.",
+              "requirements": "Bütçe ve ihale süreçleri.",
+              "short_term": "Kısa vadede görünür bir etki yoktur.",
+              "long_term": "Su güvenliği kalıcı olarak artar.",
+              "effects_on_others": "Üreticiler için en büyük güvence; tüketiciler kısa vadede destek göremez.",
+              "stability_note": "Dayanıklılığı güçlü biçimde artırır.",
+              "country_effects": {
+                "dayaniklilik": 5,
+                "sureklilik": 2,
+                "ekonomi": -3,
+                "erisim": -1
+              },
+              "group_scores": {
+                "uzun_vade": 5,
+                "kaynak": 2
+              },
+              "approval": null
+            },
+            {
+              "key": "s5_kamu_2",
+              "title": "Dengeli paket: stratejik stok, hedefli sosyal koruma ve erken uyarı",
+              "description": "Bütçeyi stratejik stokların yenilenmesine, hedefli gıda kartının kalıcı hâle getirilmesine ve bir gıda krizi erken uyarı sistemine paylaştırmak.",
+              "rationale": "Bir sonraki krize hem arz hem erişim tarafında hızla tepki verebilecek kapasite kurmak.",
+              "implementation": "Stok alımları ve kart programı üç ayda kalıcı hâle gelir; erken uyarı sistemi bir yılda kurulur.",
+              "advantages": "Kriz anında hızlı müdahale kapasitesi oluşur; kırılgan haneler korunur.",
+              "risks": "Su altyapısı gibi kök nedenlere yeterli kaynak ayrılmaz; her alana az pay düşer.",
+              "requirements": "Bütçe ve kurumlar arası koordinasyon.",
+              "short_term": "Stoklar yenilenir, sosyal koruma sürer.",
+              "long_term": "Kriz yönetim kapasitesi dengeli biçimde güçlenir.",
+              "effects_on_others": "Tüm paydaşlara orta düzeyde güvence sağlar.",
+              "stability_note": "Erişim, süreklilik ve dayanıklılığı dengeli biçimde güçlendirir.",
+              "country_effects": {
+                "erisim": 2,
+                "sureklilik": 2,
+                "dayaniklilik": 3,
+                "ekonomi": -2
+              },
+              "group_scores": {
+                "kriz_yonetimi": 4,
+                "ortak_cikar": 3,
+                "uzun_vade": 3
+              },
+              "approval": null
+            },
+            {
+              "key": "s5_kamu_3",
+              "title": "Seçim öncesi geniş kapsamlı gıda sübvansiyonu",
+              "description": "Bütçenin büyük kısmını tüm haneler için temel gıda sübvansiyonuna ayırmak.",
+              "rationale": "Hanelerin satın alma gücünü hızla artırmak ve toplumsal hoşnutsuzluğu gidermek.",
+              "implementation": "Kararname ile hemen yürürlüğe girer.",
+              "advantages": "Tüm haneler hızla rahatlar; toplumsal gerilim azalır.",
+              "risks": "Dayanıklılık yatırımları yapılamaz; sübvansiyon kalıcı bir bütçe yükü hâline gelebilir; bir sonraki krizde sistem aynı ölçüde kırılgan kalır.",
+              "requirements": "Bütçe.",
+              "short_term": "Gıdaya erişim kısa vadede belirgin biçimde iyileşir.",
+              "long_term": "Sistem bir sonraki krize hazırlıksız kalır; bütçe dengesi bozulur.",
+              "effects_on_others": "Tüketiciyi hemen rahatlatır; diğer paydaşlara uzun vadede katkı sağlamaz.",
+              "stability_note": "Erişimi artırır, ekonomi ve dayanıklılığı zayıflatır.",
+              "country_effects": {
+                "erisim": 4,
+                "ekonomi": -4,
+                "dayaniklilik": -2
+              },
+              "group_scores": {
+                "kriz_yonetimi": 1,
+                "uzun_vade": -4
+              },
+              "approval": null
+            },
+            {
+              "key": "s5_kamu_4",
+              "title": "Kalıcı Ulusal Gıda Koordinasyon Kurulu kur",
+              "description": "Üçüncü aşamada kurulan temel gıda koridoru koordinasyon masasını, beş paydaşın eşit temsil edildiği, yasal dayanağı olan kalıcı bir Ulusal Gıda Koordinasyon Kurulu'na dönüştürmek.",
+              "rationale": "Kriz döneminde edinilen koordinasyon deneyimini kurumsallaştırmak ve bir sonraki krizde hızlı ortak karar alabilmek.",
+              "implementation": "Yalnızca koordinasyon masası kurulduğu için mümkün; yasal düzenleme üç ay sürer.",
+              "advantages": "Düşük maliyetle kalıcı bir kriz yönetişimi kurulur; paydaşlar arası güven kurumsallaşır.",
+              "risks": "Kurulun etkili olması paydaşların katılımına bağlıdır; bürokratikleşme ve karar süreçlerinin yavaşlaması riski vardır.",
+              "requirements": "Yasal düzenleme ve paydaşların katılımı.",
+              "short_term": "Paydaşlar arası koordinasyon resmîleşir.",
+              "long_term": "Ülke bir sonraki krize kurumsal olarak hazır olur.",
+              "effects_on_others": "Tüm paydaşlara söz hakkı ve sorumluluk verir.",
+              "stability_note": "Dayanıklılığı ve güveni güçlü biçimde artırır.",
+              "country_effects": {
+                "dayaniklilik": 4,
+                "sureklilik": 2,
+                "ekonomi": -1
+              },
+              "group_scores": {
+                "isbirligi": 5,
+                "uzun_vade": 4,
+                "butunluk": 3
+              },
+              "approval": null,
+              "available_when": {
+                "stage_key": "s3",
+                "role": "kamu",
+                "option_key": "s3_kamu_2"
+              }
+            }
+          ]
+        },
+        "tuketici": {
+          "prompt": "Kriz sonrası dönemde tüketici olarak hangi rolü üstleneceksiniz?",
+          "options": [
+            {
+              "key": "s5_tuketici_1",
+              "title": "Krizi geride bırak, bireysel tüketime dön",
+              "description": "Dayanışma ağlarını kendi hâline bırakmak; hanelerin bireysel olarak normal tüketim alışkanlıklarına dönmesini desteklemek.",
+              "rationale": "Gönüllülerin yorgunluğunu gidermek ve normal hayata dönmek.",
+              "implementation": "Herhangi bir eylem gerekmez.",
+              "advantages": "Gönüllüler dinlenir; haneler alışılmış düzenlerine döner.",
+              "risks": "Kriz döneminde kurulan dayanışma altyapısı dağılır; bir sonraki krizde sıfırdan başlamak gerekir.",
+              "requirements": "Herhangi bir dış onay gerekmez.",
+              "short_term": "Normal hayata dönüş hızlanır.",
+              "long_term": "Toplumsal dayanıklılık zayıflar.",
+              "effects_on_others": "Kamu ve işletmelerin muhatap bulmasını zorlaştırır.",
+              "stability_note": "Dayanıklılığı zayıflatır.",
+              "country_effects": {
+                "dayaniklilik": -3,
+                "ekonomi": 1
+              },
+              "group_scores": {
+                "uzun_vade": -3,
+                "isbirligi": -2
+              },
+              "approval": null
+            },
+            {
+              "key": "s5_tuketici_2",
+              "title": "Dayanışma ağlarını tüketici kooperatiflerine dönüştür",
+              "description": "Mahalle dayanışma ağlarını ve ortak mutfakları yasal statüsü olan tüketici kooperatiflerine dönüştürmek; üreticilerle kalıcı doğrudan alım anlaşmaları yapmak.",
+              "rationale": "Kriz döneminde kurulan dayanışmayı kalıcı ve ekonomik olarak sürdürülebilir bir yapıya dönüştürmek.",
+              "implementation": "Kooperatif kuruluşu iki-üç ay sürer; üreticilerle anlaşmalar gerekir.",
+              "advantages": "Kalıcı ve daha ucuz bir gıda erişim kanalı oluşur; bir sonraki krizde hazır bir altyapı bulunur.",
+              "risks": "Yönetim ve muhasebe yükü vardır; gönüllü motivasyonu zamanla azalabilir; ticari rekabetle karşılaşır.",
+              "requirements": "Üretici kooperatifleriyle anlaşmalar ve yönetim kapasitesi.",
+              "short_term": "Katılan hanelerin gıda maliyeti düşer.",
+              "long_term": "Toplumsal dayanıklılık kurumsallaşır.",
+              "effects_on_others": "Üreticilere istikrarlı pazar sağlar; işletmelerin pazarını bir miktar daraltır.",
+              "stability_note": "Erişim ve dayanıklılığı güçlendirir.",
+              "country_effects": {
+                "erisim": 2,
+                "dayaniklilik": 3,
+                "sureklilik": 1
+              },
+              "group_scores": {
+                "isbirligi": 4,
+                "uzun_vade": 4,
+                "kaynak": 2
+              },
+              "approval": null
+            },
+            {
+              "key": "s5_tuketici_3",
+              "title": "Gıda hakkı için politika savunuculuğu",
+              "description": "Gıdaya erişimi yasal bir hak olarak tanımlayan bir düzenleme ve kriz dönemlerinde otomatik devreye giren sosyal koruma mekanizmaları için kampanya yürütmek.",
+              "rationale": "Bir sonraki krizde kırılgan hanelerin korunmasını kişilerin iyi niyetine değil, yasal güvenceye bağlamak.",
+              "implementation": "Dernekler, akademisyenler ve milletvekilleriyle çalışma gerekir; sonuç almak aylar sürebilir.",
+              "advantages": "Kırılgan haneler için kalıcı bir yasal güvence oluşabilir; tüketicinin politika üzerindeki etkisi artar.",
+              "risks": "Sonuç belirsizdir ve zaman alır; seçim döneminde siyasi kutuplaşmanın parçası hâline gelebilir; kısa vadede somut fayda sağlamaz.",
+              "requirements": "Kamunun ve yasama organının desteği.",
+              "short_term": "Kısa vadede somut değişiklik olmaz.",
+              "long_term": "Gıdaya erişim kalıcı bir hak olarak güvenceye alınabilir.",
+              "effects_on_others": "Kamuya yeni yükümlülükler getirir; işletmelere öngörülebilirlik sağlar.",
+              "stability_note": "Erişimi uzun vadede güçlendirir.",
+              "country_effects": {
+                "erisim": 2,
+                "dayaniklilik": 2
+              },
+              "group_scores": {
+                "uzun_vade": 4,
+                "ortak_cikar": 3,
+                "butunluk": 2
+              },
+              "approval": {
+                "required_roles": [
+                  "kamu"
+                ],
+                "request_text": "Tüketici grubu, gıdaya erişimi yasal bir hak olarak tanımlayan ve kriz dönemlerinde otomatik devreye giren sosyal koruma mekanizmaları içeren bir düzenleme için kamunun desteğini istiyor. Destekliyor musunuz?",
+                "on_reject": {
+                  "type": "no_effect"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "conditional_texts": [
+        {
+          "when": {
+            "stage_key": "s4",
+            "role": "kamu",
+            "option_key": "s4_kamu_1"
+          },
+          "text": "Tavan fiyat uygulaması sırasında yağ ve süt ürünlerinde karaborsa oluştu; bazı küçük işletmeler üretimi durdurdu.",
+          "effects": {
+            "arz": -2,
+            "sureklilik": -2
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s4",
+            "role": "kamu",
+            "option_key": "s4_kamu_2"
+          },
+          "text": "Hedefli gıda kartı programı 4 milyon haneye ulaştı; öğün atlayan hane oranı yarıya indi.",
+          "effects": {
+            "erisim": 2
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s4",
+            "role": "uretici",
+            "option_key": "s4_uretici_1"
+          },
+          "text": "Stokta bekletilen ürünler fiyat zirvesinden sonra değer kaybetti; kamuoyunda üreticilere yönelik güven azaldı.",
+          "effects": {
+            "erisim": -1
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s4",
+            "role": "uretici",
+            "option_key": "s4_uretici_2"
+          },
+          "text": "Üreticilerin stratejik stoğa sattığı tahıl sayesinde stoklar yeniden 4 aylık tüketimi karşılıyor.",
+          "effects": {
+            "dayaniklilik": 2
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s4",
+            "role": "tedarikci",
+            "option_key": "s4_tedarikci_2"
+          },
+          "text": "Stok şeffaflığı uygulaması sonrası spekülatif fiyat hareketleri belirgin biçimde azaldı."
+        },
+        {
+          "when": {
+            "stage_key": "s4",
+            "role": "isletme",
+            "option_key": "s4_isletme_3"
+          },
+          "text": "Gramaj küçültmesi tüketici dernekleri tarafından ortaya çıkarıldı; Rekabet Kurumu inceleme başlattı.",
+          "audience": [
+            "isletme",
+            "tuketici",
+            "kamu"
+          ],
+          "effects": {
+            "erisim": -1
+          }
+        },
+        {
+          "when": {
+            "stage_key": "s4",
+            "role": "tuketici",
+            "option_key": "s4_tuketici_1"
+          },
+          "text": "Bazı protestolarda yaşanan olaylar sonrası market zincirleri güvenlik önlemlerini artırdı; tüketici ve işletme temsilcileri arasındaki diyalog koptu.",
+          "audience": [
+            "tuketici",
+            "isletme"
+          ]
+        },
+        {
+          "when": {
+            "stage_key": "s4",
+            "role": "tuketici",
+            "option_key": "s4_tuketici_2"
+          },
+          "text": "Fiyat izleme platformu bir milyon kullanıcıya ulaştı; Ticaret Bakanlığı platformun verilerini resmî raporlarında kullanmaya başladı."
+        },
+        {
+          "when": {
+            "stage_key": "s3",
+            "role": "uretici",
+            "option_key": "s3_uretici_2"
+          },
+          "text": "Organik gübre ve azaltılmış toprak işlemeye geçen tarlalar kış yağışlarını daha iyi tuttu; bu tarlalarda ilkbahar çimlenmesi beklenenden iyi.",
+          "effects": {
+            "dayaniklilik": 1
+          }
+        }
+      ]
+    },
+    {
+      "key": "s6",
+      "title": "Final: Kriz sonrası değerlendirme",
+      "type": "final",
+      "duration_sec": 900,
+      "public_text": "Bir yıl sona erdi. Varsel Cumhuriyeti son kırk yılın en ağır kuraklığını ve onun yol açtığı gıda krizini geride bırakıyor.\n\nEkrandaki göstergeler, beş grubun on iki ay boyunca aldığı kararların ortak sonucudur: gıda arzı, gıdaya erişim, ekonomik denge, üretim-tedarik sürekliliği ve sistem dayanıklılığı.\n\nDeğerlendirme için birlikte şu soruları tartışın:\n• Hangi kararınız kendi grubunuza fayda sağladı ama diğer grupların bedel ödemesine yol açtı?\n• Hangi aşamada iş birliği en güçlüydü, hangi aşamada koptu? Neden?\n• Bir önceki aşamada aldığınız hangi karar, sonraki aşamalarda sizin ya da başkalarının seçeneklerini değiştirdi?\n• Bilgi eksikliği veya diğer grupların özel bilgilerini bilmemeniz kararlarınızı nasıl etkiledi?\n• Gerçek bir gıda krizinde Türkiye veya başka bir ülke için bu deneyimden hangi dersleri çıkarırdınız?\n\nSimülasyon bittikten sonra kendi ekranınızda açılacak değerlendirme formunu doldurmayı unutmayın.",
+      "private_info": {
+        "uretici": "Grubunuzun kararları üretim kapasitesini, su kullanımını ve borç yükünü nasıl etkiledi? Hangi kararınız diğer gruplardan destek almayı kolaylaştırdı ya da zorlaştırdı?",
+        "tedarikci": "Grubunuz dağıtımı yönetirken kârlılık ile bölgesel eşitlik arasında nasıl bir denge kurdu? Kurduğunuz iş birlikleri krizi nasıl etkiledi?",
+        "isletme": "Grubunuz fiyat, istihdam ve güven arasında hangi tercihleri yaptı? Hissedar çıkarı ile toplumsal sorumluluk arasındaki gerilimi nasıl yönettiniz?",
+        "kamu": "Grubunuz sınırlı bütçeyi kısa vadeli rahatlama ile uzun vadeli dayanıklılık arasında nasıl paylaştırdı? Hangi kararlarınız diğer grupların seçeneklerini açtı veya kapattı?",
+        "tuketici": "Grubunuz öfke ile dayanışma, baskı ile diyalog arasında hangi yolu seçti? Kırılgan haneleri korumada hangi kararlarınız etkili oldu?"
+      },
+      "decisions": {},
+      "conditional_texts": [
+        {
+          "when": {
+            "stage_key": "s5",
+            "role": "kamu",
+            "option_key": "s5_kamu_4"
+          },
+          "text": "Ulusal Gıda Koordinasyon Kurulu ilk toplantısını yaptı: beş paydaş bir sonraki kuraklık için ortak bir eylem planı hazırlayacak."
+        },
+        {
+          "when": {
+            "stage_key": "s5",
+            "role": "kamu",
+            "option_key": "s5_kamu_3"
+          },
+          "text": "Seçim öncesi sübvansiyon hanelere nefes aldırdı; ancak dayanıklılık yatırımları ertelendi ve bütçe açığı büyüdü."
+        },
+        {
+          "when": {
+            "stage_key": "s5",
+            "role": "uretici",
+            "option_key": "s5_uretici_1"
+          },
+          "text": "Yüksek hasat beklentisi var; ancak uzmanlar ürün deseni değişmeden bir sonraki kuraklığın aynı kayıplara yol açacağı uyarısında bulunuyor."
+        },
+        {
+          "when": {
+            "stage_key": "s5",
+            "role": "uretici",
+            "option_key": "s5_uretici_2"
+          },
+          "text": "Kuraklığa dayanıklı tohum ve damla sulamaya geçiş, ülke tarımının iklim değişikliğine uyumunda bir dönüm noktası olarak görülüyor."
+        },
+        {
+          "when": {
+            "stage_key": "s5",
+            "role": "tuketici",
+            "option_key": "s5_tuketici_2"
+          },
+          "text": "Dayanışma ağlarından doğan tüketici kooperatifleri 120.000 haneye ulaştı."
+        }
+      ]
+    }
+  ],
+  "issues": [],
+  "final_notes": "Değerlendirmede ülke göstergelerinin yanında grupların ortak çıkara katkısı, iş birliği, kaynak kullanımı ve uzun vadeli düşünme puanları birlikte ele alınmalıdır. Hiçbir grup tek başına başarılı olamaz."
+}

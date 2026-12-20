@@ -1,0 +1,165 @@
+export const ROLES = ['uretici', 'tedarikci', 'isletme', 'kamu', 'tuketici'] as const;
+export type Role = (typeof ROLES)[number];
+
+export const ROLE_LABELS: Record<Role, string> = {
+  uretici: 'Üretici',
+  tedarikci: 'Tedarikçi',
+  isletme: 'Gıda İşletmesi',
+  kamu: 'Kamu',
+  tuketici: 'Tüketici',
+};
+
+export const ROLE_COLORS: Record<Role, string> = {
+  uretici: 'bg-[#2E7D4F]',
+  tedarikci: 'bg-accent-700',
+  isletme: 'bg-[#A85F00]',
+  kamu: 'bg-brand-600',
+  tuketici: 'bg-coral-600',
+};
+
+export type NumMap = Record<string, number>;
+
+export interface Approval {
+  required_roles: Role[];
+  request_text?: string;
+  duration_sec?: number;
+  on_reject?: {
+    type: 'fallback' | 'revote' | 'no_effect';
+    option_key?: string;
+    country_effects?: NumMap;
+    group_scores?: NumMap;
+    note?: string;
+  };
+  approver_scores?: { approve?: NumMap; reject?: NumMap };
+}
+
+export interface Condition { stage_key: string; role: Role; option_key: string }
+
+export interface Option {
+  key: string;
+  title: string;
+  description?: string;
+  /** Katılımcıya gösterilen ayrıntılar */
+  rationale?: string;        // Bu kararla grup neyi amaçlar, hangi çıkarını korur
+  implementation?: string;   // Hangi koşullarda ve nasıl uygulanır
+  advantages?: string;       // Sağladığı avantajlar
+  risks?: string;            // Maliyetler, riskler, olumsuzluklar
+  requirements?: string;     // Gereken kaynak, destek, iş birliği
+  short_term?: string;
+  long_term?: string;
+  effects_on_others?: string;
+  stability_note?: string;
+  scoring_note?: string;
+  approach?: string;
+  default?: boolean;
+  country_effects?: NumMap;
+  group_scores?: NumMap;
+  approval?: Approval | null;
+  /** Yalnızca önceki bir aşamada bu karar alındıysa görünür ve seçilebilir */
+  available_when?: Condition | null;
+}
+
+export interface RoleDecision {
+  prompt?: string;
+  options: Option[];
+}
+
+export interface ConditionalText {
+  when: Condition;
+  text: string;
+  /** Boşsa herkes görür; doluysa yalnızca bu gruplara gizli bilgi olarak gösterilir */
+  audience?: Role[];
+  /** Koşul gerçekleştiyse aşama açılırken ülke göstergelerine bir kez uygulanır */
+  effects?: NumMap;
+}
+
+export interface Stage {
+  key: string;
+  title: string;
+  type?: 'intro' | 'decision' | 'info' | 'final';
+  public_text?: string;
+  private_info?: Partial<Record<Role, string>>;
+  duration_sec?: number;
+  decisions?: Partial<Record<Role, RoleDecision>>;
+  conditional_texts?: ConditionalText[];
+  admin_notes?: string;
+}
+
+export interface Indicator { key: string; label: string; initial: number; weight: number }
+export interface Criterion { key: string; label: string; weight: number }
+
+export interface Issue {
+  severity: 'hata' | 'uyari' | 'oneri';
+  message: string;
+  stage_key?: string;
+  role?: string;
+  suggestion?: string;
+  resolved?: boolean;
+}
+
+export interface Scenario {
+  title?: string;
+  purpose?: string;
+  intro?: string;
+  roles: Partial<Record<Role, { name: string; responsibilities?: string }>>;
+  scoring: { indicators: Indicator[]; criteria: Criterion[] };
+  settings: {
+    default_duration_sec: number;
+    approval_duration_sec: number;
+    timeout_behavior: 'none' | 'default_option';
+    approval_timeout_behavior: 'reject' | 'approve';
+    auto_close_on_timeout?: boolean;
+  };
+  stages: Stage[];
+  issues?: Issue[];
+  final_notes?: string;
+}
+
+export interface SimulationRow {
+  id: string;
+  name: string;
+  description: string;
+  status: 'draft' | 'approved' | 'published' | 'archived';
+  scenario: Scenario;
+  source_filename: string | null;
+  source_path: string | null;
+  source_text: string | null;
+  generation_method: string | null;
+  join_slug: string;
+  approved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SessionRow {
+  id: string;
+  simulation_id: string;
+  mode: 'live' | 'test';
+  scenario: Scenario;
+  status: 'ready' | 'running' | 'paused' | 'finished';
+  current_stage: number;
+  stage_status: 'idle' | 'open' | 'closed';
+  stage_deadline: string | null;
+  paused_remaining_sec: number | null;
+  report: any;
+  report_approved: boolean;
+  archived: boolean;
+  created_at: string;
+  started_at: string | null;
+  ended_at: string | null;
+}
+
+export const STATUS_LABELS: Record<string, string> = {
+  draft: 'Taslak',
+  approved: 'Onaylandı',
+  published: 'Yayında',
+  archived: 'Arşiv',
+  ready: 'Hazır',
+  running: 'Devam ediyor',
+  paused: 'Duraklatıldı',
+  finished: 'Tamamlandı',
+};
+
+export function roleName(sc: Partial<Scenario> | undefined, r: string): string {
+  return (sc?.roles as any)?.[r]?.name || ROLE_LABELS[r as Role] || r;
+}
