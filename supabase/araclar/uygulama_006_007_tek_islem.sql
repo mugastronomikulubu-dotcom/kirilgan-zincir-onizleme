@@ -1,5 +1,8 @@
 -- 006 + 007 tek işlem. YALNIZCA ayrı onaydan ve supabase/araclar/00_canli_oncesi_yedek_sorgusu.sql çıktısı kaydedildikten sonra.
 begin;
+-- Kilit beklemesi sınırlı: yürüyen işlemler nedeniyle 10 sn içinde kilit alınamazsa işlem tümüyle geri alınır.
+set local lock_timeout = '10s';
+set local statement_timeout = '120s';
 -- 006: Kullanım öncesi düzeltmeler (20 Aralık 2026 denetimi)
 -- Simülasyon tasarımı değişmez: roller, aşamalar, karar/onay/ret/yedek mekanizmaları,
 -- puanlama, rapor ve geri bildirim aynen korunur. Yalnızca hatalı çalışan kenar durumlar düzeltilir.

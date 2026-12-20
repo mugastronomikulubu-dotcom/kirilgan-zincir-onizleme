@@ -24,6 +24,20 @@ order by 1;
 --   participant_respond(uuid,uuid,boolean)   f3e4e4e7fa7a15c709355a7af159bd16
 --   trg_sim_update()                         8d789f3c22f621eb78ad9d897997b659
 --   kz_tick_approvals / kz_validate_scenario: satır OLMAMALI (henüz yok)
+-- 006+007 uygulandıktan SONRA beklenen özetler (doğrulama için aynı sorgu yeniden çalıştırılır):
+--   admin_approve_simulation(uuid,text)      cfa89ee254076e93d2394ad0febb2448
+--   get_join_info(text)                      d2d308471b79e0f1d3ebe4247219e618
+--   get_participant_state(uuid)              8b2dd0a5a0a9cf4244759328a05f9534
+--   get_public_state(text)                   fdafb23ff8d44475e256a3485029fa50
+--   join_session(text,text,text,text)        694f61cc6b890c8b57f69490a25e3c1e
+--   kz_cond_met(uuid,jsonb)                  bf2a17fc4177a164357ecf9316332d87
+--   kz_expire_approvals(uuid,boolean)        bde9e3d9a82d31ea3cafd3f31d1fd92a
+--   kz_tick_approvals(uuid)                  9b08fcca39e149e4f3863965ac9fcbea
+--   kz_validate_scenario(jsonb)              b3e61dad48392b08c55f7aa0c448b13d
+--   participant_respond(uuid,uuid,boolean)   16c8edb2ad5eef9e254ebb925f050e2d
+--   trg_sim_update()                         1ff8878e9a4bca11120fa97b1d7a4334
+-- Not: Özetler yerel PostgreSQL 16 ile üretildi; canlı PostgreSQL 17'dir. Bir özet tutmazsa önce 'tanim' sütunundaki
+-- metin depodaki dosyayla elle karşılaştırılmalıdır (sürüm kaynaklı biçim farkı olabilir); fark varsa geçiş durdurulur.
 
 -- 2) audit_log politikaları (006 değiştirir). Beklenen: tek satır admin_all, ALL, {authenticated}, is_admin(), is_admin()
 select policyname, cmd, roles::text, qual, with_check from pg_policies where schemaname = 'public' and tablename = 'audit_log';

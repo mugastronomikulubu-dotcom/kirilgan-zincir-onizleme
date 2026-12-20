@@ -38,3 +38,10 @@ Yerelde (canlıya bağlanmadan):
 
     tests/sql/veritabani_kur.sh kz_kontrol
     python3 tests/sql/canli_senaryo_kontrol.py canli_senaryolar.json kz_kontrol rapor.json
+
+## Oturum ortasında migration
+
+    python3 tests/sql/oturum_ortasi_migration.py /tmp/ortasi.json
+
+Yürüyen oturumda 006+007'nin kilit süresiyle güvenli biçimde durduğunu, engel kalkınca uygulandığını, oturumun devam ettiğini
+ve koşullu seçenek davranışındaki (onaylanmış tasarıma uygun) farkı gösterir. Beklenen: `TOPLAM 9, BAŞARILI 9`.

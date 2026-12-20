@@ -7,7 +7,8 @@ Canlıda her biri yalnızca ayrı ve açık onayla çalıştırılır.
 |---|---|---|
 | `00_canli_oncesi_yedek_sorgusu.sql` | SALT OKUNUR | 006/007'nin değiştireceği fonksiyon, politika ve tetikleyicilerin canlıdaki tanımını ve özetini verir; yürüyen oturum olup olmadığını gösterir. Çıktı saklanır. |
 | `01_canli_senaryo_disa_aktarim.sql` | SALT OKUNUR | Simülasyon ve canlı oturum senaryolarını tek JSON olarak verir (kişisel veri yok). `tests/sql/canli_senaryo_kontrol.py` ile yerelde denetlenir. |
-| `uygulama_006_007_tek_islem.sql` | YAZAR | 006 + 007'yi tek işlemde uygular; herhangi bir hata olursa hiçbir şey değişmez. |
+| `02_veri_butunlugu_ozeti.sql` | SALT OKUNUR | Her tablonun satır sayısı ve md5 özeti; migration öncesi ve sonrası çıktılar birebir aynı olmalı. |
+| `uygulama_006_007_tek_islem.sql` | YAZAR | 006 + 007'yi tek işlemde uygular; herhangi bir hata olursa veya 10 sn içinde kilit alınamazsa hiçbir şey değişmez. |
 | `geri_donus_007.sql` | YAZAR | 007'yi geri alır (006 durumuna). |
 | `geri_donus_006.sql` | YAZAR | 006'yı geri alır (005 durumuna); önce 007 geri alınmalıdır. |
 
