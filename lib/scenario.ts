@@ -1,5 +1,7 @@
 import { ROLES, ROLE_LABELS, type Role, type Scenario, type Stage, type Option, type Issue, type NumMap } from './types';
 import { emptyScenario } from './defaults';
+import { econRefErrors } from './economy';
+import type { EconEffect, Economy, Organization, Leadership, OptionDetails, Governance, Activity } from './types';
 
 const trLower = (s: string) => s.toLocaleLowerCase('tr-TR').trim();
 const fold = (s: string) =>
@@ -208,6 +210,113 @@ const numMap = (x: any): NumMap => {
 const cond = (c: any) => (c && typeof c === 'object' && c.stage_key && c.role && c.option_key)
   ? { stage_key: String(c.stage_key), role: c.role, option_key: String(c.option_key) } : null;
 
+
+const ECON_OPS = ['capacity', 'level', 'efficiency', 'import', 'export', 'demand', 'storage', 'indicator', 'new_activity'];
+const fnum = (v: any) => { const n = Number(v); return Number.isFinite(n) ? n : undefined; };
+const str = (v: any) => (v === undefined || v === null ? undefined : String(v));
+
+function normActivity(a: any): Activity | null {
+  if (!a || typeof a !== 'object' || !a.key) return null;
+  const out: any = { key: String(a.key), label: String(a.label || a.key) };
+  for (const k of ['output_resource', 'role', 'subsector', 'sector', 'wastewater_quality', 'logistics_need', 'lifecycle', 'note', 'source'])
+    if (a[k] !== undefined && a[k] !== null && a[k] !== '') out[k] = String(a[k]);
+  for (const k of ['output', 'capacity', 'water_withdrawal', 'water_consumption', 'wastewater', 'co2', 'air_other', 'solid_waste', 'organic_waste', 'recycled', 'land', 'production_cost', 'distribution_capacity', 'investment_cost', 'build_periods', 'operating_cost'])
+    { const n = fnum(a[k]); if (n !== undefined) out[k] = n; }
+  out.output = out.output ?? 0;
+  out.inputs = numMap(a.inputs);
+  if (a.renewable) out.renewable = true;
+  if (a.public === false) out.public = false;
+  if (a.assumption) out.assumption = true;
+  return out;
+}
+
+export function normEcon(x: any): EconEffect[] | undefined {
+  if (!Array.isArray(x)) return undefined;
+  const out: EconEffect[] = [];
+  for (const e of x) {
+    if (!e || !ECON_OPS.includes(e.op)) continue;
+    const c: any = { op: e.op };
+    for (const k of ['activity', 'input', 'resource', 'sector', 'key', 'note']) if (e[k] !== undefined && e[k] !== null && e[k] !== '' && typeof e[k] !== 'object') c[k] = String(e[k]);
+    for (const k of ['delta', 'pct', 'amount', 'delay', 'duration', 'cost']) { const n = fnum(e[k]); if (n !== undefined) c[k] = n; }
+    if (e.op === 'new_activity') { const a = normActivity(e.activity); if (!a) continue; c.activity = a; }
+    if (['capacity', 'indicator'].includes(e.op) && c.delta === undefined) c.delta = 0;
+    if (['level', 'efficiency'].includes(e.op) && c.pct === undefined) c.pct = 0;
+    if (['import', 'export', 'storage'].includes(e.op) && c.amount === undefined) c.amount = 0;
+    out.push(c);
+  }
+  return out.length ? out : undefined;
+}
+
+function normDetails(d: any): OptionDetails | undefined {
+  if (!d || typeof d !== 'object') return undefined;
+  const out: any = {};
+  for (const [k, v] of Object.entries(d)) if (v !== undefined && v !== null && v !== '') out[k] = typeof v === 'number' ? v : String(v);
+  return Object.keys(out).length ? out : undefined;
+}
+
+function normGov(g: any): Governance | undefined {
+  if (!g || typeof g !== 'object') return undefined;
+  const roles = (x: any) => (Array.isArray(x) ? x.filter((r: any) => (ROLES as readonly string[]).includes(r)) : undefined);
+  const out: any = {};
+  const a = roles(g.affected), c = roles(g.consulted);
+  if (a?.length) out.affected = a; if (c?.length) out.consulted = c;
+  if (['tek', 'onayli', 'uzlasi'].includes(g.mode)) out.mode = g.mode;
+  if (g.note) out.note = String(g.note);
+  return Object.keys(out).length ? out : undefined;
+}
+
+export function normEconomy(e: any): Economy | undefined {
+  if (!e || typeof e !== 'object' || !Array.isArray(e.resources)) return undefined;
+  const out: any = {
+    reference_year: fnum(e.reference_year), note: str(e.note) || '',
+    resources: e.resources.filter((r: any) => r?.key).map((r: any) => ({ key: String(r.key), label: String(r.label || r.key), unit: String(r.unit || ''), ...(r.public === false ? { public: false } : {}), ...(r.note ? { note: String(r.note) } : {}) })),
+    indicators: (Array.isArray(e.indicators) ? e.indicators : []).filter((i: any) => i?.key).map((i: any) => {
+      const o: any = { key: String(i.key), label: String(i.label || i.key), group: String(i.group || 'diger'), unit: String(i.unit || ''), value: Number(i.value) || 0 };
+      if (i.source) o.source = String(i.source); if (fnum(i.year) !== undefined) o.year = fnum(i.year);
+      if (i.assumption) o.assumption = true; if (i.public === false) o.public = false;
+      if (i.higher_is_better !== undefined) o.higher_is_better = !!i.higher_is_better;
+      if (i.note) o.note = String(i.note);
+      return o;
+    }),
+    activities: (Array.isArray(e.activities) ? e.activities : []).map(normActivity).filter(Boolean),
+    demand: (Array.isArray(e.demand) ? e.demand : []).filter((d: any) => d?.resource).map((d: any) => ({ resource: String(d.resource), sector: String(d.sector || 'diger'), amount: Number(d.amount) || 0 })),
+  };
+  for (const k of ['imports', 'exports', 'storage', 'import_prices']) if (e[k] && typeof e[k] === 'object') out[k] = numMap(e[k]);
+  if (fnum(e.food_price_elasticity) !== undefined) out.food_price_elasticity = fnum(e.food_price_elasticity);
+  if (Array.isArray(e.sources)) out.sources = e.sources.map((s: any) => ({ label: String(s?.label || s), url: s?.url ? String(s.url) : undefined }));
+  return out;
+}
+
+function normOrg(o: any): Organization | undefined {
+  if (!o || typeof o !== 'object') return undefined;
+  const subs: any = {};
+  for (const r of ROLES) if (Array.isArray(o.subsectors?.[r])) subs[r] = o.subsectors[r].filter((s: any) => s && (s.key || s.name)).map((s: any, i: number) => {
+    const x: any = { key: String(s.key || `${r}_${i + 1}`), name: String(s.name ?? '') };
+    if (s.description) x.description = String(s.description);
+    if (s.enabled === false) x.enabled = false;
+    if (s.profile && typeof s.profile === 'object') x.profile = {
+      ...(Array.isArray(s.profile.activities) ? { activities: s.profile.activities.map(String) } : {}),
+      ...(s.profile.problems ? { problems: String(s.profile.problems) } : {}),
+      ...(s.profile.dependencies ? { dependencies: String(s.profile.dependencies) } : {}),
+      ...(s.profile.notes ? { notes: String(s.profile.notes) } : {}),
+    };
+    return x;
+  });
+  return { enabled: !!o.enabled, consensus_ratio: fnum(o.consensus_ratio) ?? 0.5, max_per_subsector: fnum(o.max_per_subsector), subsectors: subs };
+}
+
+function normLeadership(l: any): Leadership | undefined {
+  if (!l || typeof l !== 'object') return undefined;
+  return {
+    criteria: (Array.isArray(l.criteria) ? l.criteria : []).filter((c: any) => c?.key).map((c: any) => ({ key: String(c.key), label: String(c.label || c.key), weight: Number(c.weight ?? 1) })),
+    questions: (Array.isArray(l.questions) ? l.questions : []).filter((q: any) => q?.key && q.text).map((q: any) => ({
+      key: String(q.key), text: String(q.text), criterion: String(q.criterion || ''), type: q.type === 'acik' ? 'acik' : 'coktan',
+      choices: Array.isArray(q.choices) ? q.choices.map((c: any) => ({ text: String(c.text ?? c), points: Number(c.points) || 0 })) : undefined,
+      max_points: Number(q.max_points) || (Array.isArray(q.choices) ? Math.max(0, ...q.choices.map((c: any) => Number(c.points) || 0)) : 10),
+    })),
+  };
+}
+
 export function normalizeScenario(raw: any): Scenario {
   const base = emptyScenario();
   const sc: Scenario = {
@@ -225,6 +334,9 @@ export function normalizeScenario(raw: any): Scenario {
     issues: Array.isArray(raw?.issues) ? raw.issues.map((i: any) => ({ severity: ['hata', 'uyari', 'oneri'].includes(i.severity) ? i.severity : 'uyari', message: String(i.message || ''), suggestion: i.suggestion ? String(i.suggestion) : undefined, stage_key: i.stage_key, resolved: !!i.resolved })) : [],
     final_notes: raw?.final_notes,
   };
+  { const o = normOrg(raw?.organization); if (o) sc.organization = o; }
+  { const l = normLeadership(raw?.leadership); if (l) sc.leadership = l; }
+  { const e = normEconomy(raw?.economy); if (e) sc.economy = e; }
   for (const r of ROLES) if (raw?.roles?.[r]) sc.roles[r] = { name: String(raw.roles[r].name || ROLE_LABELS[r]), responsibilities: String(raw.roles[r].responsibilities || '') };
   const stages: any[] = Array.isArray(raw?.stages) ? raw.stages : [];
   const usedKeys = new Set<string>();
@@ -243,16 +355,19 @@ export function normalizeScenario(raw: any): Scenario {
         const aud = Array.isArray(c.audience) ? c.audience.filter((x: any) => (ROLES as readonly string[]).includes(x)) : [];
         if (aud.length) ct.audience = aud;
         const eff = numMap(c.effects); if (Object.keys(eff).length) ct.effects = eff;
+        const ec = normEcon(c.econ); if (ec) ct.econ = ec;
         return ct;
       }) : [],
       admin_notes: s.admin_notes ? String(s.admin_notes) : undefined,
     };
+    { const ec = normEcon(s.econ_effects); if (ec) st.econ_effects = ec; }
     for (const r of ROLES) {
       if (s.private_info?.[r]) st.private_info![r] = String(s.private_info[r]);
       const d = s.decisions?.[r];
       if (d && Array.isArray(d.options)) {
         st.decisions![r] = {
           prompt: String(d.prompt || ''),
+          ...(normGov(d.governance) ? { governance: normGov(d.governance) } : {}),
           options: d.options.map((o: any, j: number) => ({
             key: String(o.key || `${key}_${r}_${j + 1}`), title: String(o.title || `Seçenek ${j + 1}`),
             description: o.description || '', short_term: o.short_term || '', long_term: o.long_term || '',
@@ -262,13 +377,15 @@ export function normalizeScenario(raw: any): Scenario {
             approach: o.approach || '', default: !!o.default,
             available_when: cond(o.available_when),
             country_effects: numMap(o.country_effects), group_scores: numMap(o.group_scores),
+            ...(normDetails(o.details) ? { details: normDetails(o.details) } : {}),
+            ...(normEcon(o.econ) ? { econ: normEcon(o.econ) } : {}),
             approval: o.approval && Array.isArray(o.approval.required_roles)
               ? {
                   required_roles: o.approval.required_roles.filter((x: any) => (ROLES as readonly string[]).includes(x) && x !== r),
                   request_text: o.approval.request_text || '',
                   duration_sec: o.approval.duration_sec ? Number(o.approval.duration_sec) : undefined,
                   on_reject: o.approval.on_reject && ['fallback', 'revote', 'no_effect'].includes(o.approval.on_reject.type)
-                    ? { ...o.approval.on_reject, country_effects: numMap(o.approval.on_reject.country_effects), group_scores: numMap(o.approval.on_reject.group_scores) }
+                    ? { ...o.approval.on_reject, country_effects: numMap(o.approval.on_reject.country_effects), group_scores: numMap(o.approval.on_reject.group_scores), econ: normEcon(o.approval.on_reject.econ) }
                     : { type: 'no_effect' },
                   approver_scores: o.approval.approver_scores ? { approve: numMap(o.approval.approver_scores.approve), reject: numMap(o.approval.approver_scores.reject) } : undefined,
                 }
@@ -305,7 +422,7 @@ export function validateScenario(sc: Scenario): Issue[] {
       if (d.options.length < 2) out.push({ severity: 'hata', message: `${ctx}: en az 2 seçenek gerekli`, stage_key: st.key, role: r });
       else {
         const base = d.options.filter(o => !o.available_when).length;
-        if (base < 3) out.push({ severity: 'oneri', message: `${ctx}: ${base} koşulsuz seçenek var (önerilen en az 3)`, stage_key: st.key, role: r });
+        if (base < 3) out.push({ severity: 'oneri', message: `${ctx}: ${base} koşulsuz seçenek var (önerilen 4–6, en az 3)`, stage_key: st.key, role: r });
       }
       if (!d.prompt?.trim()) out.push({ severity: 'oneri', message: `${ctx}: karar sorusu yok`, stage_key: st.key, role: r });
       const okeys = new Set<string>();
@@ -327,6 +444,8 @@ export function validateScenario(sc: Scenario): Issue[] {
         if (!ce.length && !gs.length) out.push({ severity: 'uyari', message: `${octx}: puanlama belirsiz (hiç etki tanımlı değil)`, stage_key: st.key, role: r, suggestion: 'Puan etkilerini girin' });
         for (const k of ce) if (!ind.has(k)) out.push({ severity: 'hata', message: `${octx}: tanımsız gösterge "${k}"`, stage_key: st.key });
         for (const k of gs) if (!crit.has(k)) out.push({ severity: 'hata', message: `${octx}: tanımsız ölçüt "${k}"`, stage_key: st.key });
+        for (const m of econRefErrors(sc, o.econ, octx)) out.push({ severity: 'hata', message: m, stage_key: st.key, role: r });
+        if (o.approval?.on_reject) for (const m of econRefErrors(sc, o.approval.on_reject.econ, octx + ' (ret)')) out.push({ severity: 'hata', message: m, stage_key: st.key, role: r });
         if (o.approval) {
           if (!o.approval.required_roles?.length) out.push({ severity: 'hata', message: `${octx}: onay istenen grup belirtilmemiş`, stage_key: st.key });
           if (o.approval.required_roles?.includes(r as Role)) out.push({ severity: 'hata', message: `${octx}: grup kendi kararını onaylayamaz`, stage_key: st.key });
@@ -337,7 +456,9 @@ export function validateScenario(sc: Scenario): Issue[] {
         }
       }
     }
+    for (const m of econRefErrors(sc, st.econ_effects, `"${st.title}" kriz etkisi`)) out.push({ severity: 'hata', message: m, stage_key: st.key });
     for (const c of st.conditional_texts || []) {
+      for (const m of econRefErrors(sc, c.econ, `"${st.title}" gelişme`)) out.push({ severity: 'hata', message: m, stage_key: st.key });
       for (const k of Object.keys(c.effects || {})) if (!ind.has(k)) out.push({ severity: 'hata', message: `"${st.title}": gelişme etkisinde tanımsız gösterge "${k}"`, stage_key: st.key });
       const ref = sc.stages.findIndex((x) => x.key === c.when.stage_key);
       if (ref < 0) out.push({ severity: 'hata', message: `"${st.title}": gelişme metni bilinmeyen aşamaya bağlı`, stage_key: st.key });
@@ -347,6 +468,30 @@ export function validateScenario(sc: Scenario): Issue[] {
     }
   });
   for (const r of ROLES) if (sc.stages.length && !decidingRoles.has(r)) out.push({ severity: 'uyari', message: `${ROLE_LABELS[r]} grubunun hiçbir aşamada karar ekranı yok`, role: r });
+  if (sc.organization?.enabled) {
+    for (const r of ROLES) {
+      const list = sc.organization.subsectors?.[r] || [];
+      const seen = new Set<string>();
+      for (const s of list) {
+        if (seen.has(s.key)) out.push({ severity: 'hata', message: `${ROLE_LABELS[r]}: alt sektör anahtarı tekrarlanıyor "${s.key}"`, role: r });
+        seen.add(s.key);
+        if (!s.name?.trim()) out.push({ severity: 'hata', message: `${ROLE_LABELS[r]}: alt sektör adı boş ("${s.key}")`, role: r });
+      }
+      if (!list.filter((s) => s.enabled !== false).length) out.push({ severity: 'uyari', message: `${ROLE_LABELS[r]}: etkin alt sektör yok; bu grupta ortak karar oluşturulamaz`, role: r });
+    }
+    const cr = sc.organization.consensus_ratio ?? 0.5;
+    if (!(cr > 0 && cr <= 1)) out.push({ severity: 'hata', message: 'Uzlaşı oranı 0 ile 1 arasında olmalı' });
+  }
+  if (sc.economy) {
+    const res = new Set(sc.economy.resources.map((r) => r.key));
+    for (const a of sc.economy.activities) {
+      if (a.output_resource && !res.has(a.output_resource)) out.push({ severity: 'hata', message: `Ekonomi: "${a.label}" faaliyetinin ürettiği kaynak tanımsız "${a.output_resource}"` });
+      for (const k of Object.keys(a.inputs || {})) if (!res.has(k)) out.push({ severity: 'hata', message: `Ekonomi: "${a.label}" faaliyetinin girdisi tanımsız kaynak "${k}"` });
+    }
+    for (const d of sc.economy.demand || []) if (!res.has(d.resource)) out.push({ severity: 'hata', message: `Ekonomi: talep tanımsız kaynağa bağlı "${d.resource}"` });
+    const noSrc = sc.economy.indicators.filter((i) => !i.assumption && !i.source);
+    if (noSrc.length) out.push({ severity: 'uyari', message: `Ekonomi: ${noSrc.length} gösterge ne kaynaklı ne de varsayım olarak işaretli (${noSrc.slice(0, 3).map((i) => i.label).join(', ')}${noSrc.length > 3 ? '…' : ''})`, suggestion: 'Kaynak ekleyin ya da "varsayım" olarak işaretleyin' });
+  }
   const wsum = sc.scoring.indicators.reduce((a, b) => a + (b.weight || 0), 0);
   if (wsum <= 0) out.push({ severity: 'hata', message: 'Gösterge ağırlıklarının toplamı sıfır' });
   return out;
