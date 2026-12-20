@@ -2,6 +2,10 @@
 import { useEffect, useState } from 'react';
 import { sb, errText } from '@/lib/supabase';
 import { buildReport } from '@/lib/report';
+import { buildOrgReport } from '@/lib/orgReport';
+import { orgEvents } from '@/lib/orgEcon';
+import { normalizeScenario } from '@/lib/scenario';
+import OrgReportView from '../OrgReportView';
 import { ROLES, roleName, type SimulationRow } from '@/lib/types';
 import { Badge, Btn, Card, Notice, cls, inputCls } from '../ui';
 
@@ -17,6 +21,29 @@ export async function loadReportData(sessionId: string) {
   const e = s.error || dec.error || ap.error || ev.error || sc.error;
   if (e) throw e;
   return { session: s.data, decisions: dec.data!, approvals: ap.data!, events: ev.data!, scores: sc.data };
+}
+
+/** Alt sektör / ortak karar / ekonomi kayıtları (yalnızca senaryoda organizasyon veya ekonomi varsa). */
+export async function loadOrgReport(sessionId: string, d: Awaited<ReturnType<typeof loadReportData>>) {
+  const scn = d.session.scenario;
+  if (!scn?.organization?.enabled && !scn?.economy) return null;
+  const c = sb();
+  const [ss, pr, dr, asg, pub] = await Promise.all([
+    c.from('subsectors').select('id,role,name').eq('session_id', sessionId),
+    c.from('sub_proposals').select('*').eq('session_id', sessionId),
+    c.from('joint_drafts').select('*').eq('session_id', sessionId),
+    c.from('leader_assignments').select('*').eq('session_id', sessionId).order('assigned_at'),
+    c.rpc('admin_public_org', { p_session: sessionId }),
+  ]);
+  const err = ss.error || pr.error || dr.error || asg.error || pub.error;
+  if (err) throw err;
+  const ids = (dr.data || []).map((x: any) => x.id);
+  const v = ids.length ? await c.from('joint_votes').select('*').in('draft_id', ids) : { data: [], error: null };
+  if (v.error) throw v.error;
+  const parts = asg.data?.length ? (await c.from('participants').select('id,subsector_id').in('id', asg.data.map((a: any) => a.participant_id).filter(Boolean))).data || [] : [];
+  const assignments = (asg.data || []).map((a: any) => ({ ...a, subsector_name: (ss.data || []).find((x: any) => x.id === parts.find((p: any) => p.id === a.participant_id)?.subsector_id)?.name }));
+  return buildOrgReport({ scenario: normalizeScenario(scn), decisions: d.decisions, approvals: d.approvals, subsectors: ss.data!, proposals: pr.data!, drafts: dr.data!,
+    votes: v.data as any[], assignments, econEvents: orgEvents(pub.data), finalPeriod: Math.max(0, d.session.current_stage) });
 }
 
 export default function ReportTab({ sim }: { sim: SimulationRow }) {
@@ -44,7 +71,9 @@ export default function ReportTab({ sim }: { sim: SimulationRow }) {
     setBusy(true);
     try {
       const d = await loadReportData(sid);
-      const r = buildReport({ scenario: d.session.scenario, decisions: d.decisions, approvals: d.approvals, events: d.events, scores: d.scores });
+      const r: any = buildReport({ scenario: d.session.scenario, decisions: d.decisions, approvals: d.approvals, events: d.events, scores: d.scores });
+      const org = await loadOrgReport(sid, d);
+      if (org) r.org = org;
       setRep(r); setMsg({ k: 'ok', t: 'Rapor kayıtlardan oluşturuldu. İnceleyip düzenleyin, sonra kaydedin.' });
     } catch (e) { setMsg({ k: 'error', t: errText(e) }); }
     setBusy(false);
@@ -123,6 +152,7 @@ export default function ReportTab({ sim }: { sim: SimulationRow }) {
               {rep.stages.map((s: any, i: number) => <div key={i} className="mt-1"><span className="text-slate-500">{i + 1}. {s.title}:</span> {s.decisions.map((d: any) => `${d.role} → ${d.option} (${d.outcome})`).join(' · ') || '—'}</div>)}
             </div>
           </Card>
+          {rep.org && <Card title="Alt sektörler, ortak kararlar ve kaynak ekonomisi"><OrgReportView org={rep.org} /></Card>}
           <Card title="Final sıralaması (grup katkı puanı)">
             <ol className="space-y-1">{rep.ranking.map((r: any) => <li key={r.role} className="flex justify-between border-b py-1 text-sm"><span><b>{r.rank}.</b> {r.name} <span className="text-slate-500">– {r.rationale}</span></span><b>{r.score}</b></li>)}</ol>
           </Card>

@@ -840,6 +840,15 @@ begin
                'request_text', kz_option(kz_stage_by_key(s.scenario, a.stage_key), dd.role, dd.option_key)->'approval'->>'request_text'))
              from approvals a join decisions dd on dd.id = a.decision_id
              where a.session_id = s.id and a.approver_role = g.role and a.status = 'pending'), '[]'::jsonb),
+    'options', coalesce((select jsonb_agg(jsonb_build_object('key', o->>'key', 'title', o->>'title', 'description', o->>'description',
+               'rationale', o->>'rationale', 'advantages', o->>'advantages', 'risks', o->>'risks', 'requirements', o->>'requirements',
+               'short_term', o->>'short_term', 'long_term', o->>'long_term', 'effects_on_others', o->>'effects_on_others',
+               'details', o->'details', 'econ', o->'econ', 'unlocked', jsonb_typeof(o->'available_when') = 'object',
+               'needs_approval_from', coalesce(o->'approval'->'required_roles','[]'::jsonb)) order by ord)
+             from jsonb_array_elements(coalesce(v_stage->'decisions'->g.role->'options','[]'::jsonb)) with ordinality t(o, ord)
+             where kz_cond_met(s.id, o->'available_when')), '[]'::jsonb),
+    'prompt', v_stage->'decisions'->g.role->>'prompt',
+    'governance', v_stage->'decisions'->g.role->'governance',
     'stage_decisions', coalesce((select jsonb_agg(jsonb_build_object('role', d.role, 'option_key', d.option_key, 'status', d.status, 'outcome', d.outcome,
                'title', kz_option(v_stage, d.role, d.option_key)->>'title'))
              from decisions d where d.session_id = s.id and d.stage_key = v_key and d.status <> 'void'), '[]'::jsonb),
@@ -865,13 +874,12 @@ begin
 end $function$;
 
 -- Seyirci/konferans ekranı: kişisel veri yok (katılımcı adı, kod, token dönmez); yalnızca okuma.
-create or replace function public.get_public_org(p_slug text)
+create or replace function public.kz_public_org(v_sess uuid)
 returns jsonb language plpgsql security definer set search_path = public as $function$
-declare v_sess uuid; s sessions; v_eco jsonb;
+declare s sessions; v_eco jsonb;
 begin
-  v_sess := kz_live_session(p_slug);
-  if v_sess is null then return null; end if;
   select * into s from sessions where id = v_sess;
+  if s.id is null then return null; end if;
   v_eco := s.scenario->'economy';
   if jsonb_typeof(v_eco) = 'object' then
     v_eco := v_eco || jsonb_build_object('indicators', coalesce((select jsonb_agg(i) from jsonb_array_elements(coalesce(v_eco->'indicators','[]'::jsonb)) i
@@ -879,6 +887,16 @@ begin
   else v_eco := null; end if;
   return jsonb_build_object(
     'org_enabled', kz_org_on(v_sess),
+    'current_stage', s.current_stage, 'stage_status', s.stage_status, 'status', s.status,
+    'role_names', (select jsonb_object_agg(k, coalesce(s.scenario->'roles'->k->>'name', k)) from unnest(array['uretici','tedarikci','isletme','kamu','tuketici']) k),
+    -- Kararlar ve onay durumları (ad/kod yok). Yönetici organization.public_decisions=false ile gizleyebilir.
+    'decisions', case when coalesce(s.scenario->'organization'->>'public_decisions','true') = 'false' then '[]'::jsonb else
+      coalesce((select jsonb_agg(jsonb_build_object('role', d.role, 'stage_key', d.stage_key, 'option_key', d.option_key,
+               'title', kz_option(kz_stage_by_key(s.scenario, d.stage_key), d.role, d.option_key)->>'title',
+               'status', d.status, 'outcome', d.outcome, 'via', d.via,
+               'approvals', coalesce((select jsonb_agg(jsonb_build_object('role', a.approver_role, 'status', a.status)) from approvals a where a.decision_id = d.id), '[]'::jsonb))
+               order by d.created_at)
+             from decisions d where d.session_id = v_sess and d.status <> 'void'), '[]'::jsonb) end,
     'economy', v_eco,
     'roles', coalesce((select jsonb_object_agg(g.role, jsonb_build_object('has_leader', g.leader_participant_id is not null,
                'subsectors', coalesce((select jsonb_agg(jsonb_build_object('name', ss.name,
@@ -893,17 +911,36 @@ begin
                                  where jsonb_typeof(ct->'econ') = 'array' and kz_cond_met(v_sess, ct->'when')), '[]'::jsonb)) order by ord)
              from jsonb_array_elements(s.scenario->'stages') with ordinality t(st, ord) where ord - 1 <= s.current_stage), '[]'::jsonb),
     'public_proposals', coalesce((select jsonb_agg(jsonb_build_object('role', sp.role, 'stage_key', sp.stage_key, 'subsector', ss.name,
-               'option_key', sp.option_key, 'rationale', sp.rationale) order by sp.created_at)
+               'option_key', sp.option_key, 'rationale', sp.rationale,
+               'title', kz_option(kz_stage_by_key(s.scenario, sp.stage_key), sp.role, sp.option_key)->>'title') order by sp.created_at)
              from sub_proposals sp join subsectors ss on ss.id = sp.subsector_id where sp.session_id = v_sess and sp.is_public and not sp.withdrawn), '[]'::jsonb),
     'negotiation', coalesce((select jsonb_agg(jsonb_build_object('role', x.role, 'stage_key', x.stage_key, 'proposals', x.n, 'subsectors', x.k, 'options', x.o))
              from (select role, stage_key, count(*) n, count(distinct subsector_id) k, count(distinct option_key) o
                    from sub_proposals where session_id = v_sess and not withdrawn group by role, stage_key) x), '[]'::jsonb),
     'joint', coalesce((select jsonb_agg(jsonb_build_object('role', d.role, 'stage_key', d.stage_key, 'kind', d.kind, 'option_key', d.option_key,
+               'title', kz_option(kz_stage_by_key(s.scenario, d.stage_key), d.role, d.option_key)->>'title',
                'approve', d.approve, 'status', d.status, 'support_count', coalesce(d.support_count, (select count(*) from joint_votes v where v.draft_id = d.id and v.support)),
                'required_count', coalesce(d.required_count, (kz_joint_need(v_sess, g.id)->>'required')::int), 'sent_via', d.sent_via) order by d.created_at)
              from joint_drafts d join groups g on g.session_id = v_sess and g.role = d.role
              where d.session_id = v_sess and d.status in ('acik','iletildi')), '[]'::jsonb)
   );
+end $function$;
+
+create or replace function public.get_public_org(p_slug text)
+returns jsonb language plpgsql security definer set search_path = public as $function$
+declare v_sess uuid;
+begin
+  v_sess := kz_live_session(p_slug);
+  if v_sess is null then return null; end if;
+  return kz_public_org(v_sess);
+end $function$;
+
+-- Yönetici paneli (prova oturumları dahil) için aynı özet; yalnızca yönetici.
+create or replace function public.admin_public_org(p_session uuid)
+returns jsonb language plpgsql security definer set search_path = public as $function$
+begin
+  perform kz_require_admin();
+  return kz_public_org(p_session);
 end $function$;
 
 -- ===== 12. Senaryo doğrulaması: yeni "hata" kuralları (lib/scenario.ts validateScenario ile aynı) =====
@@ -1130,7 +1167,7 @@ end $function$;
 revoke all on function public.kz_secure_code(int), public.kz_unique_code(uuid,int), public.kz_org_on(uuid),
   public.trg_group_org(), public.trg_decision_econ(), public.kz_member(uuid), public.kz_leader(uuid), public.kz_role_of(participants),
   public.kz_joint_need(uuid,uuid), public.kz_joint_send(uuid,uuid,text,boolean), public.kz_leader_total(uuid),
-  public.kz_econ_ref_errors(jsonb,text,boolean,text[],text[],text[]) from public, anon, authenticated;
+  public.kz_econ_ref_errors(jsonb,text,boolean,text[],text[],text[]), public.kz_public_org(uuid) from public, anon, authenticated;
 revoke all on function public.kz_validate_org_econ(jsonb), public.kz_validate_scenario(jsonb) from public, anon;
 grant execute on function public.kz_validate_org_econ(jsonb), public.kz_validate_scenario(jsonb),
   public.kz_econ_ref_errors(jsonb,text,boolean,text[],text[],text[]) to authenticated;
@@ -1152,8 +1189,10 @@ grant execute on function public.join_by_code(text,text,text), public.get_org_st
 revoke all on function public.admin_send_joint(uuid,text), public.admin_leader_assessment(uuid,boolean),
   public.admin_leader_score(uuid,text,numeric), public.admin_assign_leader(uuid,text,uuid,text), public.admin_end_leader(uuid,text,text),
   public.admin_leader_code(uuid,text,text), public.admin_subsector_upsert(uuid,text,text,text,text,boolean,int),
-  public.admin_subsector_regen_code(uuid), public.admin_participant_set(uuid,boolean,uuid), public.admin_proposal_public(uuid,boolean) from public, anon;
+  public.admin_subsector_regen_code(uuid), public.admin_participant_set(uuid,boolean,uuid), public.admin_proposal_public(uuid,boolean),
+  public.admin_public_org(uuid) from public, anon;
 grant execute on function public.admin_send_joint(uuid,text), public.admin_leader_assessment(uuid,boolean),
   public.admin_leader_score(uuid,text,numeric), public.admin_assign_leader(uuid,text,uuid,text), public.admin_end_leader(uuid,text,text),
   public.admin_leader_code(uuid,text,text), public.admin_subsector_upsert(uuid,text,text,text,text,boolean,int),
-  public.admin_subsector_regen_code(uuid), public.admin_participant_set(uuid,boolean,uuid), public.admin_proposal_public(uuid,boolean) to authenticated;
+  public.admin_subsector_regen_code(uuid), public.admin_participant_set(uuid,boolean,uuid), public.admin_proposal_public(uuid,boolean),
+  public.admin_public_org(uuid) to authenticated;

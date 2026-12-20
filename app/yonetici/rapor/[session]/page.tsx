@@ -4,6 +4,7 @@ import AdminGate from '@/components/admin/AdminGate';
 import { sb } from '@/lib/supabase';
 import { ROLES } from '@/lib/types';
 import { KzLogo, PartnerStrip } from '@/components/Brand';
+import OrgReportView from '@/components/OrgReportView';
 
 function Printable({ id }: { id: string }) {
   const [s, setS] = useState<any>(null);
@@ -32,6 +33,7 @@ function Printable({ id }: { id: string }) {
       <section><h2 className="text-lg font-semibold">Kriz aşamaları ve kararlar</h2>
         {r.stages.map((st: any, i: number) => <div key={i} className="mt-1"><b>{i + 1}. {st.title}</b><ul className="list-disc pl-5">{st.decisions.map((d: any, j: number) => <li key={j}>{d.role}: {d.option} ({d.outcome})</li>)}</ul></div>)}
       </section>
+      {r.org && <section><h2 className="text-lg font-semibold">Alt sektörler, ortak kararlar ve kaynak ekonomisi</h2><OrgReportView org={r.org} /></section>}
       <section><h2 className="text-lg font-semibold">Final sıralaması</h2>
         <ol className="list-decimal pl-5">{r.ranking.map((x: any) => <li key={x.role}><b>{x.name}</b> – {x.score} puan. {x.rationale}</li>)}</ol>
       </section>

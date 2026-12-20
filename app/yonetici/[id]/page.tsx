@@ -9,6 +9,7 @@ import { STATUS_LABELS, type Scenario, type SimulationRow } from '@/lib/types';
 import { Badge, Btn, Card, Field, Notice, inputCls } from '@/components/ui';
 import SourceTab from '@/components/admin/SourceTab';
 import { FlowEditor, GeneralEditor, ScoringEditor } from '@/components/admin/ScenarioEditor';
+import { EconomyEditor, OrgEditor } from '@/components/admin/OrgEditor';
 import PreviewTab from '@/components/admin/PreviewTab';
 import TestTab from '@/components/admin/TestTab';
 import PublishTab from '@/components/admin/PublishTab';
@@ -16,7 +17,7 @@ import ReportTab from '@/components/admin/ReportTab';
 import FeedbackTab from '@/components/admin/FeedbackTab';
 
 const TABS = [
-  ['genel', 'Genel', ''], ['kurgu', '1 · Kurgu yükle', 'Hazırlık'], ['akis', '2 · Akış ve düzenleme', 'Hazırlık'], ['puan', '3 · Puanlama', 'Hazırlık'],
+  ['genel', 'Genel', ''], ['kurgu', '1 · Kurgu yükle', 'Hazırlık'], ['akis', '2 · Akış ve düzenleme', 'Hazırlık'], ['org', '2a · Alt sektör ve liderlik', 'Hazırlık'], ['ekonomi', '2b · Kaynak ekonomisi', 'Hazırlık'], ['puan', '3 · Puanlama', 'Hazırlık'],
   ['kontrol', '4 · Kontrol', 'Hazırlık'], ['onizleme', '5 · Önizleme', 'Deneme'], ['prova', '6 · Prova', 'Deneme'], ['yayin', '7 · Onay, yayın ve canlı', 'Uygulama'],
   ['rapor', '8 · Final raporu', 'Uygulama'], ['geri', '9 · Katılımcı geri bildirimleri', 'Uygulama'], ['kayit', 'Kayıtlar', 'Uygulama'],
 ] as const;
@@ -102,6 +103,8 @@ function Workspace({ id }: { id: string }) {
           onScenario={async (n, method) => { await save(n, `Kurgu analizi: ${method}`, method); setSel(0); }} />}
         {tab === 'akis' && <FlowEditor sc={sc} mutate={mutate} sel={sel} setSel={setSel} />}
         {tab === 'puan' && <ScoringEditor sc={sc} mutate={mutate} />}
+        {tab === 'org' && <OrgEditor sc={sc} mutate={mutate} />}
+        {tab === 'ekonomi' && <EconomyEditor sc={sc} mutate={mutate} />}
         {tab === 'kontrol' && (
           <Card title="Eksik ve çelişkili bilgiler">
             <p className="mb-3 text-sm text-slate-600">Sistem senaryoyu her değişiklikte yeniden denetler. Analiz sırasında bildirilen uyarılar ayrıca listelenir; eksik bilgiler otomatik olarak doldurulmaz, düzeltmeyi siz yaparsınız.</p>

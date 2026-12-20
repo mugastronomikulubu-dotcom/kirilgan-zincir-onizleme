@@ -1,0 +1,171 @@
+'use client';
+// Seyirci / konferans ekranı (yalnızca okuma). Kişisel veri göstermez: katılımcı adı, kod veya token yoktur.
+// Gösterilecek göstergeler ve öneriler yöneticinin "kamuya açık" ayarlarıyla sınırlanır (sunucuda süzülür).
+import { useMemo } from 'react';
+import { Countdown, Delta, Gauge, Sparkline, cls, stabilitySeries, stageLabel } from './ui';
+import { KzLogo } from './Brand';
+import { ROLES, ROLE_COLORS, ROLE_LABELS } from '@/lib/types';
+import { fmt, type ResourceState } from '@/lib/economy';
+import { orgEcon, GROUP_LABELS } from '@/lib/orgEcon';
+import { outcomeText } from './ParticipantView';
+
+const RES_ORDER = ['elektrik', 'su', 'su_ham', 'dogalgaz', 'gida', 'tarim_urunu', 'hayvansal_urun', 'gubre', 'yakit'];
+const apprText: Record<string, string> = { pending: 'bekliyor', approved: 'onayladı', rejected: 'reddetti', expired: 'süre doldu', cancelled: 'iptal' };
+const apprCls: Record<string, string> = { pending: 'bg-amber-100 text-amber-900', approved: 'bg-emerald-100 text-emerald-900', rejected: 'bg-rose-100 text-rose-900', expired: 'bg-rose-100 text-rose-900', cancelled: 'bg-slate-100' };
+const toneCls: Record<string, string> = { green: 'bg-emerald-600 text-white', amber: 'bg-amber-500 text-ink', red: 'bg-rose-600 text-white', slate: 'bg-slate-300 text-ink' };
+
+function SupplyBar({ r, prev }: { r: ResourceState; prev?: ResourceState }) {
+  const max = Math.max(r.supply, r.demand, 1);
+  const short = r.balance < -0.005 * Math.max(1, r.demand);
+  const d = prev ? Math.round((r.balance - prev.balance) * 10) / 10 : 0;
+  return (
+    <div data-testid={`arz-${r.key}`}>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-xl font-semibold lg:text-2xl">{r.label}</span>
+        <span className={cls('tabular-nums text-lg lg:text-xl', short ? 'font-bold text-rose-600' : 'text-emerald-700')}>
+          {short ? `Açık ${fmt(-r.balance)}` : r.balance > 0.005 * Math.max(1, r.demand) ? `Fazla ${fmt(r.balance)}` : 'Dengede'} <span className="text-base text-muted">{r.unit}</span>
+          {d !== 0 && <span className="ml-2 text-base"><Delta v={d} /></span>}
+        </span>
+      </div>
+      <div className="mt-1 space-y-1">
+        <div className="flex items-center gap-2"><span className="w-14 text-sm text-muted">Arz</span><div className="h-4 flex-1 rounded bg-slate-100"><div className="h-4 rounded bg-brand-600" style={{ width: `${(r.supply / max) * 100}%` }} /></div><span className="w-20 text-right text-sm tabular-nums">{fmt(r.supply)}</span></div>
+        <div className="flex items-center gap-2"><span className="w-14 text-sm text-muted">Talep</span><div className="h-4 flex-1 rounded bg-slate-100"><div className={cls('h-4 rounded', short ? 'bg-rose-500' : 'bg-accent-600')} style={{ width: `${(r.demand / max) * 100}%` }} /></div><span className="w-20 text-right text-sm tabular-nums">{fmt(r.demand)}</span></div>
+      </div>
+      <div className="mt-0.5 text-sm text-muted">Yerli üretim {fmt(r.production)} · İthalat {fmt(r.imports)}{r.exports ? ` · İhracat ${fmt(r.exports)}` : ''}{r.storage ? ` · Depo ${fmt(r.storage)}` : ''}</div>
+    </div>
+  );
+}
+
+export default function AudienceDisplay({ s, org }: { s: any; org: any }) {
+  const names: Record<string, string> = org?.role_names || s?.role_names || ROLE_LABELS;
+  const eco = useMemo(() => (org ? orgEcon(org) : null), [org]);
+  const series = s ? stabilitySeries(s.history || [], s.indicators || [], s.indicator_weights || {}) : [];
+  const progress = s?.stage_count ? ((s.stage_index + 1) / s.stage_count) * 100 : 0;
+  const stageKey = s?.stage?.key ?? null;
+  const curStageKey = stageKey || (org?.stage_econ || []).slice(-1)[0]?.key;
+  const decisions = (org?.decisions || []).filter((d: any) => d.stage_key === curStageKey);
+  const proposals = (org?.public_proposals || []).filter((p: any) => p.stage_key === curStageKey).slice(-6);
+  const neg = (org?.negotiation || []).filter((n: any) => n.stage_key === curStageKey);
+  const joint = (org?.joint || []).filter((j: any) => j.stage_key === curStageKey && j.kind === 'karar');
+  const resources = eco ? RES_ORDER.map((k) => eco.now.resources.find((r) => r.key === k && r.public)).filter(Boolean).slice(0, 5) as ResourceState[] : [];
+  const prevRes = (k: string) => eco?.prev?.resources.find((r) => r.key === k);
+  const groups = eco ? Object.keys(GROUP_LABELS).map((g) => [g, eco.now.indicators.filter((i) => i.group === g)] as const).filter(([, l]) => l.length) : [];
+  const stageDecisionEvents = eco ? eco.events.filter((e) => e.source === 'karar' && e.period === eco.period) : [];
+
+  return (
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <header className="border-b border-line bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-3 lg:px-10">
+          <KzLogo priority className="h-14 lg:h-16" />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-2xl font-bold lg:text-3xl">{s?.stage?.title || s?.simulation_name}</div>
+            <div className="text-lg text-muted lg:text-xl">{s?.simulation_name} · {s ? stageLabel(s.stage_index, s.stage_count, s.stage_types) : ''}
+              {s?.status === 'paused' && <span className="ml-3 rounded-md bg-amber-500 px-2 py-0.5 text-base font-semibold">Duraklatıldı</span>}
+              {s?.status === 'finished' && <span className="ml-3 rounded-md bg-emerald-600 px-2 py-0.5 text-base font-semibold text-white">Tamamlandı</span>}</div>
+          </div>
+          {s?.stage_status === 'open' && <div className="rounded-xl border-2 border-brand-600 px-4 py-2"><Countdown key={s.deadline + s.now} big deadline={s.deadline} serverNow={s.now} pausedSec={s.status === 'paused' ? s.paused_remaining_sec : null} /></div>}
+        </div>
+        <div className="h-2 bg-brand-50"><div className="h-2 bg-accent-600 transition-all duration-700" style={{ width: `${progress}%` }} /></div>
+      </header>
+
+      <div className="grid flex-1 grid-cols-1 gap-5 p-5 xl:grid-cols-12 lg:p-8">
+        {/* Sol: istikrar ve riskler */}
+        <div className="space-y-5 xl:col-span-3">
+          <section className="rounded-card border border-line bg-white p-5">
+            <div className="text-center text-2xl font-semibold">Ülke istikrarı</div>
+            <div className="mt-1 flex justify-center"><Gauge value={s?.stability ?? null} initial={s?.initial_stability} size={240} /></div>
+            <Sparkline data={series} />
+          </section>
+          {eco && eco.risks.length > 0 && (
+            <section className="rounded-card border-2 border-amber-400 bg-amber-50 p-5" data-testid="riskler">
+              <div className="text-xl font-semibold">Sonraki dönemin riskleri</div>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-lg">{eco.risks.slice(0, 5).map((r, i) => <li key={i}>{r}</li>)}</ul>
+            </section>
+          )}
+          {eco && eco.now.chains.length > 0 && (
+            <section className="rounded-card border border-line bg-white p-5" data-testid="zincir">
+              <div className="text-xl font-semibold">Zincirleme etkiler</div>
+              <ul className="mt-2 space-y-1.5 text-lg">{eco.now.chains.slice(0, 6).map((c, i) => <li key={i} className="flex gap-2"><span className="text-rose-600">⛓</span><span>{c.note}</span></li>)}</ul>
+            </section>
+          )}
+        </div>
+
+        {/* Orta: arz-talep, üretim, dış ticaret */}
+        <div className="space-y-5 xl:col-span-5">
+          {eco ? (
+            <section className="rounded-card border border-line bg-white p-5" data-testid="arz-talep">
+              <div className="mb-3 text-2xl font-semibold">Arz ve talep (dönem {eco.period})</div>
+              <div className="space-y-4">{resources.map((r) => <SupplyBar key={r.key} r={r} prev={prevRes(r.key)} />)}</div>
+            </section>
+          ) : <section className="rounded-card border border-line bg-white p-5 text-xl text-muted">Bu senaryoda kaynak ekonomisi tanımlı değil.</section>}
+          {eco && eco.now.investments.length > 0 && (
+            <section className="rounded-card border border-line bg-white p-5">
+              <div className="text-xl font-semibold">Yatırımlar</div>
+              <ul className="mt-2 space-y-1 text-lg">{eco.now.investments.slice(-6).map((v, i) => <li key={i} className="flex justify-between gap-2"><span>{v.label}</span><span className={v.ready ? 'text-emerald-700' : 'text-amber-700'}>{v.ready ? 'devrede' : `${v.ready_period}. dönemde devreye girecek`}</span></li>)}</ul>
+            </section>
+          )}
+          {stageDecisionEvents.length > 0 && (
+            <section className="rounded-card border border-line bg-white p-5">
+              <div className="text-xl font-semibold">Bu dönemin kararlarının etkileri</div>
+              <ul className="mt-2 space-y-1 text-lg">{stageDecisionEvents.map((e, i) => <li key={i}><b>{names[e.role || ''] || e.role}:</b> {e.effects.length} etki{e.effects.some((x) => x.delay) ? ' (bir kısmı gecikmeli)' : ''}</li>)}</ul>
+            </section>
+          )}
+        </div>
+
+        {/* Sağ: kararlar, öneriler, müzakere */}
+        <div className="space-y-5 xl:col-span-4">
+          <section className="rounded-card border border-line bg-white p-5" data-testid="kararlar">
+            <div className="text-2xl font-semibold">Kararlar</div>
+            <ul className="mt-2 space-y-2">
+              {ROLES.map((r) => {
+                const d = decisions.filter((x: any) => x.role === r && x.status !== 'rejected_revote').slice(-1)[0];
+                const j = joint.filter((x: any) => x.role === r).slice(-1)[0];
+                const n = neg.find((x: any) => x.role === r);
+                const [t, c] = outcomeText(d);
+                return (
+                  <li key={r} className="rounded-lg border border-line p-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-2 text-lg font-semibold"><span className={cls('h-3 w-3 rounded-full', ROLE_COLORS[r])} />{names[r]}</span>
+                      {d ? <span className={cls('rounded px-2 py-0.5 text-sm font-semibold', toneCls[c] || toneCls.slate)}>{t}</span>
+                        : j?.status === 'acik' ? <span className="rounded bg-sky-100 px-2 py-0.5 text-sm">Ortak karar oylamada {j.support_count}/{j.required_count}</span>
+                        : n ? <span className="rounded bg-slate-100 px-2 py-0.5 text-sm">Müzakere: {n.proposals} öneri, {n.options} seçenek</span>
+                        : <span className="text-sm text-muted">Bekleniyor</span>}
+                    </div>
+                    {d && <div className="mt-1 text-lg">{d.title}</div>}
+                    {d?.approvals?.length > 0 && <div className="mt-1 flex flex-wrap gap-1">{d.approvals.map((a: any, i: number) => <span key={i} className={cls('rounded px-1.5 py-0.5 text-sm', apprCls[a.status])}>{names[a.role]} {apprText[a.status]}</span>)}</div>}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+          {proposals.length > 0 && (
+            <section className="rounded-card border border-line bg-white p-5" data-testid="oneriler">
+              <div className="text-xl font-semibold">Öne çıkan alt sektör önerileri</div>
+              <ul className="mt-2 space-y-2 text-lg">{proposals.map((p: any, i: number) => <li key={i}><b>{p.subsector}</b> <span className="text-muted">({names[p.role]})</span>: {p.title}{p.rationale ? <div className="text-base text-slate-600">“{p.rationale.slice(0, 160)}”</div> : null}</li>)}</ul>
+            </section>
+          )}
+        </div>
+
+        {/* Alt: gösterge grupları */}
+        {groups.length > 0 && (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:col-span-12 xl:grid-cols-5" data-testid="gostergeler">
+            {groups.filter(([g]) => g !== 'nufus').map(([g, list]) => (
+              <section key={g} className="rounded-card border border-line bg-white p-4">
+                <div className="text-xl font-semibold">{GROUP_LABELS[g]}</div>
+                <ul className="mt-1 space-y-1">
+                  {list.slice(0, 7).map((i) => (
+                    <li key={i.key} className="flex items-baseline justify-between gap-2 text-base">
+                      <span className="min-w-0">{i.label}{i.assumption ? <span className="ml-1 rounded bg-amber-100 px-1 text-xs text-amber-900">varsayım</span> : i.source && !i.computed ? <span className="ml-1 rounded bg-sky-100 px-1 text-xs text-sky-900" title={i.source}>kaynaklı</span> : i.computed ? <span className="ml-1 rounded bg-slate-100 px-1 text-xs">model</span> : null}</span>
+                      <span className="flex-none tabular-nums">{fmt(i.value)} <span className="text-xs text-muted">{i.unit}</span> {i.delta !== 0 && <Delta v={i.delta} />}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
+      {eco && <footer className="border-t border-line bg-white px-6 py-2 text-center text-sm text-muted">Değerler simülasyon modeline göre hesaplanır. “Kaynaklı” değerler {eco.eco.reference_year || ''} referans yılı resmi verilerine dayanır; “varsayım” ve “model” değerleri gerçek ölçüm değildir.</footer>}
+    </div>
+  );
+}

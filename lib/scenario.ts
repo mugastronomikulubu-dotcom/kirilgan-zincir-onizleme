@@ -302,7 +302,10 @@ function normOrg(o: any): Organization | undefined {
     };
     return x;
   });
-  return { enabled: !!o.enabled, consensus_ratio: fnum(o.consensus_ratio) ?? 0.5, max_per_subsector: fnum(o.max_per_subsector), subsectors: subs };
+  const out: Organization = { enabled: !!o.enabled, consensus_ratio: fnum(o.consensus_ratio) ?? 0.5, max_per_subsector: fnum(o.max_per_subsector), subsectors: subs };
+  const cap = fnum(o.max_active_per_role); if (cap !== undefined) out.max_active_per_role = cap;
+  if (o.public_decisions === false) out.public_decisions = false;
+  return out;
 }
 
 function normLeadership(l: any): Leadership | undefined {

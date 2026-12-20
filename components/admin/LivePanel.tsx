@@ -1,5 +1,6 @@
 'use client';
 import { FeedbackControl } from './FeedbackTab';
+import OrgLivePanel, { EconLiveCard } from './OrgLivePanel';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sb, errText, useLiveRefresh } from '@/lib/supabase';
 import { ROLES, roleName, type SessionRow } from '@/lib/types';
@@ -193,6 +194,9 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
           </div>
         </Card>
       </div>
+
+      {sc.organization?.enabled && <OrgLivePanel sessionId={sessionId} sc={sc} />}
+      {sc.economy && <EconLiveCard sessionId={sessionId} />}
 
       <FeedbackControl sessionId={sessionId} compact />
 

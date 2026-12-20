@@ -8,6 +8,22 @@ export type Mutate = (fn: (s: Scenario) => void) => void;
 
 const ta = cls(inputCls, 'min-h-[70px]');
 
+/** JSON alanı: geçerli JSON yazılınca kaydedilir; hatalıysa uyarı gösterilir ve değer değişmez. */
+export function JsonField({ label, value, onChange, hint, rows = 5 }: { label: string; value: any; onChange: (v: any) => void; hint?: string; rows?: number }) {
+  const [txt, setTxt] = useState(() => (value === undefined ? '' : JSON.stringify(value, null, 1)));
+  const [bad, setBad] = useState('');
+  return (
+    <Field label={label} hint={hint}>
+      <textarea aria-label={label} rows={rows} className={cls(inputCls, 'font-mono text-xs', bad && 'border-rose-400')} value={txt}
+        onChange={(e) => setTxt(e.target.value)}
+        onBlur={() => { if (!txt.trim()) { setBad(''); onChange(undefined); return; } try { onChange(JSON.parse(txt)); setBad(''); } catch (e: any) { setBad('Geçersiz JSON: ' + e.message); } }} />
+      {bad && <p className="mt-1 text-xs text-rose-600">{bad}</p>}
+    </Field>
+  );
+}
+
+const ECON_HINT = 'Örnek: [{"op":"capacity","activity":"gunes","delta":6,"cost":40,"delay":2}, {"op":"import","resource":"dogalgaz","amount":3,"duration":1}]. İşlemler: capacity, level, efficiency, import, export, demand, storage, indicator, new_activity. delay: kaç dönem sonra başlar; duration: kaç dönem sürer.';
+
 export function NumMapEditor({ value, keys, onChange }: { value?: Record<string, number>; keys: { key: string; label: string }[]; onChange: (v: Record<string, number>) => void }) {
   return (
     <div className="grid grid-cols-2 gap-1.5 md:grid-cols-3">
@@ -61,6 +77,7 @@ function OptionEditor({ sc, st, role, o, idx, mutate }: { sc: Scenario; st: Stag
         {o.available_when && <Badge color="blue">Koşullu</Badge>}
         <Btn small kind="light" onClick={() => setOpen(!open)}>{open ? 'Kapat' : 'Düzenle'}</Btn>
         <Btn small kind="light" disabled={idx === 0} onClick={() => mutate((s) => { const l = s.stages[si].decisions![role]!.options; [l[idx - 1], l[idx]] = [l[idx], l[idx - 1]]; })}>↑</Btn>
+        <Btn small kind="light" disabled={idx === st.decisions![role]!.options.length - 1} title="Aşağı taşı" onClick={() => mutate((s) => { const l = s.stages[si].decisions![role]!.options; [l[idx + 1], l[idx]] = [l[idx], l[idx + 1]]; })}>↓</Btn>
         <Btn small kind="light" onClick={() => { if (confirm('Seçenek silinsin mi?')) mutate((s) => { s.stages[si].decisions![role]!.options.splice(idx, 1); }); }}>🗑</Btn>
       </div>
       {open && (
@@ -83,6 +100,17 @@ function OptionEditor({ sc, st, role, o, idx, mutate }: { sc: Scenario; st: Stag
             ))}
           </div>
           <CondEditor sc={sc} before={si} value={o.available_when || null} label="Bu seçenek yalnızca önceki bir kararla açılsın" onChange={(v) => upd((x) => { x.available_when = v; })} />
+          <div className="rounded-lg border border-sky-200 bg-sky-50 p-3">
+            <div className="mb-2 text-sm font-medium">Seçenek ayrıntıları (alt sektör ve lider ekranlarında gösterilir)</div>
+            <div className="grid gap-2 md:grid-cols-2">
+              <Field label="Ekonomik maliyet (milyar TL, simülasyon birimi)"><input type="number" className={inputCls} value={o.details?.cost ?? ''} onChange={(e) => upd((x) => { x.details = { ...(x.details || {}), cost: e.target.value === '' ? undefined : Number(e.target.value) }; })} /></Field>
+              <Field label="Uygulama süresi (dönem)"><input type="number" min={0} className={inputCls} value={o.details?.duration_periods ?? ''} onChange={(e) => upd((x) => { x.details = { ...(x.details || {}), duration_periods: e.target.value === '' ? undefined : Number(e.target.value) }; })} /></Field>
+              {([['resource_need', 'Kaynak ihtiyacı'], ['capacity_effect', 'Üretim kapasitesine etkisi'], ['energy_water', 'Enerji ve su ihtiyacı'], ['environment', 'Çevresel etkisi'], ['uncertainty', 'Riskler ve belirsizlikler']] as const).map(([f, l]) => (
+                <Field key={f} label={l}><textarea className={ta} value={(o.details as any)?.[f] || ''} onChange={(e) => upd((x) => { x.details = { ...(x.details || {}), [f]: e.target.value }; })} /></Field>
+              ))}
+            </div>
+            {sc.economy && <div className="mt-2"><JsonField key={o.key + ':econ'} label="Kaynak ekonomisine etkiler (JSON)" hint={ECON_HINT} value={o.econ} onChange={(v) => upd((x) => { x.econ = Array.isArray(v) ? v : undefined; })} /></div>}
+          </div>
           <div><div className="mb-1 text-sm font-medium">Ülke göstergelerine etki</div><NumMapEditor value={o.country_effects} keys={sc.scoring.indicators} onChange={(v) => upd((x) => { x.country_effects = v; })} /></div>
           <div><div className="mb-1 text-sm font-medium">Grup katkı puanı ({ROLE_LABELS[role]})</div><NumMapEditor value={o.group_scores} keys={sc.scoring.criteria} onChange={(v) => upd((x) => { x.group_scores = v; })} /></div>
           {o.scoring_note && <p className="text-xs text-slate-500">Puanlama notu: {o.scoring_note}</p>}
@@ -160,6 +188,7 @@ export function StageEditor({ sc, si, mutate }: { sc: Scenario; si: number; muta
           <Field label="Karar süresi (dk)" hint={`Boş bırakılırsa ${sc.settings.default_duration_sec / 60} dk`}><input type="number" min={1} className={inputCls} value={st.duration_sec ? st.duration_sec / 60 : ''} onChange={(e) => upd((x) => { x.duration_sec = e.target.value ? Number(e.target.value) * 60 : undefined; })} /></Field>
           <div className="md:col-span-2"><Field label="Yönetici notu (yalnızca siz görürsünüz)"><textarea className={ta} value={st.admin_notes || ''} onChange={(e) => upd((x) => { x.admin_notes = e.target.value; })} /></Field></div>
         </div>
+        {sc.economy && <div className="mt-3"><JsonField key={st.key + ':econ'} label="Kriz etkileri: aşama açıldığında kaynak ekonomisine uygulanır (JSON)" hint={ECON_HINT} value={st.econ_effects} onChange={(v) => upd((x) => { x.econ_effects = Array.isArray(v) ? v : undefined; })} /></div>}
       </Card>
 
       <Card title="Role özel bilgiler (yalnızca ilgili grup görür)">
@@ -180,7 +209,7 @@ export function StageEditor({ sc, si, mutate }: { sc: Scenario; si: number; muta
                   if (!e.target.checked && !confirm(`${ROLE_LABELS[r]} kararı ve seçenekleri silinsin mi?`)) return;
                   upd((x) => {
                     x.decisions = { ...(x.decisions || {}) };
-                    if (e.target.checked) x.decisions[r] = { prompt: '', options: [newOption(x.key, r, 1), newOption(x.key, r, 2), newOption(x.key, r, 3)] };
+                    if (e.target.checked) x.decisions[r] = { prompt: '', options: [1, 2, 3, 4].map((n) => newOption(x.key, r, n)) };
                     else delete x.decisions[r];
                   });
                 }} /> {sc.roles[r]?.name || ROLE_LABELS[r]}
@@ -193,6 +222,27 @@ export function StageEditor({ sc, si, mutate }: { sc: Scenario; si: number; muta
             <div key={r} className="rounded-xl bg-slate-50 p-3">
               <div className="mb-2 font-semibold">{sc.roles[r]?.name || ROLE_LABELS[r]}</div>
               <Field label="Karar sorusu"><input className={inputCls} value={st.decisions![r]!.prompt || ''} onChange={(e) => upd((x) => { x.decisions![r]!.prompt = e.target.value; })} /></Field>
+              <details className="mt-2 rounded-lg border border-slate-200 bg-white p-2 text-sm">
+                <summary className="cursor-pointer font-medium">Karar yönetişimi: etkilenen, görüşü alınan aktörler ve karar biçimi</summary>
+                <div className="mt-2 space-y-2">
+                  {(['affected', 'consulted'] as const).map((f) => (
+                    <div key={f} className="flex flex-wrap items-center gap-2"><span className="w-32 text-xs">{f === 'affected' ? 'Etkilenen' : 'Görüşü alınacak'}</span>
+                      {ROLES.filter((x) => x !== r).map((x) => (
+                        <label key={x} className="flex items-center gap-1 text-xs"><input type="checkbox" checked={!!st.decisions![r]!.governance?.[f]?.includes(x)} onChange={(e) => upd((y) => {
+                          const g = { ...(y.decisions![r]!.governance || {}) }; const l = new Set(g[f] || []); if (e.target.checked) l.add(x); else l.delete(x); g[f] = Array.from(l); y.decisions![r]!.governance = g;
+                        })} /> {sc.roles[x]?.name || ROLE_LABELS[x]}</label>
+                      ))}
+                    </div>
+                  ))}
+                  <div className="grid gap-2 md:grid-cols-2">
+                    <Field label="Karar biçimi"><select className={inputCls} value={st.decisions![r]!.governance?.mode || ''} onChange={(e) => upd((y) => { y.decisions![r]!.governance = { ...(y.decisions![r]!.governance || {}), mode: (e.target.value || undefined) as any }; })}>
+                      <option value="">Belirtilmedi</option><option value="tek">Grup kendi karar verir</option><option value="onayli">Seçeneğe göre onay gerekir</option><option value="uzlasi">Etkilenen tüm aktörlerin uzlaşısı</option></select></Field>
+                    <Field label="Yetki ve süreç notu"><input className={inputCls} value={st.decisions![r]!.governance?.note || ''} onChange={(e) => upd((y) => { y.decisions![r]!.governance = { ...(y.decisions![r]!.governance || {}), note: e.target.value }; })} /></Field>
+                  </div>
+                  <p className="text-xs text-slate-500">Her karar beş aktörün hepsini gerektirmez. “Uzlaşı” seçilirse etkilenen her aktör, seçeneğin onay listesinde yer almalıdır (Kontrol sekmesi uyarır).</p>
+                </div>
+              </details>
+              <p className="mt-2 text-xs text-slate-500">Seçenek sayısı sınırsızdır; gerçekten farklı yollar sunan 4–6 seçenek önerilir.</p>
               <div className="mt-2 space-y-2">
                 {st.decisions![r]!.options.map((o, i) => <OptionEditor key={o.key} sc={sc} st={st} role={r} o={o} idx={i} mutate={mutate} />)}
               </div>
@@ -228,6 +278,7 @@ export function StageEditor({ sc, si, mutate }: { sc: Scenario; si: number; muta
                 </div>
                 <div><div className="mb-1 text-xs font-medium">Koşul gerçekleşirse aşama açılırken ülke göstergelerine etki (bir kez)</div>
                   <NumMapEditor value={c.effects} keys={sc.scoring.indicators} onChange={(v) => upd((x) => { if (Object.keys(v).length) x.conditional_texts![i].effects = v; else delete x.conditional_texts![i].effects; })} /></div>
+                {sc.economy && <JsonField key={st.key + ':ct' + i} rows={3} label="Bu gelişmenin kaynak ekonomisine etkisi (JSON)" hint={ECON_HINT} value={c.econ} onChange={(v) => upd((x) => { if (Array.isArray(v) && v.length) x.conditional_texts![i].econ = v; else delete x.conditional_texts![i].econ; })} />}
               </div>
             );
           })}

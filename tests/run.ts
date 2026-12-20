@@ -4,6 +4,7 @@ import { TEMPLATE_TEXT, CLAUDE_PROMPT } from '../lib/defaults';
 import { importScenarioJson, importScenarioObject } from '../lib/scenarioImport';
 import { readFileSync } from 'fs';
 import { ekonomiTestleri } from './ekonomi';
+import { orgRaporTestleri } from './orgRapor';
 
 let fail = 0;
 const ok = (c: any, m: string) => { if (c) console.log('✓', m); else { console.log('✗', m); fail++; } };
@@ -114,5 +115,6 @@ const badEff = importScenarioObject({ stages: [{ title: 'A', public_text: 'x', c
 ok(!badEff.scenario || badEff.errors.length > 0, 'koşullu gelişmede hatalı effects bildirilir');
 
 ekonomiTestleri(ok);
+orgRaporTestleri(ok);
 
 if (fail) { console.log(`\n${fail} test başarısız`); process.exit(1); } else console.log('\nTüm testler geçti');

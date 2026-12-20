@@ -148,6 +148,10 @@ export interface Organization {
   consensus_ratio?: number;
   /** Bir alt sektöre en fazla kaç kişi katılabilir */
   max_per_subsector?: number;
+  /** Bir ana aktörde en fazla kaç aktif alt sektör katılımcısı olabilir (varsayılan 10) */
+  max_active_per_role?: number;
+  /** false ise kararlar seyirci ekranında gösterilmez (varsayılan: gösterilir) */
+  public_decisions?: boolean;
   subsectors: Partial<Record<Role, SubsectorDef[]>>;
 }
 

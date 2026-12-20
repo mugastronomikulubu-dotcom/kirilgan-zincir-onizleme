@@ -6,6 +6,8 @@ import { ROLES, ROLE_COLORS } from '@/lib/types';
 import { Btn, Notice, cls, inputCls } from '@/components/ui';
 import { KzLogo, PartnerStrip } from '@/components/Brand';
 
+const ORG_KEY = 'kz_org_token_';
+
 export default function JoinPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const router = useRouter();
@@ -15,12 +17,22 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
   const [name, setName] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<'grup' | 'kod'>('grup');
+  const [ocode, setOcode] = useState('');
 
   useEffect(() => {
     (async () => {
       const { data, error } = await sb().rpc('get_join_info', { p_slug: slug });
       if (error) { setErr(errText(error)); setInfo(null); return; }
       setInfo(data);
+      const q = new URLSearchParams(window.location.search).get('kod');
+      if (q) { setMode('kod'); setOcode(q.toUpperCase()); }
+      const so = localStorage.getItem(ORG_KEY + slug);
+      if (data && so) {
+        const { data: od, error: e3 } = await sb().rpc('get_org_state', { p_token: so });
+        if (!e3 && od) { router.replace(od.kind === 'lider' ? `/lider/${slug}` : `/alan/${slug}`); return; }
+        localStorage.removeItem(ORG_KEY + slug);
+      }
       const saved = localStorage.getItem('kz_token_' + slug);
       if (data && saved) {
         const { error: e2 } = await sb().rpc('get_participant_state', { p_token: saved });
@@ -37,6 +49,17 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
     if (error) return setErr(errText(error));
     localStorage.setItem('kz_token_' + slug, data.token);
     router.replace(`/oyun/${slug}`);
+  };
+
+  // Tek kodla giriş: grup kodu (eski akış), alt sektör kodu veya lider kodu. Sunucu kodun türünü belirler.
+  const joinByCode = async () => {
+    setErr(''); setBusy(true);
+    const { data, error } = await sb().rpc('join_by_code', { p_slug: slug, p_code: ocode, p_name: name });
+    setBusy(false);
+    if (error) return setErr(errText(error));
+    if (data.kind === 'grup') { localStorage.setItem('kz_token_' + slug, data.token); router.replace(`/oyun/${slug}`); return; }
+    localStorage.setItem(ORG_KEY + slug, data.token);
+    router.replace(data.kind === 'lider' ? `/lider/${slug}` : `/alan/${slug}`);
   };
 
   if (info === undefined) return <main className="p-6 text-center text-muted">Yükleniyor…</main>;
@@ -66,6 +89,20 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
         <div className="text-xs font-medium uppercase tracking-wider text-accent-700">Simülasyona katılım</div>
         <h1 className="mt-1 text-2xl font-bold">{info.simulation_name}</h1>
       </div>
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-brand-50 p-1 text-sm" role="tablist">
+        <button role="tab" aria-selected={mode === 'grup'} onClick={() => { setMode('grup'); setErr(''); }} className={cls('rounded-lg px-2 py-2 font-medium', mode === 'grup' ? 'bg-white shadow-sm' : 'text-muted')}>Rol ve grup kodu</button>
+        <button role="tab" aria-selected={mode === 'kod'} onClick={() => { setMode('kod'); setErr(''); }} className={cls('rounded-lg px-2 py-2 font-medium', mode === 'kod' ? 'bg-white shadow-sm' : 'text-muted')}>Alt sektör / lider kodu</button>
+      </div>
+      {mode === 'kod' ? (
+        <div className="space-y-3">
+          <p className="text-sm text-muted">Size verilen kodu yazın. Kod alt sektörünüzü ya da lider ekranınızı otomatik olarak belirler.</p>
+          <input aria-label="Giriş kodu" className={cls(inputCls, 'text-center font-mono text-xl uppercase tracking-widest')} placeholder="KOD" value={ocode}
+            onChange={(e) => setOcode(e.target.value.toUpperCase())} autoCapitalize="characters" autoComplete="off" />
+          <input aria-label="Adınız" className={inputCls} placeholder="Adınız (lider girişinde gerekmez)" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
+          {err && <Notice kind="error">{err}</Notice>}
+          <div className="[&>button]:w-full"><Btn disabled={ocode.trim().length < 5 || busy} onClick={joinByCode}>{busy ? 'Giriş yapılıyor…' : 'Giriş yap'}</Btn></div>
+        </div>
+      ) : <>
       <div>
         <h2 className="mb-2 font-semibold">1. Rolünüzü seçin</h2>
         <div className="grid grid-cols-1 gap-2">
@@ -87,6 +124,7 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
       {err && <Notice kind="error">{err}</Notice>}
       <div className="[&>button]:w-full"><Btn disabled={!role || !code.trim() || !name.trim() || busy} onClick={join}>{busy ? 'Giriş yapılıyor…' : 'Gruba katıl'}</Btn></div>
       <p className="text-xs text-muted">Her grup en fazla 5 kişidir. Gruba ilk katılan kişi temsilci olur; yönetici değiştirebilir.</p>
+      </>}
     </div>
     <footer className="mt-4 border-t border-line bg-white px-5 py-5"><PartnerStrip maxWidth={360} className="mx-auto" /></footer>
     </main>
