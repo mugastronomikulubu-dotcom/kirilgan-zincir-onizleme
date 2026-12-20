@@ -1,0 +1,6975 @@
+{
+ "title": "Kırılgan Zincir: Ülke, Kaynak, Gıda ve İklim (Konferans)",
+ "purpose": "Üretim, enerji, su, gıda, lojistik, tüketim, çevre ve ekonominin birbirine bağımlılığını; alt sektör müzakeresi, ortak karar ve aktörler arası onay süreçleriyle deneyimlemek.",
+ "intro": "Beş ana aktör, her birinde 10 aktif katılımcı ve alt sektör temsilcileri. Seyirciler süreci büyük ekrandan izler.",
+ "roles": {
+  "uretici": {
+   "name": "Üretici",
+   "responsibilities": "Enerji, tarım, hayvancılık, madencilik, sanayi, ambalaj ve atık yönetimi."
+  },
+  "tedarikci": {
+   "name": "Tedarikçi",
+   "responsibilities": "Enerji ve yakıt, hammadde ve girdi tedariki, depolama, soğuk zincir, taşımacılık ve altyapı."
+  },
+  "isletme": {
+   "name": "Gıda İşletmesi",
+   "responsibilities": "Gıda üretim tesisleri, restoran, toplu yemek, otel, fırın, perakende ve küçük işletmeler."
+  },
+  "kamu": {
+   "name": "Kamu",
+   "responsibilities": "Enerji, tarım, gıda güvenliği, çevre, su, ticaret, düzenleme, izin, denetim, kriz yönetimi ve sosyal destek."
+  },
+  "tuketici": {
+   "name": "Tüketici",
+   "responsibilities": "Hane halkları ve farklı gelir, yerleşim ve savunuculuk temsilcileri."
+  }
+ },
+ "scoring": {
+  "indicators": [
+   {
+    "key": "arz",
+    "label": "Gıda arzı",
+    "initial": 62,
+    "weight": 1
+   },
+   {
+    "key": "erisim",
+    "label": "Gıdaya erişim",
+    "initial": 66,
+    "weight": 1
+   },
+   {
+    "key": "ekonomi",
+    "label": "Ekonomik denge",
+    "initial": 64,
+    "weight": 1
+   },
+   {
+    "key": "sureklilik",
+    "label": "Üretim ve tedarik sürekliliği",
+    "initial": 68,
+    "weight": 1
+   },
+   {
+    "key": "dayaniklilik",
+    "label": "Sistem dayanıklılığı",
+    "initial": 58,
+    "weight": 1
+   }
+  ],
+  "criteria": [
+   {
+    "key": "ortak_cikar",
+    "label": "Ortak çıkarı gözetme",
+    "weight": 1.5
+   },
+   {
+    "key": "isbirligi",
+    "label": "Diğer paydaşlarla iş birliği",
+    "weight": 1.2
+   },
+   {
+    "key": "kriz_yonetimi",
+    "label": "Kriz yönetimi",
+    "weight": 1
+   },
+   {
+    "key": "kaynak",
+    "label": "Kaynakların sorumlu kullanımı",
+    "weight": 1
+   },
+   {
+    "key": "uzun_vade",
+    "label": "Uzun vadeli düşünme",
+    "weight": 1
+   },
+   {
+    "key": "diger_etki",
+    "label": "Kararların diğer gruplara etkisi",
+    "weight": 1
+   }
+  ]
+ },
+ "settings": {
+  "default_duration_sec": 900,
+  "approval_duration_sec": 180,
+  "timeout_behavior": "default_option",
+  "approval_timeout_behavior": "reject",
+  "auto_close_on_timeout": false
+ },
+ "organization": {
+  "enabled": true,
+  "consensus_ratio": 0.5,
+  "max_active_per_role": 10,
+  "subsectors": {
+   "uretici": [
+    {
+     "key": "enerji",
+     "name": "Enerji üretimi",
+     "description": "Kömür, petrol, doğal gaz, güneş, rüzgâr, hidroelektrik ve jeotermal santraller.",
+     "profile": {
+      "activities": [
+       "komur_santrali",
+       "gaz_santrali",
+       "hidro",
+       "ruzgar",
+       "gunes",
+       "jeotermal"
+      ],
+      "problems": "İthal yakıta bağımlılık, kuraklıkta hidroelektrik kaybı, emisyon baskısı.",
+      "dependencies": "Kömür ve gaz tedariki, soğutma suyu, iletim şebekesi, kamu izinleri."
+     }
+    },
+    {
+     "key": "tarim",
+     "name": "Tarımsal üretim",
+     "description": "Tahıl, baklagil, sebze ve meyve üretimi.",
+     "profile": {
+      "activities": [
+       "tarim_bitkisel"
+      ],
+      "problems": "Sulama suyu, gübre fiyatı, mazot maliyeti.",
+      "dependencies": "Su çekimi, gübre, akaryakıt, lojistik."
+     }
+    },
+    {
+     "key": "hayvancilik",
+     "name": "Hayvancılık ve su ürünleri",
+     "description": "Büyükbaş/küçükbaş hayvancılık, kanatlı, su ürünleri.",
+     "profile": {
+      "activities": [
+       "hayvancilik"
+      ],
+      "problems": "Yem fiyatı ve su; metan emisyonu.",
+      "dependencies": "Bitkisel ürün (yem), su, elektrik."
+     }
+    },
+    {
+     "key": "gida_hammaddesi",
+     "name": "Gıda hammaddesi üretimi",
+     "description": "Gıda sanayisine giden un, şeker pancarı, yağlı tohum gibi hammaddeler.",
+     "profile": {
+      "activities": [
+       "tarim_bitkisel"
+      ],
+      "problems": "Fiyat dalgalanması ve sözleşmeli üretim belirsizliği.",
+      "dependencies": "Tarım, gıda işletmeleri, depolama."
+     }
+    },
+    {
+     "key": "gubre",
+     "name": "Gübre ve tarımsal girdiler",
+     "description": "Azotlu ve kompoze gübre, tohum, ilaç.",
+     "profile": {
+      "activities": [
+       "gubre_uretimi"
+      ],
+      "problems": "Doğal gaz maliyeti ve ithal hammaddeye bağımlılık.",
+      "dependencies": "Doğal gaz, elektrik, ithalat."
+     }
+    },
+    {
+     "key": "madencilik",
+     "name": "Madencilik ve doğal kaynak çıkarımı",
+     "description": "Kömür madenciliği ve su çekimi (baraj, kuyu).",
+     "profile": {
+      "activities": [
+       "madencilik",
+       "su_cekimi"
+      ],
+      "problems": "Maden atığı, yeraltı suyu düşüşü.",
+      "dependencies": "Elektrik, akaryakıt, kamu izinleri."
+     }
+    },
+    {
+     "key": "sanayi",
+     "name": "Sanayi ve imalat",
+     "description": "Kimya, metal ve maden işleme, imalat.",
+     "profile": {
+      "activities": [
+       "sanayi"
+      ],
+      "problems": "Enerji yoğunluğu, karbon sınır vergisi.",
+      "dependencies": "Elektrik, gaz, kömür, lojistik."
+     }
+    },
+    {
+     "key": "makine",
+     "name": "Makine ve ekipman üretimi",
+     "description": "Tarım makinesi, santral ve şebeke ekipmanı.",
+     "profile": {
+      "activities": [
+       "sanayi"
+      ],
+      "problems": "Yatırım talebindeki dalgalanma.",
+      "dependencies": "Metal, elektrik, yatırım kararları."
+     }
+    },
+    {
+     "key": "ambalaj",
+     "name": "Ambalaj hammaddesi üretimi",
+     "description": "Plastik, kâğıt, cam ve metal ambalaj hammaddesi.",
+     "profile": {
+      "activities": [
+       "ambalaj"
+      ],
+      "problems": "Atık ve geri dönüşüm yükümlülükleri.",
+      "dependencies": "Elektrik, gıda işletmeleri."
+     }
+    },
+    {
+     "key": "atik",
+     "name": "Atık yönetimi ve geri kazanım",
+     "description": "Atık toplama, geri kazanım ve atık su arıtma.",
+     "profile": {
+      "activities": [
+       "atik_yonetimi",
+       "atiksu_aritma"
+      ],
+      "problems": "Düşük geri kazanım oranı, deşarj kirliliği.",
+      "dependencies": "Belediyeler, kamu düzenlemesi, elektrik."
+     }
+    }
+   ],
+   "tedarikci": [
+    {
+     "key": "enerji_yakit",
+     "name": "Enerji ve yakıt tedariki",
+     "description": "Doğal gaz, kömür ve akaryakıt ithalatı ve dağıtımı.",
+     "profile": {
+      "activities": [
+       "iletim"
+      ],
+      "problems": "Kur riski ve tedarik kesintisi.",
+      "dependencies": "Kamu ticaret politikası, limanlar."
+     }
+    },
+    {
+     "key": "gida_hammadde_tedarik",
+     "name": "Gıda hammaddesi tedariki",
+     "description": "Toptan tahıl, baklagil ve hammadde ticareti.",
+     "profile": {
+      "activities": [
+       "lojistik"
+      ],
+      "problems": "Stok finansmanı.",
+      "dependencies": "Üretici, depolama, işletmeler."
+     }
+    },
+    {
+     "key": "tarimsal_girdi",
+     "name": "Tarımsal girdi tedariki",
+     "description": "Gübre, tohum, ilaç bayileri.",
+     "profile": {
+      "activities": [
+       "gubre_uretimi"
+      ],
+      "problems": "İthal girdi fiyatı.",
+      "dependencies": "Gübre üreticisi, ithalat."
+     }
+    },
+    {
+     "key": "depolama",
+     "name": "Depolama",
+     "description": "Lisanslı depo ve silolar.",
+     "profile": {
+      "activities": [
+       "soguk_zincir"
+      ],
+      "problems": "Kapasite ve finansman.",
+      "dependencies": "Elektrik, üretici."
+     }
+    },
+    {
+     "key": "soguk_zincir",
+     "name": "Soğuk zincir",
+     "description": "Soğuk hava depoları ve frigorifik taşıma.",
+     "profile": {
+      "activities": [
+       "soguk_zincir"
+      ],
+      "problems": "Elektrik kesintisine çok duyarlı.",
+      "dependencies": "Elektrik, lojistik."
+     }
+    },
+    {
+     "key": "tasimacilik",
+     "name": "Kara, deniz ve demir yolu taşımacılığı",
+     "description": "Yük taşımacılığı ve limanlar.",
+     "profile": {
+      "activities": [
+       "lojistik"
+      ],
+      "problems": "Yakıt maliyeti, liman aksamaları.",
+      "dependencies": "Akaryakıt, altyapı."
+     }
+    },
+    {
+     "key": "ambalaj_tedarik",
+     "name": "Ambalaj tedariki",
+     "description": "Ambalaj dağıtımı.",
+     "profile": {
+      "activities": [
+       "ambalaj"
+      ],
+      "problems": "Hammadde fiyatı.",
+      "dependencies": "Ambalaj üreticisi."
+     }
+    },
+    {
+     "key": "dagitim",
+     "name": "Dağıtım ağları",
+     "description": "Perakendeye son kilometre dağıtım.",
+     "profile": {
+      "activities": [
+       "lojistik"
+      ],
+      "problems": "Kentsel trafik ve yakıt.",
+      "dependencies": "Lojistik, perakende."
+     }
+    },
+    {
+     "key": "sebeke_ekipman",
+     "name": "Elektrik şebekesi ekipmanları",
+     "description": "İletim hattı, trafo ve depolama ekipmanı.",
+     "profile": {
+      "activities": [
+       "iletim"
+      ],
+      "problems": "Güzergâh izinleri, ithal ekipman.",
+      "dependencies": "Kamu izinleri, makine sanayi."
+     }
+    },
+    {
+     "key": "su_altyapi",
+     "name": "Su ve altyapı ekipmanları",
+     "description": "Boru, pompa, arıtma ekipmanı.",
+     "profile": {
+      "activities": [
+       "su_dagitim"
+      ],
+      "problems": "Yüksek şebeke kaybı.",
+      "dependencies": "Kamu su yönetimi."
+     }
+    },
+    {
+     "key": "makine_bakim",
+     "name": "Makine ve bakım hizmetleri",
+     "description": "Santral, fabrika ve tarım makinesi bakımı.",
+     "profile": {
+      "activities": [
+       "sanayi"
+      ],
+      "problems": "Yedek parça ithalatı.",
+      "dependencies": "Sanayi, enerji."
+     }
+    },
+    {
+     "key": "iletisim_lojistik",
+     "name": "İletişim ve lojistik altyapısı",
+     "description": "Lojistik yazılımı, iletişim ağları.",
+     "profile": {
+      "activities": [
+       "lojistik"
+      ],
+      "problems": "Siber riskler.",
+      "dependencies": "Elektrik, taşımacılık."
+     }
+    }
+   ],
+   "isletme": [
+    {
+     "key": "restoran",
+     "name": "Restoran ve lokantalar",
+     "description": "",
+     "profile": {
+      "activities": [
+       "gida_hizmetleri"
+      ],
+      "problems": "Gıda ve enerji maliyeti.",
+      "dependencies": "Gıda üretimi, elektrik, gaz."
+     }
+    },
+    {
+     "key": "toplu_yemek",
+     "name": "Toplu yemek üretimi",
+     "description": "Okul, hastane, fabrika yemekhaneleri.",
+     "profile": {
+      "activities": [
+       "gida_hizmetleri"
+      ],
+      "problems": "Sabit fiyatlı sözleşmeler.",
+      "dependencies": "Gıda üretimi, kamu ihaleleri."
+     }
+    },
+    {
+     "key": "otel",
+     "name": "Otel ve konaklama işletmeleri",
+     "description": "",
+     "profile": {
+      "activities": [
+       "gida_hizmetleri"
+      ],
+      "problems": "Turizm talebi ve su kullanımı.",
+      "dependencies": "Su, elektrik, gıda."
+     }
+    },
+    {
+     "key": "firin",
+     "name": "Fırın ve unlu mamul işletmeleri",
+     "description": "",
+     "profile": {
+      "activities": [
+       "gida_hizmetleri"
+      ],
+      "problems": "Un ve enerji fiyatı.",
+      "dependencies": "Buğday, elektrik, gaz."
+     }
+    },
+    {
+     "key": "gida_uretim",
+     "name": "Gıda üretim tesisleri",
+     "description": "Un, süt, yağ, konserve ve hazır gıda fabrikaları.",
+     "profile": {
+      "activities": [
+       "gida_isleme"
+      ],
+      "problems": "Hammadde, enerji, soğuk zincir.",
+      "dependencies": "Tarım, hayvancılık, ambalaj, lojistik."
+     }
+    },
+    {
+     "key": "perakende",
+     "name": "Market ve perakende işletmeleri",
+     "description": "",
+     "profile": {
+      "activities": [
+       "gida_hizmetleri"
+      ],
+      "problems": "Fiyat baskısı, israf.",
+      "dependencies": "Dağıtım, soğuk zincir."
+     }
+    },
+    {
+     "key": "kucuk_olcek",
+     "name": "Küçük ölçekli gıda işletmeleri",
+     "description": "Esnaf, kooperatif ve yerel üreticiler.",
+     "profile": {
+      "activities": [
+       "gida_hizmetleri"
+      ],
+      "problems": "Finansmana erişim.",
+      "dependencies": "Yerel tedarik, kamu desteği."
+     }
+    }
+   ],
+   "kamu": [
+    {
+     "key": "enerji_politikasi",
+     "name": "Enerji politikaları",
+     "description": "",
+     "profile": {
+      "activities": [],
+      "problems": "Arz güvenliği ile emisyon hedefi arasında denge.",
+      "dependencies": "Üretici enerji, tedarikçi."
+     }
+    },
+    {
+     "key": "tarim_politikasi",
+     "name": "Tarım politikaları",
+     "description": "",
+     "profile": {
+      "activities": [],
+      "problems": "Destek bütçesi.",
+      "dependencies": "Üretici tarım ve hayvancılık."
+     }
+    },
+    {
+     "key": "gida_guvenligi",
+     "name": "Gıda güvenliği",
+     "description": "",
+     "profile": {
+      "activities": [],
+      "problems": "Stok ve erişim.",
+      "dependencies": "İşletmeler, tüketiciler."
+     }
+    },
+    {
+     "key": "cevre_iklim",
+     "name": "Çevre ve iklim politikaları",
+     "description": "",
+     "profile": {
+      "activities": [],
+      "problems": "Emisyon ve kirlilik.",
+      "dependencies": "Tüm sektörler."
+     }
+    },
+    {
+     "key": "su_yonetimi",
+     "name": "Su yönetimi",
+     "description": "İçme suyu arıtma ve dağıtımı, havza planlaması.",
+     "profile": {
+      "activities": [
+       "su_aritma",
+       "su_dagitim"
+      ],
+      "problems": "Kuraklık, şebeke kaybı.",
+      "dependencies": "Su çekimi, elektrik."
+     }
+    },
+    {
+     "key": "ticaret",
+     "name": "Ticaret ve ithalat politikaları",
+     "description": "",
+     "profile": {
+      "activities": [],
+      "problems": "Döviz ve dışa bağımlılık.",
+      "dependencies": "Tedarikçi, işletmeler."
+     }
+    },
+    {
+     "key": "ekonomi",
+     "name": "Ekonomik düzenlemeler",
+     "description": "",
+     "profile": {
+      "activities": [],
+      "problems": "Bütçe dengesi.",
+      "dependencies": "Tüm aktörler."
+     }
+    },
+    {
+     "key": "lisans",
+     "name": "Lisans ve izinler",
+     "description": "Santral, maden, iletim hattı izinleri.",
+     "profile": {
+      "activities": [],
+      "problems": "Hızlı izin ile çevresel denetim dengesi.",
+      "dependencies": "Üretici, tedarikçi."
+     }
+    },
+    {
+     "key": "denetim",
+     "name": "Denetim",
+     "description": "",
+     "profile": {
+      "activities": [],
+      "problems": "Denetim kapasitesi.",
+      "dependencies": "İşletmeler."
+     }
+    },
+    {
+     "key": "kriz_yonetimi",
+     "name": "Kriz yönetimi",
+     "description": "",
+     "profile": {
+      "activities": [
+       "kamu_hizmetleri"
+      ],
+      "problems": "Hızlı müdahale.",
+      "dependencies": "Tüm aktörler."
+     }
+    },
+    {
+     "key": "sosyal_destek",
+     "name": "Sosyal destek ve tüketici koruma",
+     "description": "",
+     "profile": {
+      "activities": [],
+      "problems": "Bütçe ve hedefleme.",
+      "dependencies": "Tüketiciler."
+     }
+    }
+   ],
+   "tuketici": [
+    {
+     "key": "hane_halki",
+     "name": "Hane halkları",
+     "description": "",
+     "profile": {
+      "activities": [
+       "hane"
+      ],
+      "problems": "Enerji, su ve gıda faturaları.",
+      "dependencies": "Fiyatlar, kamu desteği."
+     }
+    },
+    {
+     "key": "dusuk_gelir",
+     "name": "Düşük gelirli tüketiciler",
+     "description": "",
+     "profile": {
+      "activities": [
+       "hane"
+      ],
+      "problems": "Gıdaya erişim.",
+      "dependencies": "Sosyal destek, gıda fiyatı."
+     }
+    },
+    {
+     "key": "orta_gelir",
+     "name": "Orta gelirli tüketiciler",
+     "description": "",
+     "profile": {
+      "activities": [
+       "hane"
+      ],
+      "problems": "Hayat pahalılığı.",
+      "dependencies": "Fiyatlar."
+     }
+    },
+    {
+     "key": "yuksek_gelir",
+     "name": "Yüksek gelirli tüketiciler",
+     "description": "",
+     "profile": {
+      "activities": [
+       "hane"
+      ],
+      "problems": "Yüksek tüketim ve atık.",
+      "dependencies": "Pazar, enerji."
+     }
+    },
+    {
+     "key": "kirsal",
+     "name": "Kırsal tüketiciler",
+     "description": "",
+     "profile": {
+      "activities": [
+       "hane"
+      ],
+      "problems": "Su ve hizmetlere erişim.",
+      "dependencies": "Tarım, su yönetimi."
+     }
+    },
+    {
+     "key": "kentsel",
+     "name": "Kentsel tüketiciler",
+     "description": "",
+     "profile": {
+      "activities": [
+       "hane"
+      ],
+      "problems": "Gıda fiyatı ve kesintiler.",
+      "dependencies": "Dağıtım, şebeke."
+     }
+    },
+    {
+     "key": "gida_erisimi",
+     "name": "Gıda erişimi ve güvenliği temsilcileri",
+     "description": "",
+     "profile": {
+      "activities": [
+       "hane"
+      ],
+      "problems": "Kırılgan gruplar.",
+      "dependencies": "Kamu, perakende."
+     }
+    },
+    {
+     "key": "surdurulebilir",
+     "name": "Sürdürülebilir tüketim temsilcileri",
+     "description": "",
+     "profile": {
+      "activities": [
+       "hane"
+      ],
+      "problems": "İsraf ve emisyon.",
+      "dependencies": "İşletmeler, kamu."
+     }
+    }
+   ]
+  }
+ },
+ "leadership": {
+  "criteria": [
+   {
+    "key": "temsil",
+    "label": "Temsil",
+    "weight": 1
+   },
+   {
+    "key": "muzakere",
+    "label": "Müzakere",
+    "weight": 1.2
+   },
+   {
+    "key": "ortak_yarar",
+    "label": "Ortak yarar",
+    "weight": 1.5
+   },
+   {
+    "key": "catisma",
+    "label": "Çatışma yönetimi",
+    "weight": 1.2
+   },
+   {
+    "key": "koordinasyon",
+    "label": "Karar koordinasyonu",
+    "weight": 1
+   },
+   {
+    "key": "sorumluluk",
+    "label": "Sorumluluk alma",
+    "weight": 1
+   }
+  ],
+  "questions": [
+   {
+    "key": "q1",
+    "criterion": "temsil",
+    "type": "coktan",
+    "text": "Grubunuzdaki iki alt sektör birbirine zıt öneri getirdi. Lider olarak ilk adımınız ne olur?",
+    "choices": [
+     {
+      "text": "Kendi görüşüme en yakın öneriyi iletirim.",
+      "points": 0
+     },
+     {
+      "text": "Çoğunluğun dediğini hemen iletirim.",
+      "points": 4
+     },
+     {
+      "text": "İki tarafın gerekçelerini herkese açıkça özetler, ortak noktaları ararım.",
+      "points": 10
+     },
+     {
+      "text": "Kararı yöneticiye bırakırım.",
+      "points": 2
+     }
+    ],
+    "max_points": 10
+   },
+   {
+    "key": "q2",
+    "criterion": "muzakere",
+    "type": "coktan",
+    "text": "Başka bir aktör sizden kendi aleyhinize görünen bir onay istiyor. Ne yaparsınız?",
+    "choices": [
+     {
+      "text": "Doğrudan reddederim.",
+      "points": 1
+     },
+     {
+      "text": "Karşılığında bir koşul ya da telafi önerir, grubumla tartışırım.",
+      "points": 10
+     },
+     {
+      "text": "Sorun çıkmasın diye onaylarım.",
+      "points": 3
+     },
+     {
+      "text": "Süreyi dolmaya bırakırım.",
+      "points": 0
+     }
+    ],
+    "max_points": 10
+   },
+   {
+    "key": "q3",
+    "criterion": "ortak_yarar",
+    "type": "coktan",
+    "text": "Grubunuzun kârını artıran ama ülkede su açığını büyüten bir seçenek masada. Tutumunuz?",
+    "choices": [
+     {
+      "text": "Grubumun çıkarı önceliklidir.",
+      "points": 0
+     },
+     {
+      "text": "Etkileri grubuma açıkça gösterir, telafi edici bir alternatif ararım.",
+      "points": 10
+     },
+     {
+      "text": "Kamu itiraz ederse geri çekeriz.",
+      "points": 4
+     },
+     {
+      "text": "Kararı oylamaya bırakır, yorum yapmam.",
+      "points": 3
+     }
+    ],
+    "max_points": 10
+   },
+   {
+    "key": "q4",
+    "criterion": "catisma",
+    "type": "coktan",
+    "text": "Toplantıda bir temsilci sürekli söz kesiyor ve diğerleri sessizleşiyor. Ne yaparsınız?",
+    "choices": [
+     {
+      "text": "Görmezden gelirim.",
+      "points": 0
+     },
+     {
+      "text": "Herkese eşit söz süresi tanır, sessiz kalanlara ayrıca sorarım.",
+      "points": 10
+     },
+     {
+      "text": "O kişiyi gruptan çıkarmayı isterim.",
+      "points": 2
+     },
+     {
+      "text": "Kararı ben veririm, tartışma kısalır.",
+      "points": 1
+     }
+    ],
+    "max_points": 10
+   },
+   {
+    "key": "q5",
+    "criterion": "koordinasyon",
+    "type": "coktan",
+    "text": "Sürenin bitmesine 2 dakika kaldı ve uzlaşı yok. Ne yaparsınız?",
+    "choices": [
+     {
+      "text": "En çok destek alan taslağı oylamaya sunar, destek eşiği sağlanırsa iletirim.",
+      "points": 10
+     },
+     {
+      "text": "Kendi seçtiğim seçeneği iletirim.",
+      "points": 0
+     },
+     {
+      "text": "Hiçbir şey göndermem.",
+      "points": 3
+     },
+     {
+      "text": "Rastgele seçerim.",
+      "points": 0
+     }
+    ],
+    "max_points": 10
+   },
+   {
+    "key": "q6",
+    "criterion": "sorumluluk",
+    "type": "coktan",
+    "text": "İlettiğiniz ortak karar beklenmedik bir zarar doğurdu. Ne yaparsınız?",
+    "choices": [
+     {
+      "text": "Alt sektörleri suçlarım.",
+      "points": 0
+     },
+     {
+      "text": "Sonucu açıkça paylaşır, bir sonraki dönem için düzeltici öneri hazırlarız.",
+      "points": 10
+     },
+     {
+      "text": "Konuyu kapatırım.",
+      "points": 1
+     },
+     {
+      "text": "Liderlikten çekilirim.",
+      "points": 3
+     }
+    ],
+    "max_points": 10
+   },
+   {
+    "key": "q7",
+    "criterion": "ortak_yarar",
+    "type": "acik",
+    "text": "Kendi sektörünüzün çıkarı ile ülkenin ortak yararı çeliştiğinde nasıl karar verirsiniz? Kısa bir örnekle anlatın.",
+    "max_points": 10
+   },
+   {
+    "key": "q8",
+    "criterion": "temsil",
+    "type": "acik",
+    "text": "Lider seçilirseniz grubunuzdaki küçük ve sesi az çıkan alt sektörlerin görüşlerini nasıl temsil edersiniz?",
+    "max_points": 10
+   }
+  ]
+ },
+ "economy": {
+  "reference_year": 2023,
+  "note": "Hibrit ülke: Türkiye 2023 verilerinden hareketle kurulmuştur. Kaynak belirtilen değerler gerçek veridir; \"varsayım\" işaretli değerler simülasyon amaçlıdır ve doğrulanmış veri değildir. Birimler dönem (yıl) başınadır; parasal değerler simülasyon birimidir.",
+  "resources": [
+   {
+    "key": "elektrik",
+    "label": "Elektrik",
+    "unit": "TWh"
+   },
+   {
+    "key": "dogalgaz",
+    "label": "Doğal gaz",
+    "unit": "milyar m³"
+   },
+   {
+    "key": "komur",
+    "label": "Kömür",
+    "unit": "Mt"
+   },
+   {
+    "key": "yakit",
+    "label": "Akaryakıt",
+    "unit": "Mtep"
+   },
+   {
+    "key": "su_ham",
+    "label": "Ham su (çekilen)",
+    "unit": "milyar m³"
+   },
+   {
+    "key": "su_aritilmis",
+    "label": "Arıtılmış su",
+    "unit": "milyar m³"
+   },
+   {
+    "key": "su",
+    "label": "Şebeke suyu",
+    "unit": "milyar m³"
+   },
+   {
+    "key": "tarim_urunu",
+    "label": "Bitkisel ürün",
+    "unit": "Mt"
+   },
+   {
+    "key": "hayvansal_urun",
+    "label": "Hayvansal ürün",
+    "unit": "Mt"
+   },
+   {
+    "key": "gida",
+    "label": "İşlenmiş gıda",
+    "unit": "Mt"
+   },
+   {
+    "key": "gubre",
+    "label": "Gübre",
+    "unit": "Mt"
+   },
+   {
+    "key": "ambalaj",
+    "label": "Ambalaj",
+    "unit": "Mt"
+   },
+   {
+    "key": "lojistik",
+    "label": "Taşıma kapasitesi",
+    "unit": "milyar ton-km"
+   },
+   {
+    "key": "soguk_depo",
+    "label": "Soğuk zincir kapasitesi",
+    "unit": "Mt"
+   }
+  ],
+  "indicators": [
+   {
+    "key": "nufus",
+    "label": "Nüfus",
+    "group": "nufus",
+    "unit": "kişi",
+    "value": 85372377,
+    "source": "TÜİK ADNKS 2023",
+    "year": 2023
+   },
+   {
+    "key": "hane_sayisi",
+    "label": "Hane sayısı",
+    "group": "nufus",
+    "unit": "milyon",
+    "value": 28.46,
+    "assumption": true,
+    "note": "TÜİK 2023 ortalama hane büyüklüğü (3,0) ve nüfustan türetildi; doğrudan hane sayısı doğrulanmadı"
+   },
+   {
+    "key": "ekonomik_faaliyet",
+    "label": "Ekonomik faaliyet düzeyi",
+    "group": "ekonomi",
+    "unit": "endeks",
+    "value": 100,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "uretim_maliyeti",
+    "label": "Üretim maliyetleri",
+    "group": "ekonomi",
+    "unit": "milyar $ (sim.)",
+    "value": 0,
+    "assumption": true,
+    "higher_is_better": false,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "ithalat",
+    "label": "İthalat değeri",
+    "group": "ekonomi",
+    "unit": "milyar $ (sim.)",
+    "value": 0,
+    "assumption": true,
+    "higher_is_better": false,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "ihracat",
+    "label": "İhracat değeri",
+    "group": "ekonomi",
+    "unit": "milyar $ (sim.)",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "disa_bagimlilik",
+    "label": "Dışa bağımlılık",
+    "group": "ekonomi",
+    "unit": "%",
+    "value": 0,
+    "assumption": true,
+    "higher_is_better": false,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "doviz_ihtiyaci",
+    "label": "Döviz ihtiyacı (ithalat − ihracat)",
+    "group": "ekonomi",
+    "unit": "milyar $ (sim.)",
+    "value": 0,
+    "assumption": true,
+    "higher_is_better": false,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "yatirim_maliyeti",
+    "label": "Kararlaştırılan yatırım maliyeti",
+    "group": "ekonomi",
+    "unit": "milyar $ (sim.)",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "elektrik_uretimi",
+    "label": "Elektrik üretimi",
+    "group": "enerji",
+    "unit": "TWh",
+    "value": 322,
+    "source": "Ember, Türkiye Elektrik Görünümü 2024 (2023 verisi)",
+    "year": 2023
+   },
+   {
+    "key": "elektrik_tuketimi",
+    "label": "Elektrik talebi",
+    "group": "enerji",
+    "unit": "TWh",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "elektrik_dengesi",
+    "label": "Elektrik açığı (−) / fazlası (+)",
+    "group": "enerji",
+    "unit": "TWh",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "yenilenebilir_payi",
+    "label": "Yenilenebilir enerji payı",
+    "group": "enerji",
+    "unit": "%",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı; başlangıç Ember 2023 üretim karmasından"
+   },
+   {
+    "key": "dogalgaz_arzi",
+    "label": "Doğal gaz arzı",
+    "group": "enerji",
+    "unit": "milyar m³",
+    "value": 51.5,
+    "source": "BOTAŞ: 2023 sisteme giren gaz 51,477 milyar m³ (TRT Haber)",
+    "year": 2023
+   },
+   {
+    "key": "dogalgaz_talebi",
+    "label": "Doğal gaz talebi",
+    "group": "enerji",
+    "unit": "milyar m³",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "enerji_ithalati",
+    "label": "Enerji ithalatı",
+    "group": "enerji",
+    "unit": "milyar $ (sim.)",
+    "value": 0,
+    "assumption": true,
+    "higher_is_better": false,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "kullanilabilir_su",
+    "label": "Kullanılabilir su potansiyeli",
+    "group": "su",
+    "unit": "milyar m³",
+    "value": 112,
+    "source": "DSİ",
+    "year": 2023
+   },
+   {
+    "key": "su_arzi",
+    "label": "Su arzı (çekilen ham su)",
+    "group": "su",
+    "unit": "milyar m³",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "su_talebi",
+    "label": "Su talebi",
+    "group": "su",
+    "unit": "milyar m³",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "su_acigi",
+    "label": "Su açığı",
+    "group": "su",
+    "unit": "milyar m³",
+    "value": 0,
+    "assumption": true,
+    "higher_is_better": false,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "su_cekimi",
+    "label": "Su çekimi",
+    "group": "su",
+    "unit": "milyar m³",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "su_tuketimi",
+    "label": "Su tüketimi (buharlaşan/ürüne geçen)",
+    "group": "su",
+    "unit": "milyar m³",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "tarimsal_su",
+    "label": "Tarımsal su kullanımı",
+    "group": "su",
+    "unit": "milyar m³",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "endustriyel_su",
+    "label": "Endüstriyel su kullanımı",
+    "group": "su",
+    "unit": "milyar m³",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "hane_su",
+    "label": "Hane halkı su tüketimi",
+    "group": "su",
+    "unit": "milyar m³",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "gida_arzi",
+    "label": "Toplam gıda arzı",
+    "group": "gida",
+    "unit": "Mt",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "gida_ihtiyaci",
+    "label": "Gıda ihtiyacı",
+    "group": "gida",
+    "unit": "Mt",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "tarimsal_uretim",
+    "label": "Tarımsal üretim",
+    "group": "gida",
+    "unit": "Mt",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "hayvansal_uretim",
+    "label": "Hayvansal üretim",
+    "group": "gida",
+    "unit": "Mt",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "gida_ithalati",
+    "label": "Gıda ithalatı",
+    "group": "gida",
+    "unit": "Mt",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "gida_ihracati",
+    "label": "Gıda ihracatı",
+    "group": "gida",
+    "unit": "Mt",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "gida_fiyat_endeksi",
+    "label": "Gıda fiyat endeksi",
+    "group": "gida",
+    "unit": "endeks",
+    "value": 100,
+    "assumption": true,
+    "higher_is_better": false,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "gida_erisilebilirlik",
+    "label": "Gıda erişilebilirliği",
+    "group": "gida",
+    "unit": "%",
+    "value": 100,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "gida_kaybi",
+    "label": "Gıda kaybı ve israfı",
+    "group": "gida",
+    "unit": "Mt",
+    "value": 0,
+    "assumption": true,
+    "higher_is_better": false,
+    "note": "Model çıktısı: organik atık toplamı"
+   },
+   {
+    "key": "toplam_sera_gazi_2023",
+    "label": "Toplam sera gazı (2023, gerçek)",
+    "group": "cevre",
+    "unit": "Mt CO₂e",
+    "value": 598.9,
+    "source": "TÜİK Sera Gazı Emisyon İstatistikleri 2023",
+    "year": 2023
+   },
+   {
+    "key": "co2",
+    "label": "CO₂ emisyonu (model)",
+    "group": "cevre",
+    "unit": "Mt CO₂e",
+    "value": 0,
+    "assumption": true,
+    "higher_is_better": false,
+    "note": "Model çıktısı; başlangıç TÜİK 2023 toplamına yakın kalibre edildi"
+   },
+   {
+    "key": "hava_diger",
+    "label": "Diğer hava kirleticileri (NOx, SO₂, PM)",
+    "group": "cevre",
+    "unit": "kt",
+    "value": 0,
+    "assumption": true,
+    "higher_is_better": false,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "arazi",
+    "label": "Arazi kullanımı",
+    "group": "cevre",
+    "unit": "bin ha",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "tarim_arazisi",
+    "label": "Tarım arazisi",
+    "group": "cevre",
+    "unit": "bin ha",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "su_kirliligi",
+    "label": "Arıtılmadan deşarj edilen atık su",
+    "group": "cevre",
+    "unit": "milyar m³",
+    "value": 0,
+    "assumption": true,
+    "higher_is_better": false,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "kati_atik",
+    "label": "Katı atık",
+    "group": "cevre",
+    "unit": "Mt",
+    "value": 0,
+    "assumption": true,
+    "higher_is_better": false,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "geri_kazanim_orani",
+    "label": "Geri kazanım oranı",
+    "group": "cevre",
+    "unit": "%",
+    "value": 0,
+    "assumption": true,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "organik_atik",
+    "label": "Organik atık",
+    "group": "cevre",
+    "unit": "Mt",
+    "value": 0,
+    "assumption": true,
+    "higher_is_better": false,
+    "note": "Model çıktısı (simülasyon varsayımı)"
+   },
+   {
+    "key": "karbon_maliyeti",
+    "label": "Karbon sınır maliyeti (AB SKDM)",
+    "group": "cevre",
+    "unit": "milyar $ (sim.)",
+    "value": 0,
+    "assumption": true,
+    "higher_is_better": false
+   }
+  ],
+  "activities": [
+   {
+    "key": "komur_santrali",
+    "label": "Kömür santralleri",
+    "role": "uretici",
+    "subsector": "enerji",
+    "sector": "enerji",
+    "output": 118,
+    "inputs": {
+     "komur": 100,
+     "su_ham": 0.6
+    },
+    "output_resource": "elektrik",
+    "capacity": 130,
+    "water_consumption": 0.35,
+    "wastewater": 0.05,
+    "wastewater_quality": "ısıl ve kül kirliliği",
+    "co2": 110,
+    "air_other": 320,
+    "solid_waste": 20,
+    "land": 40,
+    "production_cost": 6,
+    "investment_cost": 0,
+    "build_periods": 3,
+    "operating_cost": 4,
+    "lifecycle": "Kül depolama alanı ve maden sahası rehabilitasyonu gerekir",
+    "source": "Üretim: Ember 2023"
+   },
+   {
+    "key": "gaz_santrali",
+    "label": "Doğal gaz santralleri",
+    "role": "uretici",
+    "subsector": "enerji",
+    "sector": "enerji",
+    "output": 70,
+    "inputs": {
+     "dogalgaz": 14,
+     "su_ham": 0.15
+    },
+    "output_resource": "elektrik",
+    "capacity": 110,
+    "water_consumption": 0.1,
+    "co2": 30,
+    "air_other": 25,
+    "land": 8,
+    "production_cost": 6,
+    "assumption": true,
+    "note": "Ember toplamından (322 TWh) diğer kaynaklar çıkarılarak türetildi"
+   },
+   {
+    "key": "hidro",
+    "label": "Hidroelektrik santraller",
+    "role": "uretici",
+    "subsector": "enerji",
+    "sector": "enerji",
+    "output": 64,
+    "inputs": {},
+    "output_resource": "elektrik",
+    "capacity": 75,
+    "renewable": true,
+    "water_consumption": 1.2,
+    "land": 400,
+    "production_cost": 2,
+    "source": "Ember 2023"
+   },
+   {
+    "key": "ruzgar",
+    "label": "Rüzgâr santralleri",
+    "role": "uretici",
+    "subsector": "enerji",
+    "sector": "enerji",
+    "output": 34,
+    "inputs": {},
+    "output_resource": "elektrik",
+    "capacity": 36,
+    "renewable": true,
+    "land": 60,
+    "production_cost": 2,
+    "source": "Ember 2023"
+   },
+   {
+    "key": "gunes",
+    "label": "Güneş santralleri",
+    "role": "uretici",
+    "subsector": "enerji",
+    "sector": "enerji",
+    "output": 18,
+    "inputs": {},
+    "output_resource": "elektrik",
+    "capacity": 20,
+    "renewable": true,
+    "land": 45,
+    "production_cost": 1.5,
+    "source": "Ember 2023"
+   },
+   {
+    "key": "jeotermal",
+    "label": "Jeotermal ve diğer",
+    "role": "uretici",
+    "subsector": "enerji",
+    "sector": "enerji",
+    "output": 18,
+    "inputs": {},
+    "output_resource": "elektrik",
+    "capacity": 20,
+    "renewable": true,
+    "co2": 4,
+    "air_other": 5,
+    "land": 5,
+    "production_cost": 2,
+    "assumption": true
+   },
+   {
+    "key": "madencilik",
+    "label": "Kömür madenciliği",
+    "role": "uretici",
+    "subsector": "madencilik",
+    "sector": "madencilik",
+    "output": 80,
+    "inputs": {
+     "elektrik": 3,
+     "yakit": 1,
+     "su_ham": 0.1
+    },
+    "output_resource": "komur",
+    "capacity": 95,
+    "water_consumption": 0.05,
+    "wastewater": 0.08,
+    "wastewater_quality": "asidik maden suyu",
+    "co2": 3,
+    "air_other": 40,
+    "solid_waste": 60,
+    "land": 60,
+    "production_cost": 4,
+    "assumption": true
+   },
+   {
+    "key": "su_cekimi",
+    "label": "Su çekimi (baraj, kuyu, kaynak)",
+    "role": "uretici",
+    "subsector": "madencilik",
+    "sector": "su",
+    "output": 54.15,
+    "inputs": {
+     "elektrik": 4
+    },
+    "output_resource": "su_ham",
+    "capacity": 112,
+    "production_cost": 2,
+    "note": "Kapasite: DSİ kullanılabilir su potansiyeli 112 milyar m³; çekim miktarı varsayım",
+    "assumption": true
+   },
+   {
+    "key": "su_aritma",
+    "label": "İçme suyu arıtma",
+    "role": "kamu",
+    "subsector": "su_yonetimi",
+    "sector": "su",
+    "output": 7,
+    "inputs": {
+     "su_ham": 7.5,
+     "elektrik": 2
+    },
+    "output_resource": "su_aritilmis",
+    "capacity": 8,
+    "water_consumption": 0.1,
+    "solid_waste": 0.3,
+    "production_cost": 1,
+    "assumption": true
+   },
+   {
+    "key": "su_dagitim",
+    "label": "Su dağıtım şebekesi",
+    "role": "kamu",
+    "subsector": "su_yonetimi",
+    "sector": "su",
+    "output": 5.2,
+    "inputs": {
+     "su_aritilmis": 7,
+     "elektrik": 1
+    },
+    "output_resource": "su",
+    "capacity": 6,
+    "production_cost": 1,
+    "note": "Şebeke kaybı ~%25 (varsayım)",
+    "assumption": true
+   },
+   {
+    "key": "atiksu_aritma",
+    "label": "Atık su arıtma",
+    "role": "uretici",
+    "subsector": "atik",
+    "sector": "atik",
+    "output": 100,
+    "inputs": {
+     "elektrik": 2
+    },
+    "capacity": 100,
+    "wastewater": -1.5,
+    "production_cost": 1,
+    "note": "Negatif deşarj: arıtılan kirli su miktarı",
+    "assumption": true
+   },
+   {
+    "key": "tarim_bitkisel",
+    "label": "Bitkisel üretim (tahıl, baklagil, sebze, meyve)",
+    "role": "uretici",
+    "subsector": "tarim",
+    "sector": "tarim",
+    "output": 97,
+    "inputs": {
+     "su_ham": 40,
+     "gubre": 6,
+     "yakit": 3,
+     "elektrik": 9,
+     "lojistik": 40
+    },
+    "output_resource": "tarim_urunu",
+    "capacity": 105,
+    "water_consumption": 28,
+    "wastewater": 2.5,
+    "wastewater_quality": "nitrat ve pestisit",
+    "co2": 20,
+    "air_other": 60,
+    "organic_waste": 8,
+    "land": 23000,
+    "production_cost": 30,
+    "note": "Sulama çekimi 40 milyar m³ (Tarım ve Orman Bakanlığı açıklaması, 2019; 2023 için doğrulanmadı)",
+    "assumption": true
+   },
+   {
+    "key": "hayvancilik",
+    "label": "Hayvancılık ve su ürünleri",
+    "role": "uretici",
+    "subsector": "hayvancilik",
+    "sector": "hayvancilik",
+    "output": 25,
+    "inputs": {
+     "tarim_urunu": 30,
+     "su_ham": 1.5,
+     "elektrik": 3
+    },
+    "output_resource": "hayvansal_urun",
+    "capacity": 27,
+    "water_consumption": 1.2,
+    "wastewater": 0.4,
+    "wastewater_quality": "organik yük",
+    "co2": 40,
+    "air_other": 30,
+    "organic_waste": 12,
+    "land": 1500,
+    "production_cost": 20,
+    "assumption": true
+   },
+   {
+    "key": "gubre_uretimi",
+    "label": "Gübre üretimi",
+    "role": "uretici",
+    "subsector": "gubre",
+    "sector": "sanayi",
+    "output": 4,
+    "inputs": {
+     "dogalgaz": 1.5,
+     "elektrik": 2
+    },
+    "output_resource": "gubre",
+    "capacity": 5,
+    "water_consumption": 0.05,
+    "co2": 6,
+    "air_other": 8,
+    "solid_waste": 0.5,
+    "land": 5,
+    "production_cost": 3,
+    "assumption": true
+   },
+   {
+    "key": "sanayi",
+    "label": "Sanayi ve imalat (kimya, metal, makine)",
+    "role": "uretici",
+    "subsector": "sanayi",
+    "sector": "sanayi",
+    "output": 100,
+    "inputs": {
+     "elektrik": 135,
+     "dogalgaz": 16,
+     "komur": 10,
+     "yakit": 5,
+     "su_ham": 4,
+     "lojistik": 150
+    },
+    "capacity": 110,
+    "water_consumption": 1,
+    "wastewater": 2,
+    "wastewater_quality": "kimyasal ve ağır metal",
+    "co2": 165,
+    "air_other": 180,
+    "solid_waste": 30,
+    "recycled": 6,
+    "land": 300,
+    "production_cost": 120,
+    "assumption": true
+   },
+   {
+    "key": "ambalaj",
+    "label": "Ambalaj hammaddesi üretimi",
+    "role": "uretici",
+    "subsector": "ambalaj",
+    "sector": "sanayi",
+    "output": 10,
+    "inputs": {
+     "elektrik": 6,
+     "su_ham": 0.3
+    },
+    "output_resource": "ambalaj",
+    "capacity": 11,
+    "water_consumption": 0.05,
+    "wastewater": 0.1,
+    "co2": 6,
+    "air_other": 6,
+    "solid_waste": 1,
+    "recycled": 2,
+    "land": 10,
+    "production_cost": 5,
+    "assumption": true
+   },
+   {
+    "key": "atik_yonetimi",
+    "label": "Atık toplama ve geri kazanım",
+    "role": "uretici",
+    "subsector": "atik",
+    "sector": "atik",
+    "output": 100,
+    "inputs": {
+     "elektrik": 2,
+     "yakit": 1
+    },
+    "capacity": 100,
+    "co2": 8,
+    "air_other": 5,
+    "recycled": 4,
+    "land": 20,
+    "production_cost": 3,
+    "assumption": true
+   },
+   {
+    "key": "iletim",
+    "label": "Elektrik iletim ve dağıtım şebekesi",
+    "role": "tedarikci",
+    "subsector": "sebeke_ekipman",
+    "sector": "enerji",
+    "output": 100,
+    "inputs": {
+     "elektrik": 22
+    },
+    "capacity": 100,
+    "land": 150,
+    "production_cost": 4,
+    "note": "Girdi = iletim/dağıtım kaybı (varsayım)",
+    "assumption": true
+   },
+   {
+    "key": "lojistik",
+    "label": "Kara, deniz ve demir yolu taşımacılığı",
+    "role": "tedarikci",
+    "subsector": "tasimacilik",
+    "sector": "lojistik",
+    "output": 300,
+    "inputs": {
+     "yakit": 20,
+     "elektrik": 2
+    },
+    "output_resource": "lojistik",
+    "capacity": 320,
+    "co2": 62,
+    "air_other": 150,
+    "land": 500,
+    "production_cost": 25,
+    "assumption": true
+   },
+   {
+    "key": "soguk_zincir",
+    "label": "Soğuk zincir ve depolama",
+    "role": "tedarikci",
+    "subsector": "soguk_zincir",
+    "sector": "lojistik",
+    "output": 20,
+    "inputs": {
+     "elektrik": 8
+    },
+    "output_resource": "soguk_depo",
+    "capacity": 22,
+    "co2": 1,
+    "production_cost": 4,
+    "land": 10,
+    "assumption": true
+   },
+   {
+    "key": "gida_isleme",
+    "label": "Gıda üretim tesisleri",
+    "role": "isletme",
+    "subsector": "gida_uretim",
+    "sector": "gida_isleme",
+    "output": 60,
+    "inputs": {
+     "tarim_urunu": 55,
+     "hayvansal_urun": 20,
+     "elektrik": 15,
+     "su": 0.5,
+     "ambalaj": 6,
+     "lojistik": 60,
+     "soguk_depo": 20
+    },
+    "output_resource": "gida",
+    "capacity": 66,
+    "water_consumption": 0.1,
+    "wastewater": 0.4,
+    "wastewater_quality": "organik yük",
+    "co2": 12,
+    "air_other": 10,
+    "solid_waste": 3,
+    "organic_waste": 4,
+    "recycled": 0.5,
+    "land": 50,
+    "production_cost": 45,
+    "assumption": true
+   },
+   {
+    "key": "gida_hizmetleri",
+    "label": "Restoran, toplu yemek, otel, fırın ve perakende",
+    "role": "isletme",
+    "subsector": "restoran",
+    "sector": "gida_hizmet",
+    "output": 100,
+    "inputs": {
+     "gida": 15,
+     "elektrik": 10,
+     "su": 0.4,
+     "dogalgaz": 0
+    },
+    "capacity": 105,
+    "wastewater": 0.3,
+    "co2": 8,
+    "solid_waste": 2,
+    "organic_waste": 3,
+    "production_cost": 40,
+    "assumption": true
+   },
+   {
+    "key": "kamu_hizmetleri",
+    "label": "Kamu hizmetleri ve binaları",
+    "role": "kamu",
+    "subsector": "kriz_yonetimi",
+    "sector": "kamu",
+    "output": 100,
+    "inputs": {
+     "elektrik": 20,
+     "su": 0.6
+    },
+    "capacity": 100,
+    "co2": 10,
+    "solid_waste": 1,
+    "production_cost": 30,
+    "assumption": true
+   },
+   {
+    "key": "hane",
+    "label": "Hane halkı yaşamı (ısınma, ulaşım, atık)",
+    "role": "tuketici",
+    "subsector": "hane_halki",
+    "sector": "hane",
+    "output": 100,
+    "inputs": {},
+    "capacity": 100,
+    "co2": 100,
+    "air_other": 120,
+    "solid_waste": 32,
+    "organic_waste": 14,
+    "recycled": 3,
+    "wastewater": 3,
+    "wastewater_quality": "evsel",
+    "land": 600,
+    "production_cost": 0,
+    "note": "Hane tüketimi nihai talepte; bu faaliyet hanelerin çevresel yükünü taşır",
+    "assumption": true
+   }
+  ],
+  "demand": [
+   {
+    "resource": "elektrik",
+    "sector": "hane",
+    "amount": 62
+   },
+   {
+    "resource": "elektrik",
+    "sector": "hizmet",
+    "amount": 14
+   },
+   {
+    "resource": "dogalgaz",
+    "sector": "hane",
+    "amount": 16.5
+   },
+   {
+    "resource": "dogalgaz",
+    "sector": "hizmet",
+    "amount": 3.5
+   },
+   {
+    "resource": "yakit",
+    "sector": "hane",
+    "amount": 10
+   },
+   {
+    "resource": "gubre",
+    "sector": "hane",
+    "amount": 0.5
+   },
+   {
+    "resource": "ambalaj",
+    "sector": "hane",
+    "amount": 4
+   },
+   {
+    "resource": "lojistik",
+    "sector": "hane",
+    "amount": 50
+   },
+   {
+    "resource": "su",
+    "sector": "hane",
+    "amount": 3.7
+   },
+   {
+    "resource": "tarim_urunu",
+    "sector": "hane",
+    "amount": 8
+   },
+   {
+    "resource": "hayvansal_urun",
+    "sector": "hane",
+    "amount": 4
+   },
+   {
+    "resource": "gida",
+    "sector": "hane",
+    "amount": 42
+   }
+  ],
+  "imports": {
+   "dogalgaz": 51.5,
+   "komur": 30,
+   "yakit": 40,
+   "gubre": 2.5,
+   "tarim_urunu": 2,
+   "gida": 3
+  },
+  "exports": {
+   "tarim_urunu": 6,
+   "hayvansal_urun": 1,
+   "gida": 6
+  },
+  "storage": {},
+  "import_prices": {
+   "dogalgaz": 0.45,
+   "komur": 0.12,
+   "yakit": 0.75,
+   "gubre": 0.5,
+   "tarim_urunu": 0.4,
+   "gida": 1.2,
+   "elektrik": 0.12,
+   "hayvansal_urun": 2.5
+  },
+  "food_price_elasticity": 2,
+  "sources": [
+   {
+    "label": "TÜİK, Adrese Dayalı Nüfus Kayıt Sistemi 2023"
+   },
+   {
+    "label": "Ember, Türkiye Elektrik Görünümü 2024",
+    "url": "https://ember-energy.org/tr/analizler/turkiye-elektrik-gorunumu-2024/"
+   },
+   {
+    "label": "TÜİK, Sera Gazı Emisyon İstatistikleri 2023"
+   },
+   {
+    "label": "BOTAŞ / TRT Haber: 2023 doğal gaz arzı"
+   },
+   {
+    "label": "DSİ: kullanılabilir su potansiyeli 112 milyar m³"
+   },
+   {
+    "label": "TÜİK Aile yapısı 2023: ortalama hane büyüklüğü 3,0 (Hürriyet Daily News)"
+   }
+  ]
+ },
+ "stages": [
+  {
+   "key": "s0",
+   "title": "Başlangıç: Hibrit Türkiye 2023",
+   "type": "intro",
+   "public_text": "Türkiye 2023 verilerinden hareketle kurulmuş hibrit bir ülkedesiniz. Elektrik üretiminin üçte birinden fazlası kömürden, doğal gazın neredeyse tamamı ithalattan gelir; suyun dörtte üçü tarımda kullanılır. Beş kriz dönemi boyunca her ana aktör önce alt sektörleriyle öneri hazırlayacak, ardından liderin koordinasyonunda ortak kararını iletecek. Kararlar enerji, su, gıda, ekonomi ve çevre göstergelerini zincirleme etkiler."
+  },
+  {
+   "key": "k1",
+   "title": "1. Kriz: Elektrik arz açığı",
+   "type": "decision",
+   "duration_sec": 900,
+   "public_text": "Kış ortasında doğal gaz ithalatında kesinti yaşanıyor (−5 milyar m³), sert kış hanelerin elektrik talebini %12 artırdı, iki kömür santrali arızalı ve sanayi siparişleri artıyor. Gaz santralleri tam çalışamıyor; elektrik talebi arzı aşıyor. Kesinti olursa soğuk zincir, su arıtma ve gıda işleme zincirleme etkilenir.",
+   "private_info": {
+    "uretici": "Kömür santrallerinde 12 TWh atıl kapasite var ama kül sahası doluyor. Yeni GES projeleri 2 dönemde devreye girebilir.",
+    "tedarikci": "LNG spot kargo bulunabilir ancak fiyatı normalin iki katı.",
+    "isletme": "Soğuk hava depoları kesintiye 6 saatten fazla dayanamaz.",
+    "kamu": "Bütçede enerji için ek kaynak sınırlı; AB karbon sınır düzenlemesi yaklaşıyor.",
+    "tuketici": "Düşük gelirli hanelerde fatura ödeme güçlüğü artıyor."
+   },
+   "econ_effects": [
+    {
+     "op": "import",
+     "resource": "dogalgaz",
+     "amount": -5,
+     "duration": 1,
+     "note": "Gaz tedarik kesintisi"
+    },
+    {
+     "op": "demand",
+     "resource": "elektrik",
+     "sector": "hane",
+     "pct": 12,
+     "duration": 1,
+     "note": "Sert kış"
+    },
+    {
+     "op": "level",
+     "activity": "komur_santrali",
+     "pct": -8,
+     "duration": 1,
+     "note": "Santral arızaları"
+    },
+    {
+     "op": "level",
+     "activity": "sanayi",
+     "pct": 4,
+     "note": "Sanayi siparişleri"
+    }
+   ],
+   "decisions": {
+    "uretici": {
+     "prompt": "Üretici olarak elektrik açığına hangi üretim yoluyla yanıt veriyorsunuz?",
+     "governance": {
+      "affected": [
+       "tedarikci",
+       "kamu",
+       "tuketici"
+      ],
+      "consulted": [
+       "kamu"
+      ],
+      "mode": "onayli",
+      "note": "Yeni tesis ve kapasite artışı kamu izni gerektirir."
+     },
+     "options": [
+      {
+       "key": "k1_u1",
+       "title": "Mevcut kömür santrallerini tam kapasiteye çıkar",
+       "description": "Atıl kömür kapasitesi devreye alınır.",
+       "short_term": "Açık hızla kapanır.",
+       "long_term": "Emisyon ve kül yükü artar; karbon maliyeti büyür.",
+       "effects_on_others": "Madencilik ve lojistik yükü artar; tüketici hava kirliliğinden etkilenir.",
+       "risks": "Kül sahası ve hava kalitesi sınırları.",
+       "details": {
+        "cost": 1,
+        "duration_periods": 0,
+        "resource_need": "Kömür +10 Mt, soğutma suyu",
+        "capacity_effect": "+12 TWh",
+        "energy_water": "Su çekimi +0,06 milyar m³",
+        "environment": "CO₂ +11 Mt, hava kirleticileri artar",
+        "uncertainty": "Kül sahası ve hava kalitesi sınırları."
+       },
+       "country_effects": {
+        "sureklilik": 3,
+        "dayaniklilik": -2,
+        "ekonomi": 1
+       },
+       "group_scores": {
+        "kriz_yonetimi": 2,
+        "uzun_vade": -2,
+        "kaynak": -2
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "komur_santrali",
+         "pct": 10
+        },
+        {
+         "op": "indicator",
+         "key": "karbon_maliyeti",
+         "delta": 0.6
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k1_u2",
+       "title": "Yeni kömür santrali yatırımı (3 dönem)",
+       "description": "Yerli linyitle çalışacak 15 TWh/yıl kapasiteli santral.",
+       "short_term": "Bu dönem katkı yok, maliyet var.",
+       "long_term": "3 dönem sonra baz yük sağlar; emisyon ve su ihtiyacı kalıcı artar.",
+       "effects_on_others": "Kamu izni, maden, su ve arazi gerektirir; tedarikçi makine talebi artar.",
+       "risks": "Yatırım gecikmesi, karbon fiyatı, kuraklıkta soğutma suyu.",
+       "details": {
+        "cost": 8,
+        "duration_periods": 3,
+        "resource_need": "Kömür, su, arazi, makine",
+        "capacity_effect": "+15 TWh (3 dönem sonra)",
+        "energy_water": "Su çekimi +0,08; tüketim +0,05 milyar m³",
+        "environment": "CO₂ +14 Mt/yıl, kül 2,5 Mt",
+        "uncertainty": "Yatırım gecikmesi, karbon fiyatı, kuraklıkta soğutma suyu."
+       },
+       "country_effects": {
+        "sureklilik": 2,
+        "ekonomi": -2,
+        "dayaniklilik": -1
+       },
+       "group_scores": {
+        "uzun_vade": -1,
+        "kaynak": -3,
+        "diger_etki": -2
+       },
+       "econ": [
+        {
+         "op": "new_activity",
+         "delay": 3,
+         "activity": {
+          "key": "yeni_komur",
+          "label": "Yeni kömür santrali",
+          "role": "uretici",
+          "subsector": "enerji",
+          "sector": "enerji",
+          "output_resource": "elektrik",
+          "output": 15,
+          "inputs": {
+           "komur": 13,
+           "su_ham": 0.08
+          },
+          "water_consumption": 0.05,
+          "co2": 14,
+          "air_other": 40,
+          "solid_waste": 2.5,
+          "land": 8,
+          "production_cost": 1,
+          "investment_cost": 8,
+          "build_periods": 3
+         }
+        },
+        {
+         "op": "capacity",
+         "activity": "madencilik",
+         "delta": 13,
+         "delay": 2,
+         "cost": 1
+        }
+       ],
+       "default": false,
+       "approval": {
+        "required_roles": [
+         "kamu"
+        ],
+        "request_text": "Üretici, yeni kömür santrali için lisans, ÇED ve maden izni istiyor.",
+        "on_reject": {
+         "type": "fallback",
+         "option_key": "k1_u1"
+        },
+        "approver_scores": {
+         "approve": {
+          "kriz_yonetimi": 1
+         },
+         "reject": {
+          "uzun_vade": 1
+         }
+        }
+       }
+      },
+      {
+       "key": "k1_u3",
+       "title": "Yenilenebilir yatırımlarını hızlandır (GES + RES, 2 dönem)",
+       "description": "Hazır projeler hızlandırılır: güneş ve rüzgârdan 20 TWh/yıl.",
+       "short_term": "Kısa vadede açık sürer.",
+       "long_term": "Yakıt ithalatı ve emisyon düşer; arazi kullanımı artar.",
+       "effects_on_others": "Şebeke ve depolama yatırımı ister; tedarikçiye ekipman talebi.",
+       "risks": "Şebeke kapasitesi ve arazi itirazları.",
+       "details": {
+        "cost": 9,
+        "duration_periods": 2,
+        "resource_need": "Arazi, ekipman ithalatı",
+        "capacity_effect": "+20 TWh (2 dönem sonra)",
+        "energy_water": "Su ihtiyacı yok",
+        "environment": "Arazi +60 bin ha; emisyon yok",
+        "uncertainty": "Şebeke kapasitesi ve arazi itirazları."
+       },
+       "country_effects": {
+        "dayaniklilik": 4,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "uzun_vade": 4,
+        "ortak_cikar": 2
+       },
+       "econ": [
+        {
+         "op": "new_activity",
+         "delay": 2,
+         "activity": {
+          "key": "yeni_yenilenebilir",
+          "label": "Yeni GES ve RES",
+          "role": "uretici",
+          "subsector": "enerji",
+          "sector": "enerji",
+          "output_resource": "elektrik",
+          "output": 20,
+          "renewable": true,
+          "inputs": {},
+          "land": 60,
+          "production_cost": 0.5,
+          "investment_cost": 9,
+          "build_periods": 2
+         }
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k1_u4",
+       "title": "Santrallerde bakım ve verimlilik iyileştirmesi",
+       "description": "Kömür ve gaz santrallerinde yakıt tüketimi %8 azaltılır.",
+       "short_term": "Bakım süresince üretim hafif düşer.",
+       "long_term": "Aynı yakıtla daha fazla elektrik; emisyon azalır.",
+       "effects_on_others": "Makine ve bakım tedarikçilerine iş.",
+       "risks": "Etki sınırlı; açığı tek başına kapatmaz.",
+       "details": {
+        "cost": 2,
+        "duration_periods": 1,
+        "resource_need": "Bakım ekipmanı",
+        "capacity_effect": "Yakıt verimi +%8",
+        "energy_water": "Su çekimi değişmez",
+        "environment": "CO₂ −%8 (santraller)",
+        "uncertainty": "Etki sınırlı; açığı tek başına kapatmaz."
+       },
+       "country_effects": {
+        "sureklilik": 1,
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "kaynak": 3,
+        "uzun_vade": 2
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "gaz_santrali",
+         "input": "dogalgaz",
+         "pct": 8,
+         "delay": 1
+        },
+        {
+         "op": "efficiency",
+         "activity": "komur_santrali",
+         "input": "komur",
+         "pct": 8,
+         "delay": 1
+        },
+        {
+         "op": "efficiency",
+         "activity": "komur_santrali",
+         "input": "co2",
+         "pct": 8,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k1_u5",
+       "title": "Enerji depolama yatırımı (batarya, 2 dönem)",
+       "description": "Şebeke ölçekli batarya: puant saatlerde depodan çekiş.",
+       "short_term": "Bu dönem katkı yok.",
+       "long_term": "Yenilenebilir üretimin değerini artırır.",
+       "effects_on_others": "Şebeke ekipmanı tedarikçilerine talep.",
+       "risks": "Pahalı; kapasite sınırlı.",
+       "details": {
+        "cost": 5,
+        "duration_periods": 2,
+        "resource_need": "Lityum ve ekipman ithalatı",
+        "capacity_effect": "Depodan 6 TWh/yıl",
+        "energy_water": "Yok",
+        "environment": "Düşük; batarya atığı uzun vadede",
+        "uncertainty": "Pahalı; kapasite sınırlı."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 3
+       },
+       "econ": [
+        {
+         "op": "storage",
+         "resource": "elektrik",
+         "amount": 6,
+         "delay": 2,
+         "note": "Batarya depolama"
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "tedarikci": {
+     "prompt": "Tedarik zinciri olarak yakıt ve elektrik açığını nasıl yönetiyorsunuz?",
+     "governance": {
+      "affected": [
+       "uretici",
+       "kamu",
+       "isletme"
+      ],
+      "consulted": [
+       "kamu"
+      ],
+      "mode": "onayli",
+      "note": "İthalat kararları kamu ticaret politikasına bağlıdır."
+     },
+     "options": [
+      {
+       "key": "k1_t1",
+       "title": "Spot LNG ithalatı (1 dönem)",
+       "description": "Pahalı spot kargolarla gaz açığı kapatılır.",
+       "short_term": "Gaz santralleri tam çalışır.",
+       "long_term": "Döviz ihtiyacı ve dışa bağımlılık artar.",
+       "effects_on_others": "Kamu bütçesi ve tüketici faturası etkilenir.",
+       "risks": "Fiyat ve kur riski.",
+       "details": {
+        "cost": 4,
+        "duration_periods": 0,
+        "resource_need": "Döviz",
+        "capacity_effect": "Gaz +6 milyar m³",
+        "energy_water": "Yok",
+        "environment": "Gaz yanması CO₂",
+        "uncertainty": "Fiyat ve kur riski."
+       },
+       "country_effects": {
+        "sureklilik": 3,
+        "ekonomi": -3
+       },
+       "group_scores": {
+        "kriz_yonetimi": 3,
+        "uzun_vade": -1
+       },
+       "econ": [
+        {
+         "op": "import",
+         "resource": "dogalgaz",
+         "amount": 6,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": {
+        "required_roles": [
+         "kamu"
+        ],
+        "request_text": "Tedarikçi, spot LNG ithalatı için kamu garantisi istiyor.",
+        "on_reject": {
+         "type": "no_effect"
+        }
+       }
+      },
+      {
+       "key": "k1_t2",
+       "title": "Komşu ülkelerden elektrik ithalatı",
+       "description": "İnterkonneksiyon hatlarıyla 10 TWh ithalat.",
+       "short_term": "Açık doğrudan kapanır.",
+       "long_term": "Dışa bağımlılık; hat kapasitesi sınırlı.",
+       "effects_on_others": "Üreticinin satışları azalır.",
+       "risks": "Komşu ülkede de kriz olabilir.",
+       "details": {
+        "cost": 1.2,
+        "duration_periods": 0,
+        "resource_need": "Döviz",
+        "capacity_effect": "+10 TWh ithalat",
+        "energy_water": "Yok",
+        "environment": "Emisyon başka ülkeye kayar",
+        "uncertainty": "Komşu ülkede de kriz olabilir."
+       },
+       "country_effects": {
+        "sureklilik": 2,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "kriz_yonetimi": 2,
+        "isbirligi": 1
+       },
+       "econ": [
+        {
+         "op": "import",
+         "resource": "elektrik",
+         "amount": 10,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k1_t3",
+       "title": "Soğuk zincire öncelikli enerji tahsisi",
+       "description": "Kesinti planında soğuk zincir ve su arıtma korunur, diğer ticari yükler kısılır.",
+       "short_term": "Gıda kaybı önlenir.",
+       "long_term": "Önceliklendirme kültürü oluşur.",
+       "effects_on_others": "Sanayi ve hizmet sektörü kısıntı yaşar.",
+       "risks": "Sanayinin itirazı.",
+       "details": {
+        "cost": 0.2,
+        "duration_periods": 0,
+        "resource_need": "Koordinasyon",
+        "capacity_effect": "Sanayi −%3",
+        "energy_water": "Yok",
+        "environment": "Gıda kaybı azalır",
+        "uncertainty": "Sanayinin itirazı."
+       },
+       "country_effects": {
+        "arz": 2,
+        "erisim": 2,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "ortak_cikar": 4,
+        "isbirligi": 3
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "sanayi",
+         "pct": -3,
+         "duration": 1
+        },
+        {
+         "op": "demand",
+         "resource": "elektrik",
+         "sector": "hizmet",
+         "pct": -10,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k1_t4",
+       "title": "Şebeke ekipmanı ve kayıp azaltma programı",
+       "description": "Trafo ve hat yenilemesiyle iletim kaybı %20 azalır.",
+       "short_term": "Kısa vadede sınırlı.",
+       "long_term": "Kalıcı tasarruf.",
+       "effects_on_others": "Makine sanayine iş.",
+       "risks": "Uygulama gecikmesi.",
+       "details": {
+        "cost": 2,
+        "duration_periods": 1,
+        "resource_need": "Ekipman",
+        "capacity_effect": "Kayıp −4,4 TWh",
+        "energy_water": "Yok",
+        "environment": "Olumlu",
+        "uncertainty": "Uygulama gecikmesi."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "kaynak": 2
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "iletim",
+         "input": "elektrik",
+         "pct": 20,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "isletme": {
+     "prompt": "Gıda işletmeleri olarak enerji açığında üretimi nasıl sürdürüyorsunuz?",
+     "governance": {
+      "affected": [
+       "tuketici",
+       "tedarikci"
+      ],
+      "consulted": [],
+      "mode": "tek",
+      "note": "İşletmeler kendi içinde karar verir."
+     },
+     "options": [
+      {
+       "key": "k1_i1",
+       "title": "Jeneratör ve mazotla kesintisiz üretim",
+       "description": "Kesintide jeneratör devreye girer.",
+       "short_term": "Üretim sürer.",
+       "long_term": "Yakıt maliyeti ve emisyon artar.",
+       "effects_on_others": "Akaryakıt talebi artar.",
+       "risks": "Mazot fiyatı.",
+       "details": {
+        "cost": 0.8,
+        "duration_periods": 0,
+        "resource_need": "Akaryakıt +1 Mtep",
+        "capacity_effect": "Üretim korunur",
+        "energy_water": "Yok",
+        "environment": "CO₂ +3 Mt",
+        "uncertainty": "Mazot fiyatı."
+       },
+       "country_effects": {
+        "arz": 2,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "kriz_yonetimi": 2,
+        "kaynak": -2
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "yakit",
+         "amount": 1,
+         "duration": 1
+        },
+        {
+         "op": "indicator",
+         "key": "co2",
+         "delta": 3,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k1_i2",
+       "title": "Puant saatlerden kaçınan vardiya planı",
+       "description": "Enerji yoğun işler gece saatlerine kaydırılır.",
+       "short_term": "Hafif verim kaybı.",
+       "long_term": "Talep esnekliği kalıcılaşır.",
+       "effects_on_others": "Çalışanların vardiya yükü.",
+       "risks": "İşçi maliyeti.",
+       "details": {
+        "cost": 0.3,
+        "duration_periods": 0,
+        "resource_need": "İşgücü",
+        "capacity_effect": "Elektrik −%10 (işleme)",
+        "energy_water": "Yok",
+        "environment": "Nötr",
+        "uncertainty": "İşçi maliyeti."
+       },
+       "country_effects": {
+        "sureklilik": 2
+       },
+       "group_scores": {
+        "isbirligi": 2,
+        "kaynak": 2
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "gida_isleme",
+         "input": "elektrik",
+         "pct": 10,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k1_i3",
+       "title": "Çatı GES ve ısı geri kazanımı yatırımı",
+       "description": "Tesislere çatı GES; ısı geri kazanımıyla enerji ihtiyacı %25 azalır.",
+       "short_term": "Yatırım maliyeti.",
+       "long_term": "Kalıcı enerji tasarrufu.",
+       "effects_on_others": "Şebekeye yük azalır.",
+       "risks": "Finansman.",
+       "details": {
+        "cost": 1.5,
+        "duration_periods": 1,
+        "resource_need": "Panel, ekipman",
+        "capacity_effect": "Elektrik −%25 (işleme)",
+        "energy_water": "Yok",
+        "environment": "Olumlu",
+        "uncertainty": "Finansman."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 4,
+        "kaynak": 3
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "gida_isleme",
+         "input": "elektrik",
+         "pct": 25,
+         "delay": 1
+        },
+        {
+         "op": "efficiency",
+         "activity": "gida_hizmetleri",
+         "input": "elektrik",
+         "pct": 10,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k1_i4",
+       "title": "Üretimi azalt, fiyatı koru",
+       "description": "Enerji pahalılığında üretim %10 düşürülür.",
+       "short_term": "Maliyet korunur.",
+       "long_term": "Raflarda eksiklik.",
+       "effects_on_others": "Tüketici erişimi düşer; üreticinin satışı azalır.",
+       "risks": "Gıda fiyat artışı.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "Gıda −6 Mt",
+        "energy_water": "Elektrik −1,5 TWh",
+        "environment": "Nötr",
+        "uncertainty": "Gıda fiyat artışı."
+       },
+       "country_effects": {
+        "arz": -3,
+        "erisim": -2,
+        "ekonomi": 1
+       },
+       "group_scores": {
+        "ortak_cikar": -3,
+        "diger_etki": -2
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "gida_isleme",
+         "pct": -10,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "kamu": {
+     "prompt": "Kamu olarak elektrik açığını hangi politikayla yönetiyorsunuz?",
+     "governance": {
+      "affected": [
+       "uretici",
+       "tedarikci",
+       "isletme",
+       "kamu",
+       "tuketici"
+      ],
+      "consulted": [
+       "uretici",
+       "tedarikci",
+       "tuketici"
+      ],
+      "mode": "uzlasi",
+      "note": "Talep yönetimi tüketici ve sanayinin katılımını gerektirir."
+     },
+     "options": [
+      {
+       "key": "k1_k1",
+       "title": "Planlı sanayi kesintisi ve talep yönetimi",
+       "description": "Sanayide 1 dönem %6 planlı kısıntı, hanelerde tasarruf kampanyası.",
+       "short_term": "Açık daralır.",
+       "long_term": "Ekonomik faaliyet düşer.",
+       "effects_on_others": "Sanayi zarar görür; tüketici katkı verir.",
+       "risks": "Sanayi itirazı.",
+       "details": {
+        "cost": 0.5,
+        "duration_periods": 0,
+        "resource_need": "İdari kapasite",
+        "capacity_effect": "Sanayi −%6",
+        "energy_water": "Elektrik −8 TWh",
+        "environment": "Emisyon azalır",
+        "uncertainty": "Sanayi itirazı."
+       },
+       "country_effects": {
+        "sureklilik": 1,
+        "ekonomi": -2,
+        "dayaniklilik": 1
+       },
+       "group_scores": {
+        "kriz_yonetimi": 3,
+        "ortak_cikar": 2
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "sanayi",
+         "pct": -6,
+         "duration": 1
+        },
+        {
+         "op": "demand",
+         "resource": "elektrik",
+         "sector": "hane",
+         "pct": -3,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": {
+        "required_roles": [
+         "tuketici"
+        ],
+        "request_text": "Kamu, hanelerden %3 tasarruf ve planlı kesintiye destek istiyor.",
+        "on_reject": {
+         "type": "no_effect"
+        }
+       }
+      },
+      {
+       "key": "k1_k2",
+       "title": "Enerji verimliliği teşvik programı",
+       "description": "Sanayi ve konutta verimlilik için hibe ve kredi.",
+       "short_term": "Bütçe maliyeti.",
+       "long_term": "Elektrik ve gaz talebi kalıcı düşer.",
+       "effects_on_others": "Tüm aktörlere fayda.",
+       "risks": "Uygulama yavaş.",
+       "details": {
+        "cost": 4,
+        "duration_periods": 1,
+        "resource_need": "Bütçe",
+        "capacity_effect": "Talep −%5",
+        "energy_water": "Yok",
+        "environment": "Olumlu",
+        "uncertainty": "Uygulama yavaş."
+       },
+       "country_effects": {
+        "dayaniklilik": 4,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "uzun_vade": 4,
+        "ortak_cikar": 3
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "sanayi",
+         "input": "elektrik",
+         "pct": 6,
+         "delay": 1
+        },
+        {
+         "op": "demand",
+         "resource": "elektrik",
+         "sector": "hane",
+         "pct": -4,
+         "delay": 1
+        },
+        {
+         "op": "demand",
+         "resource": "dogalgaz",
+         "sector": "hane",
+         "pct": -5,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k1_k3",
+       "title": "İthalat için döviz desteği",
+       "description": "Gaz ve elektrik ithalatına kur garantisi.",
+       "short_term": "Arz hızla rahatlar.",
+       "long_term": "Dışa bağımlılık ve borç.",
+       "effects_on_others": "Tedarikçi rahatlar.",
+       "risks": "Kur şoku.",
+       "details": {
+        "cost": 3,
+        "duration_periods": 0,
+        "resource_need": "Döviz rezervi",
+        "capacity_effect": "Gaz +4 milyar m³",
+        "energy_water": "Yok",
+        "environment": "Nötr",
+        "uncertainty": "Kur şoku."
+       },
+       "country_effects": {
+        "sureklilik": 2,
+        "ekonomi": -3
+       },
+       "group_scores": {
+        "kriz_yonetimi": 2,
+        "uzun_vade": -2
+       },
+       "econ": [
+        {
+         "op": "import",
+         "resource": "dogalgaz",
+         "amount": 4,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k1_k4",
+       "title": "Yenilenebilir için hızlı izin ve iletim hattı (kuzey güzergâhı)",
+       "description": "Ormanlık kuzey güzergâhı: kısa ama habitat kaybı yüksek.",
+       "short_term": "İzin süreci başlar.",
+       "long_term": "Yenilenebilir üretim şebekeye bağlanır.",
+       "effects_on_others": "Üretici ve tedarikçiye iş.",
+       "risks": "Habitat itirazları.",
+       "details": {
+        "cost": 2,
+        "duration_periods": 2,
+        "resource_need": "Arazi, ekipman",
+        "capacity_effect": "Şebeke kaybı −%5",
+        "energy_water": "Yok",
+        "environment": "Arazi +45 bin ha (orman)",
+        "uncertainty": "Habitat itirazları."
+       },
+       "country_effects": {
+        "dayaniklilik": 2,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 2,
+        "kaynak": -1
+       },
+       "econ": [
+        {
+         "op": "new_activity",
+         "delay": 2,
+         "activity": {
+          "key": "hat_kuzey",
+          "label": "Yeni iletim hattı (kuzey güzergâhı)",
+          "role": "tedarikci",
+          "subsector": "sebeke_ekipman",
+          "sector": "enerji",
+          "output": 0,
+          "inputs": {},
+          "land": 45,
+          "investment_cost": 2,
+          "build_periods": 2,
+          "note": "Orman ve habitat geçişi"
+         }
+        },
+        {
+         "op": "efficiency",
+         "activity": "iletim",
+         "input": "elektrik",
+         "pct": 5,
+         "delay": 2
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k1_k5",
+       "title": "Yenilenebilir için hızlı izin ve iletim hattı (güney güzergâhı)",
+       "description": "Tarım arazisi ve yol kenarı güzergâhı: uzun ve pahalı ama habitat kaybı az.",
+       "short_term": "İzin süreci başlar.",
+       "long_term": "Yenilenebilir üretim şebekeye bağlanır.",
+       "effects_on_others": "Tarım arazisinin bir kısmı kullanılır.",
+       "risks": "Maliyet ve süre.",
+       "details": {
+        "cost": 3,
+        "duration_periods": 3,
+        "resource_need": "Arazi, ekipman",
+        "capacity_effect": "Şebeke kaybı −%5",
+        "energy_water": "Yok",
+        "environment": "Arazi +25 bin ha (tarım)",
+        "uncertainty": "Maliyet ve süre."
+       },
+       "country_effects": {
+        "dayaniklilik": 2,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "kaynak": 1
+       },
+       "econ": [
+        {
+         "op": "new_activity",
+         "delay": 3,
+         "activity": {
+          "key": "hat_guney",
+          "label": "Yeni iletim hattı (güney güzergâhı)",
+          "role": "tedarikci",
+          "subsector": "sebeke_ekipman",
+          "sector": "enerji",
+          "output": 0,
+          "inputs": {},
+          "land": 25,
+          "investment_cost": 3,
+          "build_periods": 3,
+          "note": "Tarım arazisi ve yol kenarı"
+         }
+        },
+        {
+         "op": "efficiency",
+         "activity": "iletim",
+         "input": "elektrik",
+         "pct": 5,
+         "delay": 3
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "tuketici": {
+     "prompt": "Tüketiciler olarak enerji krizinde nasıl bir tutum alıyorsunuz?",
+     "governance": {
+      "affected": [
+       "kamu",
+       "isletme"
+      ],
+      "consulted": [],
+      "mode": "tek",
+      "note": "Tüketici kararları hane talebini belirler."
+     },
+     "options": [
+      {
+       "key": "k1_c1",
+       "title": "Gönüllü tasarruf kampanyasına katıl",
+       "description": "Hanelerde elektrik %5, gaz %4 tasarruf.",
+       "short_term": "Konfor düşer.",
+       "long_term": "Tasarruf alışkanlığı.",
+       "effects_on_others": "Açığı azaltır.",
+       "risks": "Katılım belirsiz.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "Elektrik −3 TWh",
+        "environment": "Emisyon azalır",
+        "uncertainty": "Katılım belirsiz."
+       },
+       "country_effects": {
+        "sureklilik": 2,
+        "dayaniklilik": 1
+       },
+       "group_scores": {
+        "ortak_cikar": 4,
+        "isbirligi": 3
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "elektrik",
+         "sector": "hane",
+         "pct": -5,
+         "duration": 1
+        },
+        {
+         "op": "demand",
+         "resource": "dogalgaz",
+         "sector": "hane",
+         "pct": -4,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k1_c2",
+       "title": "Düşük gelirliler için fatura desteği talep et",
+       "description": "Kamudan hedefli fatura desteği istenir.",
+       "short_term": "Kırılgan haneler korunur.",
+       "long_term": "Bütçe yükü.",
+       "effects_on_others": "Kamu bütçesi.",
+       "risks": "Hedefleme hatası.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "Talep değişmez",
+        "environment": "Nötr",
+        "uncertainty": "Hedefleme hatası."
+       },
+       "country_effects": {
+        "erisim": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "ortak_cikar": 2,
+        "diger_etki": -1
+       },
+       "econ": [],
+       "default": false,
+       "approval": {
+        "required_roles": [
+         "kamu"
+        ],
+        "request_text": "Tüketiciler düşük gelirli haneler için fatura desteği istiyor.",
+        "on_reject": {
+         "type": "no_effect"
+        }
+       }
+      },
+      {
+       "key": "k1_c3",
+       "title": "Tüketimi değiştirme, fiyat artışına itiraz et",
+       "description": "Hane tüketimi korunur, kamuoyu baskısı kurulur.",
+       "short_term": "Konfor korunur.",
+       "long_term": "Açık büyür.",
+       "effects_on_others": "Diğer aktörlere yük.",
+       "risks": "Kesinti riski.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "Talep +%2",
+        "environment": "Nötr",
+        "uncertainty": "Kesinti riski."
+       },
+       "country_effects": {
+        "sureklilik": -2,
+        "erisim": 1
+       },
+       "group_scores": {
+        "ortak_cikar": -3,
+        "diger_etki": -2
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "elektrik",
+         "sector": "hane",
+         "pct": 2,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k1_c4",
+       "title": "Çatı GES ve verimli cihaz kooperatifi",
+       "description": "Mahalle kooperatifleriyle çatı GES ve A+++ cihaz dönüşümü.",
+       "short_term": "Başlangıç maliyeti.",
+       "long_term": "Hane talebi kalıcı düşer.",
+       "effects_on_others": "Şebeke yükü azalır.",
+       "risks": "Finansman.",
+       "details": {
+        "cost": 1.5,
+        "duration_periods": 1,
+        "resource_need": "Panel",
+        "capacity_effect": "+3 TWh dağıtık üretim",
+        "energy_water": "Yok",
+        "environment": "Olumlu",
+        "uncertainty": "Finansman."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 4,
+        "isbirligi": 2
+       },
+       "econ": [
+        {
+         "op": "new_activity",
+         "delay": 1,
+         "activity": {
+          "key": "cati_ges",
+          "label": "Hane çatı GES kooperatifleri",
+          "role": "tuketici",
+          "subsector": "surdurulebilir",
+          "sector": "enerji",
+          "output_resource": "elektrik",
+          "output": 3,
+          "renewable": true,
+          "inputs": {},
+          "land": 0,
+          "investment_cost": 1.5,
+          "build_periods": 1
+         }
+        },
+        {
+         "op": "demand",
+         "resource": "elektrik",
+         "sector": "hane",
+         "pct": -3,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k2",
+   "title": "2. Kriz: Kuraklık ve su kıtlığı",
+   "type": "decision",
+   "duration_sec": 900,
+   "public_text": "Yağışlar ortalamanın altında kaldı. Çekilebilir su %15, hidroelektrik üretimi %25 düştü. Tarım, hayvancılık, sanayi ve şehirler aynı su için yarışıyor. Su açığı arıtma ve dağıtımı, oradan gıda işleme ve hane tüketimini etkiliyor.",
+   "private_info": {
+    "uretici": "Yeraltı suyu seviyesi kritik. Damla sulama altyapısı ancak 1 dönemde kurulabilir.",
+    "kamu": "Baraj doluluk oranları %30 civarında; şebeke kaybı %25.",
+    "isletme": "Otel ve restoranların yaz sezonu su ihtiyacı yüksek.",
+    "tedarikci": "Pompa ve boru stokları sınırlı.",
+    "tuketici": "Bazı ilçelerde gece kesintileri başladı."
+   },
+   "econ_effects": [
+    {
+     "op": "level",
+     "activity": "su_cekimi",
+     "pct": -15,
+     "duration": 2,
+     "note": "Kuraklık"
+    },
+    {
+     "op": "level",
+     "activity": "hidro",
+     "pct": -25,
+     "duration": 2
+    }
+   ],
+   "conditional_texts": [
+    {
+     "when": {
+      "stage_key": "k1",
+      "role": "uretici",
+      "option_key": "k1_u2"
+     },
+     "text": "Yeni kömür santrali projesi soğutma suyu için havzadan ek tahsis istiyor; kuraklık bu talebi tartışmalı hâle getirdi."
+    },
+    {
+     "when": {
+      "stage_key": "k1",
+      "role": "kamu",
+      "option_key": "k1_k2"
+     },
+     "text": "Verimlilik programı sayesinde sanayide su ve enerji tasarrufu görülmeye başladı.",
+     "econ": [
+      {
+       "op": "efficiency",
+       "activity": "sanayi",
+       "input": "su_ham",
+       "pct": 5
+      }
+     ]
+    }
+   ],
+   "decisions": {
+    "uretici": {
+     "prompt": "Üretici olarak azalan suyla üretimi nasıl sürdürüyorsunuz?",
+     "governance": {
+      "affected": [
+       "kamu",
+       "isletme",
+       "tuketici"
+      ],
+      "consulted": [
+       "kamu"
+      ],
+      "mode": "onayli",
+      "note": "Sulama tahsisi ve destek kamu onayına bağlı."
+     },
+     "options": [
+      {
+       "key": "k2_u1",
+       "title": "Damla sulamaya geçiş (kamu destekli, 1 dönem)",
+       "description": "Sulamada su ihtiyacı %25 azalır.",
+       "short_term": "Kurulum maliyeti.",
+       "long_term": "Kalıcı su tasarrufu.",
+       "effects_on_others": "Tedarikçiye pompa/boru talebi; kamu bütçesi.",
+       "risks": "Kurulum gecikmesi.",
+       "details": {
+        "cost": 3,
+        "duration_periods": 1,
+        "resource_need": "Boru, pompa, elektrik",
+        "capacity_effect": "Verim korunur",
+        "energy_water": "Su çekimi −10 milyar m³; elektrik +1 TWh",
+        "environment": "Yeraltı suyu korunur",
+        "uncertainty": "Kurulum gecikmesi."
+       },
+       "country_effects": {
+        "arz": 2,
+        "dayaniklilik": 4,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "uzun_vade": 4,
+        "kaynak": 4
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "tarim_bitkisel",
+         "input": "su_ham",
+         "pct": 25,
+         "delay": 1
+        },
+        {
+         "op": "demand",
+         "resource": "elektrik",
+         "sector": "hizmet",
+         "amount": 1,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": {
+        "required_roles": [
+         "kamu"
+        ],
+        "request_text": "Üretici, damla sulama için %60 kamu hibesi istiyor.",
+        "on_reject": {
+         "type": "fallback",
+         "option_key": "k2_u3"
+        }
+       }
+      },
+      {
+       "key": "k2_u2",
+       "title": "Su yoğun ürünlerden kuraklığa dayanıklı ürünlere geç",
+       "description": "Mısır ve pamuk yerine baklagil ve kuru tarım.",
+       "short_term": "Gelir düşer, üretim %5 azalır.",
+       "long_term": "Su ihtiyacı kalıcı düşer.",
+       "effects_on_others": "Gıda işletmeleri hammadde değiştirmek zorunda.",
+       "risks": "Pazar uyumu.",
+       "details": {
+        "cost": 0.5,
+        "duration_periods": 0,
+        "resource_need": "Tohum",
+        "capacity_effect": "Bitkisel üretim −%5",
+        "energy_water": "Su çekimi −6 milyar m³",
+        "environment": "Olumlu",
+        "uncertainty": "Pazar uyumu."
+       },
+       "country_effects": {
+        "arz": -1,
+        "dayaniklilik": 3
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "kaynak": 3
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "tarim_bitkisel",
+         "pct": -5
+        },
+        {
+         "op": "efficiency",
+         "activity": "tarim_bitkisel",
+         "input": "su_ham",
+         "pct": 12
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k2_u3",
+       "title": "Yeraltı suyundan ek çekim",
+       "description": "Kuyulardan ek su çekilir.",
+       "short_term": "Üretim korunur.",
+       "long_term": "Akifer tükenir; sonraki dönemlerde çekim kapasitesi düşer.",
+       "effects_on_others": "Hanelerin içme suyu riski.",
+       "risks": "Tuzlanma ve çökme.",
+       "details": {
+        "cost": 0.3,
+        "duration_periods": 0,
+        "resource_need": "Elektrik",
+        "capacity_effect": "Üretim korunur",
+        "energy_water": "Su çekimi +5 milyar m³ (bu dönem); sonraki dönem −8",
+        "environment": "Akifer tahribatı",
+        "uncertainty": "Tuzlanma ve çökme."
+       },
+       "country_effects": {
+        "arz": 2,
+        "dayaniklilik": -4
+       },
+       "group_scores": {
+        "kriz_yonetimi": 1,
+        "uzun_vade": -4,
+        "kaynak": -4
+       },
+       "econ": [
+        {
+         "op": "capacity",
+         "activity": "su_cekimi",
+         "delta": 5,
+         "duration": 1
+        },
+        {
+         "op": "capacity",
+         "activity": "su_cekimi",
+         "delta": -8,
+         "delay": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k2_u4",
+       "title": "Hayvan varlığını azalt, yem ithal et",
+       "description": "Sürüler %10 küçültülür, yem açığı ithalatla kapanır.",
+       "short_term": "Hayvansal üretim düşer.",
+       "long_term": "Su ve yem baskısı azalır; ithalata bağımlılık.",
+       "effects_on_others": "Süt ve et fiyatları artar.",
+       "risks": "Fiyat artışı.",
+       "details": {
+        "cost": 0.5,
+        "duration_periods": 0,
+        "resource_need": "Döviz",
+        "capacity_effect": "Hayvansal −%10",
+        "energy_water": "Su −0,15 milyar m³",
+        "environment": "Metan azalır",
+        "uncertainty": "Fiyat artışı."
+       },
+       "country_effects": {
+        "arz": -2,
+        "ekonomi": -1,
+        "dayaniklilik": 1
+       },
+       "group_scores": {
+        "kaynak": 2,
+        "diger_etki": -2
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "hayvancilik",
+         "pct": -10
+        },
+        {
+         "op": "import",
+         "resource": "tarim_urunu",
+         "amount": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k2_u5",
+       "title": "Arıtılmış atık suyu tarımda kullan (2 dönem)",
+       "description": "Atık su arıtma tesisleri sulamaya bağlanır.",
+       "short_term": "Yatırım gerekir.",
+       "long_term": "Yeni su kaynağı; kirlilik azalır.",
+       "effects_on_others": "Kamu ve atık yönetimi iş birliği.",
+       "risks": "Kalite kontrol riski.",
+       "details": {
+        "cost": 3,
+        "duration_periods": 2,
+        "resource_need": "Arıtma ekipmanı",
+        "capacity_effect": "+3 milyar m³ ham su",
+        "energy_water": "Elektrik +1 TWh",
+        "environment": "Deşarj azalır",
+        "uncertainty": "Kalite kontrol riski."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 4,
+        "isbirligi": 2
+       },
+       "econ": [
+        {
+         "op": "new_activity",
+         "delay": 2,
+         "activity": {
+          "key": "geri_su",
+          "label": "Atık su geri kazanım tesisleri",
+          "role": "uretici",
+          "subsector": "atik",
+          "sector": "su",
+          "output_resource": "su_ham",
+          "output": 3,
+          "inputs": {
+           "elektrik": 1
+          },
+          "wastewater": -1,
+          "investment_cost": 3,
+          "build_periods": 2
+         }
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "tedarikci": {
+     "prompt": "Tedarikçi olarak su krizinde lojistik ve altyapıyı nasıl yönlendiriyorsunuz?",
+     "governance": {
+      "affected": [
+       "kamu",
+       "isletme"
+      ],
+      "consulted": [],
+      "mode": "tek",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k2_t1",
+       "title": "Şebeke kaçağını azaltan boru ve sayaç tedariki",
+       "description": "Kayıp-kaçak %10 azalır.",
+       "short_term": "Maliyet.",
+       "long_term": "Kalıcı su kazancı.",
+       "effects_on_others": "Kamu su yönetimine destek.",
+       "risks": "Kurulum süresi.",
+       "details": {
+        "cost": 1.5,
+        "duration_periods": 1,
+        "resource_need": "Boru, sayaç",
+        "capacity_effect": "Şebeke kaybı −%10",
+        "energy_water": "Arıtılmış su ihtiyacı −0,7",
+        "environment": "Olumlu",
+        "uncertainty": "Kurulum süresi."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "erisim": 1
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "isbirligi": 2
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "su_dagitim",
+         "input": "su_aritilmis",
+         "pct": 10,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k2_t2",
+       "title": "Tanker ve geçici depolarla su taşı",
+       "description": "Kentlere tankerle su.",
+       "short_term": "Kesintiler hafifler.",
+       "long_term": "Pahalı ve yakıt yoğun.",
+       "effects_on_others": "Yakıt talebi artar.",
+       "risks": "Sürdürülemez.",
+       "details": {
+        "cost": 0.8,
+        "duration_periods": 0,
+        "resource_need": "Yakıt +0,5",
+        "capacity_effect": "Hane suyu korunur",
+        "energy_water": "Su +0,3",
+        "environment": "CO₂ +1,5 Mt",
+        "uncertainty": "Sürdürülemez."
+       },
+       "country_effects": {
+        "erisim": 2,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "kriz_yonetimi": 3,
+        "kaynak": -1
+       },
+       "econ": [
+        {
+         "op": "import",
+         "resource": "su",
+         "amount": 0.3,
+         "duration": 1
+        },
+        {
+         "op": "demand",
+         "resource": "yakit",
+         "amount": 0.5,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k2_t3",
+       "title": "Soğuk zinciri su verimli soğutmaya dönüştür",
+       "description": "Evaporatif soğutmadan kapalı devre sisteme geçiş.",
+       "short_term": "Yatırım.",
+       "long_term": "Su ve enerji tasarrufu.",
+       "effects_on_others": "İşletmelere güvenli zincir.",
+       "risks": "Maliyet.",
+       "details": {
+        "cost": 1,
+        "duration_periods": 1,
+        "resource_need": "Ekipman",
+        "capacity_effect": "Elektrik −%10 (soğuk zincir)",
+        "energy_water": "Su tasarrufu",
+        "environment": "Olumlu",
+        "uncertainty": "Maliyet."
+       },
+       "country_effects": {
+        "sureklilik": 2,
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "kaynak": 3
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "soguk_zincir",
+         "input": "elektrik",
+         "pct": 10,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k2_t4",
+       "title": "Taşıma kapasitesini tarımdan sanayiye kaydır",
+       "description": "Kârlı sanayi yüküne öncelik.",
+       "short_term": "Gelir artar.",
+       "long_term": "Tarım ürünü taşınamaz, kayıp artar.",
+       "effects_on_others": "Üretici ve gıda işletmeleri zarar görür.",
+       "risks": "Gıda arzı düşer.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "Tarım lojistiği −%5",
+        "energy_water": "—",
+        "environment": "Gıda kaybı",
+        "uncertainty": "Gıda arzı düşer."
+       },
+       "country_effects": {
+        "arz": -2,
+        "ekonomi": 1
+       },
+       "group_scores": {
+        "ortak_cikar": -3,
+        "diger_etki": -3
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "tarim_bitkisel",
+         "pct": -3,
+         "duration": 1
+        },
+        {
+         "op": "level",
+         "activity": "sanayi",
+         "pct": 2,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "isletme": {
+     "prompt": "Gıda işletmeleri olarak su kısıtında hangi önlemi alıyorsunuz?",
+     "governance": {
+      "affected": [
+       "tuketici",
+       "kamu"
+      ],
+      "consulted": [],
+      "mode": "tek",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k2_i1",
+       "title": "Su geri kazanımı ve kapalı devre yıkama",
+       "description": "Tesislerde su ihtiyacı %30 azalır.",
+       "short_term": "Yatırım.",
+       "long_term": "Kalıcı tasarruf; deşarj azalır.",
+       "effects_on_others": "Kamu su yönetimine katkı.",
+       "risks": "Finansman.",
+       "details": {
+        "cost": 0.8,
+        "duration_periods": 1,
+        "resource_need": "Ekipman",
+        "capacity_effect": "—",
+        "energy_water": "Şebeke suyu −%30",
+        "environment": "Deşarj −%30",
+        "uncertainty": "Finansman."
+       },
+       "country_effects": {
+        "dayaniklilik": 3
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "kaynak": 3
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "gida_isleme",
+         "input": "su",
+         "pct": 30,
+         "delay": 1
+        },
+        {
+         "op": "efficiency",
+         "activity": "gida_isleme",
+         "input": "wastewater",
+         "pct": 30,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k2_i2",
+       "title": "Otel ve restoranlarda su tasarruf protokolü",
+       "description": "Havlu, çamaşır ve mutfakta tasarruf.",
+       "short_term": "Müşteri memnuniyeti riski.",
+       "long_term": "Su ihtiyacı düşer.",
+       "effects_on_others": "Tüketicilere örnek.",
+       "risks": "Uyum düzensiz.",
+       "details": {
+        "cost": 0.1,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "Su −%15 (hizmetler)",
+        "environment": "Olumlu",
+        "uncertainty": "Uyum düzensiz."
+       },
+       "country_effects": {
+        "dayaniklilik": 1,
+        "erisim": 1
+       },
+       "group_scores": {
+        "isbirligi": 2,
+        "kaynak": 2
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "gida_hizmetleri",
+         "input": "su",
+         "pct": 15
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k2_i3",
+       "title": "Kuyudan su çekerek normal üretime devam",
+       "description": "Kendi kuyularıyla üretim sürer.",
+       "short_term": "Üretim korunur.",
+       "long_term": "Yeraltı suyu azalır.",
+       "effects_on_others": "Hanelerin suyu riske girer.",
+       "risks": "Kaçak kuyu cezası.",
+       "details": {
+        "cost": 0.1,
+        "duration_periods": 0,
+        "resource_need": "Elektrik",
+        "capacity_effect": "—",
+        "energy_water": "Ham su +0,3",
+        "environment": "Akifer baskısı",
+        "uncertainty": "Kaçak kuyu cezası."
+       },
+       "country_effects": {
+        "arz": 1,
+        "dayaniklilik": -2
+       },
+       "group_scores": {
+        "kaynak": -3,
+        "diger_etki": -2
+       },
+       "econ": [
+        {
+         "op": "capacity",
+         "activity": "su_cekimi",
+         "delta": -1,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k2_i4",
+       "title": "Ürün gamını daralt, su yoğun ürünleri durdur",
+       "description": "Su yoğun ürünlerde üretim %8 azalır.",
+       "short_term": "Gelir düşer.",
+       "long_term": "Esneklik kazanılır.",
+       "effects_on_others": "Raflarda daralma.",
+       "risks": "Fiyat artışı.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "Gıda −%8",
+        "energy_water": "Su −%8",
+        "environment": "Nötr",
+        "uncertainty": "Fiyat artışı."
+       },
+       "country_effects": {
+        "arz": -2,
+        "dayaniklilik": 1
+       },
+       "group_scores": {
+        "kaynak": 2,
+        "diger_etki": -1
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "gida_isleme",
+         "pct": -8,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "kamu": {
+     "prompt": "Kamu olarak suyu sektörler arasında nasıl paylaştırıyorsunuz?",
+     "governance": {
+      "affected": [
+       "uretici",
+       "tedarikci",
+       "isletme",
+       "kamu",
+       "tuketici"
+      ],
+      "consulted": [
+       "uretici",
+       "tuketici",
+       "isletme"
+      ],
+      "mode": "uzlasi",
+      "note": "Su tahsisi çok aktörlü müzakereyle belirlenir."
+     },
+     "options": [
+      {
+       "key": "k2_k1",
+       "title": "İçme suyuna öncelik, tarımsal tahsisi %15 kıs",
+       "description": "Şehirlerin suyu korunur, tarıma kota.",
+       "short_term": "Tarım üretimi düşer.",
+       "long_term": "Hane suyu güvence altında.",
+       "effects_on_others": "Üretici gelir kaybı; gıda fiyatı.",
+       "risks": "Çiftçi itirazı.",
+       "details": {
+        "cost": 0.5,
+        "duration_periods": 0,
+        "resource_need": "İdari",
+        "capacity_effect": "Tarım −%6",
+        "energy_water": "Tarım suyu −6 milyar m³",
+        "environment": "Akifer korunur",
+        "uncertainty": "Çiftçi itirazı."
+       },
+       "country_effects": {
+        "erisim": 2,
+        "arz": -2,
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "ortak_cikar": 3,
+        "kriz_yonetimi": 3
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "tarim_bitkisel",
+         "pct": -6,
+         "duration": 1
+        },
+        {
+         "op": "efficiency",
+         "activity": "tarim_bitkisel",
+         "input": "su_ham",
+         "pct": 10,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": {
+        "required_roles": [
+         "uretici"
+        ],
+        "request_text": "Kamu, tarımsal su tahsisinde %15 kısıntı için üreticinin onayını istiyor.",
+        "on_reject": {
+         "type": "fallback",
+         "option_key": "k2_k3"
+        }
+       }
+      },
+      {
+       "key": "k2_k2",
+       "title": "Kademeli su tarifesi ve sayaç zorunluluğu",
+       "description": "Fazla tüketene yüksek tarife.",
+       "short_term": "Tepki.",
+       "long_term": "Talep kalıcı düşer.",
+       "effects_on_others": "Düşük gelirli haneler korunmalı.",
+       "risks": "Adalet kaygısı.",
+       "details": {
+        "cost": 0.3,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "Hane suyu −%8",
+        "environment": "Olumlu",
+        "uncertainty": "Adalet kaygısı."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "erisim": -1
+       },
+       "group_scores": {
+        "uzun_vade": 3
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "su",
+         "sector": "hane",
+         "pct": -8
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k2_k3",
+       "title": "Şebeke yenileme ve kayıp azaltma yatırımı (2 dönem)",
+       "description": "Belediye şebekelerinde kayıp %25ten %12ye.",
+       "short_term": "Bütçe.",
+       "long_term": "Kalıcı su kazancı.",
+       "effects_on_others": "Tedarikçiye iş.",
+       "risks": "İhale gecikmesi.",
+       "details": {
+        "cost": 4,
+        "duration_periods": 2,
+        "resource_need": "Boru, pompa",
+        "capacity_effect": "—",
+        "energy_water": "Arıtma ihtiyacı −%15",
+        "environment": "Olumlu",
+        "uncertainty": "İhale gecikmesi."
+       },
+       "country_effects": {
+        "dayaniklilik": 4,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "uzun_vade": 4,
+        "ortak_cikar": 2
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "su_dagitim",
+         "input": "su_aritilmis",
+         "pct": 15,
+         "delay": 2
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k2_k4",
+       "title": "Yeni baraj yatırımı (3 dönem)",
+       "description": "Depolama kapasitesi artar.",
+       "short_term": "Uzun inşaat.",
+       "long_term": "Çekilebilir su +4 milyar m³; ekosistem kaybı.",
+       "effects_on_others": "Arazi ve köy taşınması.",
+       "risks": "Kuraklıkta etkisiz kalabilir.",
+       "details": {
+        "cost": 6,
+        "duration_periods": 3,
+        "resource_need": "Beton, makine",
+        "capacity_effect": "Su çekimi kapasitesi +4",
+        "energy_water": "Hidro +3 TWh",
+        "environment": "Arazi +80 bin ha, habitat kaybı",
+        "uncertainty": "Kuraklıkta etkisiz kalabilir."
+       },
+       "country_effects": {
+        "dayaniklilik": 1,
+        "ekonomi": -3
+       },
+       "group_scores": {
+        "uzun_vade": 1,
+        "kaynak": -2
+       },
+       "econ": [
+        {
+         "op": "capacity",
+         "activity": "su_cekimi",
+         "delta": 8,
+         "delay": 3,
+         "cost": 6
+        },
+        {
+         "op": "capacity",
+         "activity": "hidro",
+         "delta": 3,
+         "delay": 3
+        },
+        {
+         "op": "indicator",
+         "key": "arazi",
+         "delta": 80,
+         "delay": 3
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k2_k5",
+       "title": "Atık su arıtma zorunluluğu ve denetim",
+       "description": "Sanayi ve belediyelere arıtma zorunluluğu.",
+       "short_term": "Maliyet işletmelere.",
+       "long_term": "Su kirliliği azalır, geri kazanım mümkün.",
+       "effects_on_others": "Sanayi ve işletmeler maliyet üstlenir.",
+       "risks": "Denetim kapasitesi.",
+       "details": {
+        "cost": 1.5,
+        "duration_periods": 1,
+        "resource_need": "Denetim",
+        "capacity_effect": "—",
+        "energy_water": "Elektrik +1 TWh",
+        "environment": "Deşarj −1,5 milyar m³",
+        "uncertainty": "Denetim kapasitesi."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "diger_etki": 1
+       },
+       "econ": [
+        {
+         "op": "capacity",
+         "activity": "atiksu_aritma",
+         "delta": 100,
+         "delay": 1,
+         "cost": 1.5
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "tuketici": {
+     "prompt": "Tüketiciler olarak su kıtlığında ne yapıyorsunuz?",
+     "governance": {
+      "affected": [
+       "kamu"
+      ],
+      "consulted": [],
+      "mode": "tek",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k2_c1",
+       "title": "Hane su tasarrufu (%10)",
+       "description": "Kısa duş, tasarruflu armatür.",
+       "short_term": "Konfor kaybı.",
+       "long_term": "Alışkanlık.",
+       "effects_on_others": "Kamuya destek.",
+       "risks": "Katılım.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "Hane suyu −%10",
+        "environment": "Olumlu",
+        "uncertainty": "Katılım."
+       },
+       "country_effects": {
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "ortak_cikar": 3
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "su",
+         "sector": "hane",
+         "pct": -10,
+         "duration": 2
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k2_c2",
+       "title": "Yağmur suyu hasadı ve gri su kooperatifleri",
+       "description": "Bina ölçeğinde yağmur suyu toplama.",
+       "short_term": "Kurulum maliyeti.",
+       "long_term": "Kalıcı tasarruf.",
+       "effects_on_others": "Şebeke yükü azalır.",
+       "risks": "Bina uyumu.",
+       "details": {
+        "cost": 0.6,
+        "duration_periods": 1,
+        "resource_need": "Depo",
+        "capacity_effect": "—",
+        "energy_water": "Hane şebeke suyu −%12",
+        "environment": "Olumlu",
+        "uncertainty": "Bina uyumu."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 4
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "su",
+         "sector": "hane",
+         "pct": -12,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k2_c3",
+       "title": "Tarımsal kısıntıya karşı kampanya yürüt",
+       "description": "Gıda fiyatı artmasın diye tarım suyunun korunmasını savun.",
+       "short_term": "Gıda fiyatı korunabilir.",
+       "long_term": "Şehir suyu riski.",
+       "effects_on_others": "Kamu kararlarını zorlaştırır.",
+       "risks": "Kesinti.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Kesinti."
+       },
+       "country_effects": {
+        "arz": 1,
+        "dayaniklilik": -1
+       },
+       "group_scores": {
+        "isbirligi": -1
+       },
+       "econ": [],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k2_c4",
+       "title": "Su yoğun ürünlerde tüketimi azalt",
+       "description": "Kırmızı et ve su yoğun ürünlerden kaçın.",
+       "short_term": "Diyet değişir.",
+       "long_term": "Su ve emisyon ayak izi düşer.",
+       "effects_on_others": "Hayvancılık gelir kaybı.",
+       "risks": "Beslenme dengesi.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "Dolaylı su tasarrufu",
+        "environment": "Metan azalır",
+        "uncertainty": "Beslenme dengesi."
+       },
+       "country_effects": {
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "diger_etki": -1
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "hayvansal_urun",
+         "sector": "hane",
+         "pct": -10
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k3",
+   "title": "3. Kriz: Gübre ve gıda fiyat şoku",
+   "type": "decision",
+   "duration_sec": 900,
+   "public_text": "Küresel doğal gaz fiyatı nedeniyle gübre ithalatı %60 azaldı. Gübre açığı tarımsal üretimi düşürüyor; gıda fiyat endeksi yükseliyor ve düşük gelirli hanelerin erişimi daralıyor.",
+   "private_info": {
+    "uretici": "Organik gübre ve hassas tarım ile kaybın bir kısmı önlenebilir.",
+    "kamu": "Stratejik tahıl stoku 3 aylık.",
+    "isletme": "Un ve yağ fiyatlarında maliyet baskısı.",
+    "tedarikci": "Gübre bayilerinde stok spekülasyonu gözleniyor.",
+    "tuketici": "Gıda bankalarına başvuru iki katına çıktı."
+   },
+   "econ_effects": [
+    {
+     "op": "import",
+     "resource": "gubre",
+     "amount": -1.5,
+     "duration": 2,
+     "note": "Gübre ithalat şoku"
+    }
+   ],
+   "conditional_texts": [
+    {
+     "when": {
+      "stage_key": "k2",
+      "role": "uretici",
+      "option_key": "k2_u3"
+     },
+     "text": "Geçen dönemki aşırı kuyu çekimi akiferleri zayıflattı; bu dönem çekilebilir su daha az."
+    }
+   ],
+   "decisions": {
+    "uretici": {
+     "prompt": "Gübre açığında üretimi nasıl koruyorsunuz?",
+     "governance": {
+      "affected": [
+       "kamu",
+       "isletme",
+       "tuketici"
+      ],
+      "consulted": [
+       "kamu"
+      ],
+      "mode": "onayli",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k3_u1",
+       "title": "Yerli gübre üretimini artır",
+       "description": "Gübre tesisleri tam kapasite; daha fazla gaz.",
+       "short_term": "Gübre +1 Mt.",
+       "long_term": "Gaz bağımlılığı.",
+       "effects_on_others": "Doğal gaz talebi artar.",
+       "risks": "Gaz fiyatı.",
+       "details": {
+        "cost": 1,
+        "duration_periods": 0,
+        "resource_need": "Doğal gaz +0,4",
+        "capacity_effect": "Gübre +1 Mt",
+        "energy_water": "Elektrik +0,5",
+        "environment": "CO₂ +1,5 Mt",
+        "uncertainty": "Gaz fiyatı."
+       },
+       "country_effects": {
+        "arz": 2,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "kriz_yonetimi": 3
+       },
+       "econ": [
+        {
+         "op": "capacity",
+         "activity": "gubre_uretimi",
+         "delta": 1
+        },
+        {
+         "op": "level",
+         "activity": "gubre_uretimi",
+         "pct": 25
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k3_u2",
+       "title": "Hassas tarım ve toprak analizi",
+       "description": "Gübre kullanımı %20 azalır, verim korunur.",
+       "short_term": "Eğitim ve ekipman.",
+       "long_term": "Kalıcı tasarruf.",
+       "effects_on_others": "Kirlilik azalır.",
+       "risks": "Yaygınlaşma hızı.",
+       "details": {
+        "cost": 1.5,
+        "duration_periods": 1,
+        "resource_need": "Sensör, yazılım",
+        "capacity_effect": "Gübre ihtiyacı −%20",
+        "energy_water": "—",
+        "environment": "Nitrat kirliliği azalır",
+        "uncertainty": "Yaygınlaşma hızı."
+       },
+       "country_effects": {
+        "arz": 1,
+        "dayaniklilik": 3
+       },
+       "group_scores": {
+        "uzun_vade": 4,
+        "kaynak": 3
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "tarim_bitkisel",
+         "input": "gubre",
+         "pct": 20,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k3_u3",
+       "title": "Organik gübre ve kompost (hayvancılık atığı)",
+       "description": "Hayvansal atık komposta.",
+       "short_term": "Sınırlı.",
+       "long_term": "Döngüsel ekonomi.",
+       "effects_on_others": "Organik atık azalır.",
+       "risks": "Kalite.",
+       "details": {
+        "cost": 0.5,
+        "duration_periods": 1,
+        "resource_need": "İşçilik",
+        "capacity_effect": "Gübre ihtiyacı −%10",
+        "energy_water": "—",
+        "environment": "Organik atık −3 Mt",
+        "uncertainty": "Kalite."
+       },
+       "country_effects": {
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "isbirligi": 2
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "tarim_bitkisel",
+         "input": "gubre",
+         "pct": 10,
+         "delay": 1
+        },
+        {
+         "op": "efficiency",
+         "activity": "hayvancilik",
+         "input": "organic_waste",
+         "pct": 25,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k3_u4",
+       "title": "Ekimi daralt, fiyat artışını bekle",
+       "description": "Ekilen alan %8 azalır.",
+       "short_term": "Maliyet düşer.",
+       "long_term": "Gıda arzı düşer.",
+       "effects_on_others": "Tüketici ve işletmeler zarar görür.",
+       "risks": "Gıda krizi.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "Bitkisel −%8",
+        "energy_water": "Su −%8",
+        "environment": "Nötr",
+        "uncertainty": "Gıda krizi."
+       },
+       "country_effects": {
+        "arz": -3,
+        "erisim": -2
+       },
+       "group_scores": {
+        "ortak_cikar": -3
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "tarim_bitkisel",
+         "pct": -8,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k3_u5",
+       "title": "Kuraklık sonrası damla sulama ile verim artışı",
+       "description": "Damla sulamaya geçmiş alanlarda yoğun üretim.",
+       "short_term": "Verim +%4.",
+       "long_term": "Aynı su ile daha fazla ürün.",
+       "effects_on_others": "Gıda arzına katkı.",
+       "risks": "Altyapı varsa.",
+       "details": {
+        "cost": 0.5,
+        "duration_periods": 0,
+        "resource_need": "Gübre",
+        "capacity_effect": "Bitkisel +%4",
+        "energy_water": "—",
+        "environment": "Olumlu",
+        "uncertainty": "Altyapı varsa."
+       },
+       "country_effects": {
+        "arz": 3,
+        "dayaniklilik": 1
+       },
+       "group_scores": {
+        "uzun_vade": 2
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "tarim_bitkisel",
+         "pct": 4
+        }
+       ],
+       "default": false,
+       "available_when": {
+        "stage_key": "k2",
+        "role": "uretici",
+        "option_key": "k2_u1"
+       },
+       "approval": null
+      }
+     ]
+    },
+    "tedarikci": {
+     "prompt": "Gübre ve gıda tedarikinde nasıl davranıyorsunuz?",
+     "governance": {
+      "affected": [
+       "uretici",
+       "kamu"
+      ],
+      "consulted": [
+       "kamu"
+      ],
+      "mode": "onayli",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k3_t1",
+       "title": "Alternatif ülkelerden gübre ithalatı",
+       "description": "Yeni tedarikçilerle gübre +1 Mt.",
+       "short_term": "Pahalı.",
+       "long_term": "Tedarik çeşitlenir.",
+       "effects_on_others": "Döviz ihtiyacı.",
+       "risks": "Kur.",
+       "details": {
+        "cost": 0.8,
+        "duration_periods": 0,
+        "resource_need": "Döviz",
+        "capacity_effect": "Gübre +1 Mt",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Kur."
+       },
+       "country_effects": {
+        "arz": 2,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "kriz_yonetimi": 3
+       },
+       "econ": [
+        {
+         "op": "import",
+         "resource": "gubre",
+         "amount": 1,
+         "duration": 2
+        }
+       ],
+       "default": false,
+       "approval": {
+        "required_roles": [
+         "kamu"
+        ],
+        "request_text": "Tedarikçi gübre ithalatı için gümrük kolaylığı istiyor.",
+        "on_reject": {
+         "type": "no_effect"
+        }
+       }
+      },
+      {
+       "key": "k3_t2",
+       "title": "Stokları tut, fiyat yükselişinden kazan",
+       "description": "Spekülatif stok.",
+       "short_term": "Kâr artar.",
+       "long_term": "Güven kaybı, fiyat artışı.",
+       "effects_on_others": "Üretici ve tüketici zarar görür.",
+       "risks": "Kamu cezası.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "Gübre arzı −0,3",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Kamu cezası."
+       },
+       "country_effects": {
+        "arz": -2,
+        "erisim": -2
+       },
+       "group_scores": {
+        "ortak_cikar": -4,
+        "diger_etki": -3
+       },
+       "econ": [
+        {
+         "op": "import",
+         "resource": "gubre",
+         "amount": -0.3,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k3_t3",
+       "title": "Kooperatiflerle ortak gübre alımı",
+       "description": "Toplu alımla maliyet düşer.",
+       "short_term": "Fiyat istikrarı.",
+       "long_term": "Güçlü kooperatifler.",
+       "effects_on_others": "Küçük üreticiye fayda.",
+       "risks": "Organizasyon.",
+       "details": {
+        "cost": 0.2,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "Gübre +0,4",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Organizasyon."
+       },
+       "country_effects": {
+        "arz": 1,
+        "erisim": 1
+       },
+       "group_scores": {
+        "isbirligi": 4,
+        "ortak_cikar": 3
+       },
+       "econ": [
+        {
+         "op": "import",
+         "resource": "gubre",
+         "amount": 0.4,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k3_t4",
+       "title": "Tahıl ithalatı ve depolama",
+       "description": "Gıda açığını kapatmak için tahıl ithalatı.",
+       "short_term": "Raflar dolar.",
+       "long_term": "Dışa bağımlılık.",
+       "effects_on_others": "Yerli üretici fiyat baskısı.",
+       "risks": "Döviz.",
+       "details": {
+        "cost": 1.2,
+        "duration_periods": 0,
+        "resource_need": "Döviz, depo",
+        "capacity_effect": "Bitkisel ürün +3 Mt",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Döviz."
+       },
+       "country_effects": {
+        "arz": 3,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "kriz_yonetimi": 2,
+        "diger_etki": -1
+       },
+       "econ": [
+        {
+         "op": "import",
+         "resource": "tarim_urunu",
+         "amount": 3,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "isletme": {
+     "prompt": "Fiyat şokunda işletmeler ne yapıyor?",
+     "governance": {
+      "affected": [
+       "tuketici"
+      ],
+      "consulted": [
+       "tuketici"
+      ],
+      "mode": "tek",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k3_i1",
+       "title": "Maliyeti tamamen fiyata yansıt",
+       "description": "Fiyatlar %15 artar.",
+       "short_term": "Kâr korunur.",
+       "long_term": "Talep düşer.",
+       "effects_on_others": "Tüketici erişimi daralır.",
+       "risks": "Boykot.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Boykot."
+       },
+       "country_effects": {
+        "erisim": -3,
+        "ekonomi": 1
+       },
+       "group_scores": {
+        "ortak_cikar": -3
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "gida",
+         "sector": "hane",
+         "pct": -4,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k3_i2",
+       "title": "Askıda ekmek ve sosyal fiyat uygulaması",
+       "description": "Temel ürünlerde kâr marjı düşürülür.",
+       "short_term": "Kâr azalır.",
+       "long_term": "Toplumsal güven.",
+       "effects_on_others": "Düşük gelirli tüketicilere fayda.",
+       "risks": "Finansal yük.",
+       "details": {
+        "cost": 0.5,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Finansal yük."
+       },
+       "country_effects": {
+        "erisim": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "ortak_cikar": 4,
+        "isbirligi": 2
+       },
+       "econ": [],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k3_i3",
+       "title": "Gıda israfını azaltan üretim planlaması",
+       "description": "Fire ve israf %20 azalır.",
+       "short_term": "Planlama maliyeti.",
+       "long_term": "Aynı hammaddeyle daha fazla gıda.",
+       "effects_on_others": "Organik atık azalır.",
+       "risks": "Uygulama.",
+       "details": {
+        "cost": 0.3,
+        "duration_periods": 0,
+        "resource_need": "Yazılım",
+        "capacity_effect": "Hammadde ihtiyacı −%5",
+        "energy_water": "—",
+        "environment": "Organik atık −%20",
+        "uncertainty": "Uygulama."
+       },
+       "country_effects": {
+        "arz": 2,
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "kaynak": 4,
+        "uzun_vade": 3
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "gida_isleme",
+         "input": "tarim_urunu",
+         "pct": 5
+        },
+        {
+         "op": "efficiency",
+         "activity": "gida_isleme",
+         "input": "organic_waste",
+         "pct": 20
+        },
+        {
+         "op": "efficiency",
+         "activity": "gida_hizmetleri",
+         "input": "organic_waste",
+         "pct": 20
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k3_i4",
+       "title": "İthal hammaddeye geç",
+       "description": "Yerli tahıl yerine ithal.",
+       "short_term": "Maliyet kontrolü.",
+       "long_term": "Yerli üretici zayıflar.",
+       "effects_on_others": "Üreticinin satışları düşer.",
+       "risks": "Kur.",
+       "details": {
+        "cost": 0.5,
+        "duration_periods": 0,
+        "resource_need": "Döviz",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Kur."
+       },
+       "country_effects": {
+        "ekonomi": -1,
+        "sureklilik": 1
+       },
+       "group_scores": {
+        "diger_etki": -2
+       },
+       "econ": [
+        {
+         "op": "import",
+         "resource": "tarim_urunu",
+         "amount": 2,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "kamu": {
+     "prompt": "Kamu olarak gıda fiyatı ve erişimi nasıl koruyorsunuz?",
+     "governance": {
+      "affected": [
+       "uretici",
+       "tedarikci",
+       "isletme",
+       "kamu",
+       "tuketici"
+      ],
+      "consulted": [
+       "tuketici",
+       "isletme"
+      ],
+      "mode": "onayli",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k3_k1",
+       "title": "Gübre sübvansiyonu",
+       "description": "Gübreye %30 destek.",
+       "short_term": "Bütçe.",
+       "long_term": "Üretim korunur.",
+       "effects_on_others": "Üreticiye fayda.",
+       "risks": "Bütçe açığı.",
+       "details": {
+        "cost": 2,
+        "duration_periods": 0,
+        "resource_need": "Bütçe",
+        "capacity_effect": "Bitkisel üretim korunur",
+        "energy_water": "—",
+        "environment": "Nitrat artabilir",
+        "uncertainty": "Bütçe açığı."
+       },
+       "country_effects": {
+        "arz": 3,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "kriz_yonetimi": 3
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "tarim_bitkisel",
+         "pct": 3,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k3_k2",
+       "title": "Stratejik stoktan piyasaya tahıl",
+       "description": "Stoktan 2 Mt çekiş.",
+       "short_term": "Fiyat rahatlar.",
+       "long_term": "Stok azalır.",
+       "effects_on_others": "Gıda işletmelerine hammadde.",
+       "risks": "Sonraki krizde stok yok.",
+       "details": {
+        "cost": 0.5,
+        "duration_periods": 0,
+        "resource_need": "Stok",
+        "capacity_effect": "Bitkisel ürün +2 Mt",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Sonraki krizde stok yok."
+       },
+       "country_effects": {
+        "arz": 2,
+        "erisim": 2,
+        "dayaniklilik": -2
+       },
+       "group_scores": {
+        "kriz_yonetimi": 3
+       },
+       "econ": [
+        {
+         "op": "storage",
+         "resource": "tarim_urunu",
+         "amount": 2,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k3_k3",
+       "title": "Hedefli gıda kartı (düşük gelirli haneler)",
+       "description": "Gıda kartı ile erişim desteği.",
+       "short_term": "Bütçe.",
+       "long_term": "Erişim korunur.",
+       "effects_on_others": "Tüketicilere fayda.",
+       "risks": "Hedefleme.",
+       "details": {
+        "cost": 2,
+        "duration_periods": 0,
+        "resource_need": "Bütçe",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Hedefleme."
+       },
+       "country_effects": {
+        "erisim": 4,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "ortak_cikar": 4
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "gida",
+         "sector": "hane",
+         "pct": 2,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k3_k4",
+       "title": "İhracat kısıtı",
+       "description": "Gıda ihracatı yarıya indirilir.",
+       "short_term": "İç arz artar.",
+       "long_term": "İhracat geliri ve güven kaybı.",
+       "effects_on_others": "İşletmeler ve üreticiler gelir kaybeder.",
+       "risks": "Ticari misilleme.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "İhracat −3 Mt",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Ticari misilleme."
+       },
+       "country_effects": {
+        "arz": 3,
+        "ekonomi": -3
+       },
+       "group_scores": {
+        "diger_etki": -2
+       },
+       "econ": [
+        {
+         "op": "export",
+         "resource": "gida",
+         "amount": -3,
+         "duration": 1
+        },
+        {
+         "op": "export",
+         "resource": "tarim_urunu",
+         "amount": -3,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": {
+        "required_roles": [
+         "isletme"
+        ],
+        "request_text": "Kamu gıda ihracatını kısmak için işletmelerin görüşünü istiyor.",
+        "on_reject": {
+         "type": "no_effect"
+        }
+       }
+      },
+      {
+       "key": "k3_k5",
+       "title": "Fiyat tavanı ve denetim",
+       "description": "Temel gıdada tavan fiyat.",
+       "short_term": "Fiyat durur.",
+       "long_term": "Arz daralır, kayıt dışı.",
+       "effects_on_others": "İşletmeler zarar.",
+       "risks": "Raf boşalması.",
+       "details": {
+        "cost": 0.2,
+        "duration_periods": 0,
+        "resource_need": "Denetim",
+        "capacity_effect": "Gıda üretimi −%3",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Raf boşalması."
+       },
+       "country_effects": {
+        "erisim": 2,
+        "arz": -2
+       },
+       "group_scores": {
+        "kriz_yonetimi": 1,
+        "diger_etki": -2
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "gida_isleme",
+         "pct": -3,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "tuketici": {
+     "prompt": "Tüketiciler fiyat şokuna nasıl yanıt veriyor?",
+     "governance": {
+      "affected": [
+       "isletme",
+       "kamu"
+      ],
+      "consulted": [],
+      "mode": "tek",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k3_c1",
+       "title": "Mahalle gıda bankaları ve dayanışma",
+       "description": "Gönüllü dağıtım ağları.",
+       "short_term": "Erişim korunur.",
+       "long_term": "Sosyal sermaye.",
+       "effects_on_others": "İşletmelerle iş birliği.",
+       "risks": "Gönüllülük sınırlı.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Gönüllülük sınırlı."
+       },
+       "country_effects": {
+        "erisim": 3
+       },
+       "group_scores": {
+        "isbirligi": 4,
+        "ortak_cikar": 4
+       },
+       "econ": [],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k3_c2",
+       "title": "Stok yapma (panik alım)",
+       "description": "Haneler 1 aylık stok yapar.",
+       "short_term": "Kendi güvencesi.",
+       "long_term": "Raflar boşalır.",
+       "effects_on_others": "Diğer haneler erişemez.",
+       "risks": "Fiyat artışı.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Fiyat artışı."
+       },
+       "country_effects": {
+        "erisim": -3,
+        "arz": -1
+       },
+       "group_scores": {
+        "ortak_cikar": -4
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "gida",
+         "sector": "hane",
+         "pct": 6,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k3_c3",
+       "title": "Evde gıda israfını azalt",
+       "description": "Planlı alışveriş; israf %25 azalır.",
+       "short_term": "Davranış değişikliği.",
+       "long_term": "Talep ve organik atık düşer.",
+       "effects_on_others": "İşletmeler satış kaybı.",
+       "risks": "Süreklilik.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Organik atık azalır",
+        "uncertainty": "Süreklilik."
+       },
+       "country_effects": {
+        "arz": 2,
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "kaynak": 4,
+        "uzun_vade": 3
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "gida",
+         "sector": "hane",
+         "pct": -4
+        },
+        {
+         "op": "efficiency",
+         "activity": "hane",
+         "input": "organic_waste",
+         "pct": 25
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k3_c4",
+       "title": "Yerel üreticiden doğrudan alım",
+       "description": "Kooperatif pazarlarına yönelim.",
+       "short_term": "Fiyat avantajı.",
+       "long_term": "Kısa zincir.",
+       "effects_on_others": "Lojistik ihtiyacı azalır.",
+       "risks": "Erişim kentte sınırlı.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Taşıma emisyonu azalır",
+        "uncertainty": "Erişim kentte sınırlı."
+       },
+       "country_effects": {
+        "erisim": 1,
+        "sureklilik": 1
+       },
+       "group_scores": {
+        "isbirligi": 3
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "lojistik",
+         "sector": "hane",
+         "pct": -5
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k4",
+   "title": "4. Kriz: Lojistik ve soğuk zincir kırılması",
+   "type": "decision",
+   "duration_sec": 900,
+   "public_text": "Bir liman grevi ve demir yolu arızası taşıma kapasitesini %15 azalttı. Soğuk zincir aksıyor; gıda işleme hammaddeye ulaşamıyor, kayıp ve israf artıyor.",
+   "private_info": {
+    "tedarikci": "Kiralanabilir frigorifik araç var ama sürücü eksik.",
+    "kamu": "Demir yolu onarımı en az bir dönem sürecek.",
+    "uretici": "Hasat dönemi; ürünler tarlada bekliyor.",
+    "isletme": "Bazı fabrikalar hammadde yokluğundan durma noktasında.",
+    "tuketici": "Taze ürün fiyatları iki haftada %30 arttı."
+   },
+   "econ_effects": [
+    {
+     "op": "capacity",
+     "activity": "lojistik",
+     "delta": -45,
+     "duration": 1
+    },
+    {
+     "op": "level",
+     "activity": "soguk_zincir",
+     "pct": -15,
+     "duration": 1
+    }
+   ],
+   "decisions": {
+    "uretici": {
+     "prompt": "Taşıma kriziyle ürünü nasıl koruyorsunuz?",
+     "governance": {
+      "affected": [
+       "tedarikci",
+       "isletme"
+      ],
+      "consulted": [],
+      "mode": "tek",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k4_u1",
+       "title": "Tarla başında ön işleme ve kurutma",
+       "description": "Ürünün bir kısmı yerinde kurutulur.",
+       "short_term": "Kayıp azalır.",
+       "long_term": "Katma değer.",
+       "effects_on_others": "Lojistik ihtiyacı azalır.",
+       "risks": "Kalite.",
+       "details": {
+        "cost": 0.4,
+        "duration_periods": 0,
+        "resource_need": "Elektrik +0,5",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Organik atık −%10",
+        "uncertainty": "Kalite."
+       },
+       "country_effects": {
+        "arz": 2
+       },
+       "group_scores": {
+        "kriz_yonetimi": 3,
+        "kaynak": 2
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "tarim_bitkisel",
+         "input": "lojistik",
+         "pct": 10
+        },
+        {
+         "op": "efficiency",
+         "activity": "tarim_bitkisel",
+         "input": "organic_waste",
+         "pct": 10
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k4_u2",
+       "title": "Yakın pazarlara satış",
+       "description": "Kısa mesafeli yerel satış.",
+       "short_term": "Gelir düşük.",
+       "long_term": "Bölgesel zincir.",
+       "effects_on_others": "Kent arzı azalır.",
+       "risks": "Fiyat.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Fiyat."
+       },
+       "country_effects": {
+        "arz": 1,
+        "erisim": 1
+       },
+       "group_scores": {
+        "isbirligi": 2
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "tarim_bitkisel",
+         "input": "lojistik",
+         "pct": 15,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k4_u3",
+       "title": "Ürünü tarlada bırak (hasatı ertele)",
+       "description": "Maliyetten kaçınılır.",
+       "short_term": "Kayıp.",
+       "long_term": "Gıda arzı düşer.",
+       "effects_on_others": "İşletmeler hammadde bulamaz.",
+       "risks": "Gıda krizi.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "Bitkisel −%6",
+        "energy_water": "—",
+        "environment": "Organik atık +5 Mt",
+        "uncertainty": "Gıda krizi."
+       },
+       "country_effects": {
+        "arz": -3
+       },
+       "group_scores": {
+        "ortak_cikar": -3
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "tarim_bitkisel",
+         "pct": -6,
+         "duration": 1
+        },
+        {
+         "op": "indicator",
+         "key": "organik_atik",
+         "delta": 5,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k4_u4",
+       "title": "Ambalaj ve makine üreticileriyle mobil soğuk depo",
+       "description": "Sanayi ve ambalaj üreticileri mobil depo üretir.",
+       "short_term": "Yatırım.",
+       "long_term": "Soğuk zincir kapasitesi +3.",
+       "effects_on_others": "Tedarikçiye kapasite.",
+       "risks": "Süre.",
+       "details": {
+        "cost": 1,
+        "duration_periods": 1,
+        "resource_need": "Metal, elektrik",
+        "capacity_effect": "Soğuk depo +3 Mt",
+        "energy_water": "Elektrik +1",
+        "environment": "Nötr",
+        "uncertainty": "Süre."
+       },
+       "country_effects": {
+        "sureklilik": 2,
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "isbirligi": 3
+       },
+       "econ": [
+        {
+         "op": "capacity",
+         "activity": "soguk_zincir",
+         "delta": 3,
+         "delay": 1,
+         "cost": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "tedarikci": {
+     "prompt": "Taşıma kapasitesini nasıl yeniden kuruyorsunuz?",
+     "governance": {
+      "affected": [
+       "uretici",
+       "isletme",
+       "kamu"
+      ],
+      "consulted": [
+       "kamu"
+      ],
+      "mode": "onayli",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k4_t1",
+       "title": "Kara yoluna kaydır, kiralık filo",
+       "description": "Ek kamyon kiralama.",
+       "short_term": "Kapasite +30.",
+       "long_term": "Yakıt ve emisyon.",
+       "effects_on_others": "Akaryakıt talebi.",
+       "risks": "Sürücü eksikliği.",
+       "details": {
+        "cost": 1,
+        "duration_periods": 0,
+        "resource_need": "Yakıt +2",
+        "capacity_effect": "Lojistik +30",
+        "energy_water": "—",
+        "environment": "CO₂ +6 Mt",
+        "uncertainty": "Sürücü eksikliği."
+       },
+       "country_effects": {
+        "sureklilik": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "kriz_yonetimi": 3
+       },
+       "econ": [
+        {
+         "op": "capacity",
+         "activity": "lojistik",
+         "delta": 30,
+         "duration": 1
+        },
+        {
+         "op": "efficiency",
+         "activity": "lojistik",
+         "input": "yakit",
+         "pct": -10,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k4_t2",
+       "title": "Gıdaya öncelikli taşıma koridoru",
+       "description": "Gıda ve soğuk zincire öncelik.",
+       "short_term": "Gıda akışı sürer.",
+       "long_term": "Sanayi gecikir.",
+       "effects_on_others": "Sanayi siparişleri gecikir.",
+       "risks": "İtiraz.",
+       "details": {
+        "cost": 0.2,
+        "duration_periods": 0,
+        "resource_need": "Koordinasyon",
+        "capacity_effect": "Sanayi lojistiği −%10",
+        "energy_water": "—",
+        "environment": "Gıda kaybı azalır",
+        "uncertainty": "İtiraz."
+       },
+       "country_effects": {
+        "arz": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "ortak_cikar": 4,
+        "isbirligi": 3
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "sanayi",
+         "input": "lojistik",
+         "pct": 10,
+         "duration": 1
+        },
+        {
+         "op": "level",
+         "activity": "sanayi",
+         "pct": -2,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": {
+        "required_roles": [
+         "kamu"
+        ],
+        "request_text": "Tedarikçi, gıdaya öncelikli koridor için kamu düzenlemesi istiyor.",
+        "on_reject": {
+         "type": "no_effect"
+        }
+       }
+      },
+      {
+       "key": "k4_t3",
+       "title": "Demir yolu ve kıyı taşımacılığı yatırımı (2 dönem)",
+       "description": "Kapasite kalıcı artar, yakıt ihtiyacı düşer.",
+       "short_term": "Maliyet.",
+       "long_term": "Kalıcı dayanıklılık.",
+       "effects_on_others": "Kamu ortaklığı.",
+       "risks": "Uzun süre.",
+       "details": {
+        "cost": 5,
+        "duration_periods": 2,
+        "resource_need": "Çelik, makine",
+        "capacity_effect": "Lojistik +40",
+        "energy_water": "Elektrik +2",
+        "environment": "CO₂ −%15 (lojistik)",
+        "uncertainty": "Uzun süre."
+       },
+       "country_effects": {
+        "dayaniklilik": 4,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "uzun_vade": 4
+       },
+       "econ": [
+        {
+         "op": "capacity",
+         "activity": "lojistik",
+         "delta": 40,
+         "delay": 2,
+         "cost": 5
+        },
+        {
+         "op": "efficiency",
+         "activity": "lojistik",
+         "input": "yakit",
+         "pct": 15,
+         "delay": 2
+        },
+        {
+         "op": "efficiency",
+         "activity": "lojistik",
+         "input": "co2",
+         "pct": 15,
+         "delay": 2
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k4_t4",
+       "title": "Fiyatı artır, kapasiteyi ihaleyle sat",
+       "description": "Taşıma en yüksek teklife.",
+       "short_term": "Gelir artar.",
+       "long_term": "Küçük işletmeler dışlanır.",
+       "effects_on_others": "Gıda erişimi düşer.",
+       "risks": "Tekel.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Tekel."
+       },
+       "country_effects": {
+        "erisim": -3,
+        "ekonomi": 1
+       },
+       "group_scores": {
+        "ortak_cikar": -4
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "gida_isleme",
+         "pct": -4,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "isletme": {
+     "prompt": "Hammadde ve soğuk zincir kesintisinde ne yapıyorsunuz?",
+     "governance": {
+      "affected": [
+       "tuketici",
+       "tedarikci"
+      ],
+      "consulted": [],
+      "mode": "tek",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k4_i1",
+       "title": "Dayanıklı ürünlere geçiş (konserve, kuru gıda)",
+       "description": "Soğuk zincir ihtiyacı %20 azalır.",
+       "short_term": "Ürün gamı değişir.",
+       "long_term": "Kriz esnekliği.",
+       "effects_on_others": "Tüketici tercihi.",
+       "risks": "Besin değeri.",
+       "details": {
+        "cost": 0.4,
+        "duration_periods": 0,
+        "resource_need": "Ambalaj +0,5",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Gıda kaybı azalır",
+        "uncertainty": "Besin değeri."
+       },
+       "country_effects": {
+        "arz": 2,
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "kriz_yonetimi": 3
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "gida_isleme",
+         "input": "soguk_depo",
+         "pct": 20,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k4_i2",
+       "title": "Bölgesel tedarikçilerle sözleşme",
+       "description": "Yakın üreticilerden alım.",
+       "short_term": "Maliyet artar.",
+       "long_term": "Kısa zincir.",
+       "effects_on_others": "Üreticiye fayda.",
+       "risks": "Kalite.",
+       "details": {
+        "cost": 0.3,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Taşıma emisyonu azalır",
+        "uncertainty": "Kalite."
+       },
+       "country_effects": {
+        "sureklilik": 2
+       },
+       "group_scores": {
+        "isbirligi": 3,
+        "uzun_vade": 2
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "gida_isleme",
+         "input": "lojistik",
+         "pct": 15
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k4_i3",
+       "title": "Üretimi geçici durdur",
+       "description": "Tesis 1 dönem %15 düşük kapasite.",
+       "short_term": "Maliyet korunur.",
+       "long_term": "Raflar boşalır.",
+       "effects_on_others": "Tüketici ve üretici zarar.",
+       "risks": "Pazar kaybı.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "Gıda −%15",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Pazar kaybı."
+       },
+       "country_effects": {
+        "arz": -4,
+        "erisim": -2
+       },
+       "group_scores": {
+        "ortak_cikar": -3
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "gida_isleme",
+         "pct": -15,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k4_i4",
+       "title": "Gıda kurtarma ve bağış ağı",
+       "description": "Son tüketim tarihi yaklaşan ürünler bağışlanır.",
+       "short_term": "Kayıp azalır.",
+       "long_term": "İsraf kültürü değişir.",
+       "effects_on_others": "Düşük gelirli tüketiciye fayda.",
+       "risks": "Lojistik.",
+       "details": {
+        "cost": 0.1,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Organik atık −%15",
+        "uncertainty": "Lojistik."
+       },
+       "country_effects": {
+        "erisim": 2,
+        "dayaniklilik": 1
+       },
+       "group_scores": {
+        "ortak_cikar": 4
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "gida_hizmetleri",
+         "input": "organic_waste",
+         "pct": 15
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "kamu": {
+     "prompt": "Kamu olarak lojistik krizini nasıl çözüyorsunuz?",
+     "governance": {
+      "affected": [
+       "uretici",
+       "tedarikci",
+       "isletme",
+       "kamu",
+       "tuketici"
+      ],
+      "consulted": [
+       "tedarikci"
+      ],
+      "mode": "onayli",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k4_k1",
+       "title": "Arabuluculuk ve acil demir yolu onarımı",
+       "description": "Grev sonlandırılır, demir yolu hızla onarılır.",
+       "short_term": "Kapasite kısmen döner.",
+       "long_term": "Güven.",
+       "effects_on_others": "Tedarikçi rahatlar.",
+       "risks": "Sendika itirazı.",
+       "details": {
+        "cost": 1,
+        "duration_periods": 0,
+        "resource_need": "Bütçe",
+        "capacity_effect": "Lojistik +25",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Sendika itirazı."
+       },
+       "country_effects": {
+        "sureklilik": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "kriz_yonetimi": 4,
+        "isbirligi": 3
+       },
+       "econ": [
+        {
+         "op": "capacity",
+         "activity": "lojistik",
+         "delta": 25,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k4_k2",
+       "title": "Soğuk zincir yatırımına teşvik (1 dönem)",
+       "description": "Soğuk depo kapasitesi +4.",
+       "short_term": "Bütçe.",
+       "long_term": "Kalıcı kapasite.",
+       "effects_on_others": "Tedarikçi ve işletmelere fayda.",
+       "risks": "Elektrik talebi artar.",
+       "details": {
+        "cost": 1.5,
+        "duration_periods": 1,
+        "resource_need": "Ekipman",
+        "capacity_effect": "Soğuk depo +4",
+        "energy_water": "Elektrik +1,6",
+        "environment": "Gıda kaybı azalır",
+        "uncertainty": "Elektrik talebi artar."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 3
+       },
+       "econ": [
+        {
+         "op": "capacity",
+         "activity": "soguk_zincir",
+         "delta": 4,
+         "delay": 1,
+         "cost": 1.5
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k4_k3",
+       "title": "Gıda ithalatı ve liman muafiyeti",
+       "description": "Gıda ithalatına öncelikli boşaltma.",
+       "short_term": "Raflar dolar.",
+       "long_term": "Dışa bağımlılık.",
+       "effects_on_others": "Yerli üretici rekabeti.",
+       "risks": "Döviz.",
+       "details": {
+        "cost": 1,
+        "duration_periods": 0,
+        "resource_need": "Döviz",
+        "capacity_effect": "Gıda +3 Mt",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Döviz."
+       },
+       "country_effects": {
+        "arz": 3,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "kriz_yonetimi": 2,
+        "diger_etki": -1
+       },
+       "econ": [
+        {
+         "op": "import",
+         "resource": "gida",
+         "amount": 3,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k4_k4",
+       "title": "Ordu ve belediye araçlarıyla dağıtım",
+       "description": "Kamu araçları gıda dağıtımına.",
+       "short_term": "Hızlı.",
+       "long_term": "Geçici.",
+       "effects_on_others": "Kamu hizmetleri aksar.",
+       "risks": "Kapasite.",
+       "details": {
+        "cost": 0.5,
+        "duration_periods": 0,
+        "resource_need": "Yakıt +1",
+        "capacity_effect": "Lojistik +15",
+        "energy_water": "—",
+        "environment": "CO₂ +3 Mt",
+        "uncertainty": "Kapasite."
+       },
+       "country_effects": {
+        "erisim": 3
+       },
+       "group_scores": {
+        "kriz_yonetimi": 3
+       },
+       "econ": [
+        {
+         "op": "capacity",
+         "activity": "lojistik",
+         "delta": 15,
+         "duration": 1
+        },
+        {
+         "op": "level",
+         "activity": "kamu_hizmetleri",
+         "pct": -5,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "tuketici": {
+     "prompt": "Tüketiciler taşıma krizinde ne yapıyor?",
+     "governance": {
+      "affected": [
+       "isletme"
+      ],
+      "consulted": [],
+      "mode": "tek",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k4_c1",
+       "title": "Mevsimlik ve yerel ürüne yönel",
+       "description": "Taze ürün talebi yerel pazara.",
+       "short_term": "Çeşit azalır.",
+       "long_term": "Kısa zincir.",
+       "effects_on_others": "Lojistik yükü azalır.",
+       "risks": "—",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Taşıma emisyonu azalır",
+        "uncertainty": "—"
+       },
+       "country_effects": {
+        "sureklilik": 2
+       },
+       "group_scores": {
+        "isbirligi": 2,
+        "uzun_vade": 2
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "lojistik",
+         "sector": "hane",
+         "pct": -10,
+         "duration": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k4_c2",
+       "title": "Online sipariş ve eve teslimat talebi",
+       "description": "Bireysel teslimat artar.",
+       "short_term": "Konfor.",
+       "long_term": "Lojistik yükü artar.",
+       "effects_on_others": "Dağıtım ağları zorlanır.",
+       "risks": "Teslim gecikmesi.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "CO₂ artar",
+        "uncertainty": "Teslim gecikmesi."
+       },
+       "country_effects": {
+        "sureklilik": -1
+       },
+       "group_scores": {
+        "diger_etki": -2
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "lojistik",
+         "sector": "hane",
+         "pct": 10,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k4_c3",
+       "title": "Topluluk destekli tarım abonelikleri",
+       "description": "Hane grupları çiftliklerle doğrudan anlaşır.",
+       "short_term": "Kurulum.",
+       "long_term": "Kalıcı yerel zincir.",
+       "effects_on_others": "Üreticiye istikrarlı gelir.",
+       "risks": "Ölçek.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 1,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Olumlu",
+        "uncertainty": "Ölçek."
+       },
+       "country_effects": {
+        "erisim": 1,
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "isbirligi": 4,
+        "uzun_vade": 3
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "lojistik",
+         "sector": "hane",
+         "pct": -6,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k4_c4",
+       "title": "Fiyat artışlarına karşı boykot",
+       "description": "Belirli zincirleri boykot.",
+       "short_term": "Fiyat baskısı.",
+       "long_term": "Belirsiz.",
+       "effects_on_others": "İşletmeler zarar.",
+       "risks": "Erişim sorunu.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Nötr",
+        "uncertainty": "Erişim sorunu."
+       },
+       "country_effects": {
+        "erisim": -1,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "isbirligi": -2
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "gida",
+         "sector": "hane",
+         "pct": -3,
+         "duration": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "k5",
+   "title": "5. Kriz: Karbon sınır vergisi ve iklim dönüşümü",
+   "type": "decision",
+   "duration_sec": 900,
+   "public_text": "AB Sınırda Karbon Düzenleme Mekanizması devreye giriyor; karbon yoğun ihracat ek maliyetle karşılaşıyor. Aynı dönemde sıcak hava dalgası elektrik ve su talebini artırıyor. Bu son dönemde alınan kararlar uzun vadeli yolu belirleyecek.",
+   "private_info": {
+    "uretici": "Sanayi ihracatının önemli kısmı AB pazarına gidiyor.",
+    "kamu": "Uluslararası iklim finansmanı başvurusu için somut taahhüt gerekiyor.",
+    "isletme": "Büyük zincirler düşük karbonlu tedarik istiyor.",
+    "tedarikci": "Elektrikli kamyon pilotları başlatılabilir.",
+    "tuketici": "Gençler iklim eylemi için örgütleniyor."
+   },
+   "econ_effects": [
+    {
+     "op": "indicator",
+     "key": "karbon_maliyeti",
+     "delta": 4,
+     "note": "SKDM"
+    },
+    {
+     "op": "demand",
+     "resource": "elektrik",
+     "sector": "hane",
+     "pct": 5,
+     "duration": 1,
+     "note": "Sıcak hava dalgası"
+    }
+   ],
+   "conditional_texts": [
+    {
+     "when": {
+      "stage_key": "k1",
+      "role": "uretici",
+      "option_key": "k1_u2"
+     },
+     "text": "Yeni kömür santrali devreye girmek üzere; SKDM maliyeti bu santral nedeniyle daha yüksek olacak.",
+     "econ": [
+      {
+       "op": "indicator",
+       "key": "karbon_maliyeti",
+       "delta": 1.5
+      }
+     ]
+    },
+    {
+     "when": {
+      "stage_key": "k1",
+      "role": "uretici",
+      "option_key": "k1_u3"
+     },
+     "text": "Hızlandırılan yenilenebilir yatırımları şebekeye bağlandı; karbon maliyeti baskısı azaldı.",
+     "econ": [
+      {
+       "op": "indicator",
+       "key": "karbon_maliyeti",
+       "delta": -1
+      }
+     ]
+    }
+   ],
+   "decisions": {
+    "uretici": {
+     "prompt": "Üretici olarak karbon dönüşümüne nasıl başlıyorsunuz?",
+     "governance": {
+      "affected": [
+       "uretici",
+       "tedarikci",
+       "isletme",
+       "kamu",
+       "tuketici"
+      ],
+      "consulted": [
+       "kamu",
+       "tedarikci"
+      ],
+      "mode": "uzlasi",
+      "note": "Dönüşüm kararı tüm aktörleri etkiler."
+     },
+     "options": [
+      {
+       "key": "k5_u1",
+       "title": "Kömür santrallerini kademeli kapatma planı (3 dönem)",
+       "description": "Kömür üretimi 3 dönem sonra %40 azalır.",
+       "short_term": "Madencilik istihdamı risk altında.",
+       "long_term": "Emisyon ve karbon maliyeti düşer.",
+       "effects_on_others": "Madencilik bölgeleri için adil geçiş gerekir.",
+       "risks": "Arz açığı riski.",
+       "details": {
+        "cost": 3,
+        "duration_periods": 3,
+        "resource_need": "Yenilenebilir yatırımı",
+        "capacity_effect": "Kömür elektriği −%40",
+        "energy_water": "Su çekimi azalır",
+        "environment": "CO₂ −44 Mt",
+        "uncertainty": "Arz açığı riski."
+       },
+       "country_effects": {
+        "dayaniklilik": 4,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "uzun_vade": 5,
+        "ortak_cikar": 3
+       },
+       "econ": [
+        {
+         "op": "level",
+         "activity": "komur_santrali",
+         "pct": -40,
+         "delay": 3
+        },
+        {
+         "op": "level",
+         "activity": "madencilik",
+         "pct": -40,
+         "delay": 3
+        },
+        {
+         "op": "indicator",
+         "key": "karbon_maliyeti",
+         "delta": -2,
+         "delay": 3
+        }
+       ],
+       "default": false,
+       "approval": {
+        "required_roles": [
+         "kamu"
+        ],
+        "request_text": "Üretici kömürden çıkış planı için adil geçiş fonu istiyor.",
+        "on_reject": {
+         "type": "fallback",
+         "option_key": "k5_u3"
+        }
+       }
+      },
+      {
+       "key": "k5_u2",
+       "title": "Sanayide yeşil hidrojen ve elektrifikasyon",
+       "description": "Kömür ve gazın bir kısmı elektrikle ikame edilir.",
+       "short_term": "Elektrik talebi artar.",
+       "long_term": "Karbon maliyeti düşer.",
+       "effects_on_others": "Elektrik arzı baskı altına girer.",
+       "risks": "Teknoloji maliyeti.",
+       "details": {
+        "cost": 6,
+        "duration_periods": 2,
+        "resource_need": "Elektrik +15 TWh",
+        "capacity_effect": "Sanayi yakıtı −%30",
+        "energy_water": "Su +0,5",
+        "environment": "CO₂ −30 Mt",
+        "uncertainty": "Teknoloji maliyeti."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "uzun_vade": 4
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "sanayi",
+         "input": "komur",
+         "pct": 30,
+         "delay": 2
+        },
+        {
+         "op": "efficiency",
+         "activity": "sanayi",
+         "input": "dogalgaz",
+         "pct": 30,
+         "delay": 2
+        },
+        {
+         "op": "efficiency",
+         "activity": "sanayi",
+         "input": "elektrik",
+         "pct": -11,
+         "delay": 2
+        },
+        {
+         "op": "efficiency",
+         "activity": "sanayi",
+         "input": "co2",
+         "pct": 18,
+         "delay": 2
+        },
+        {
+         "op": "indicator",
+         "key": "karbon_maliyeti",
+         "delta": -1.5,
+         "delay": 2
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k5_u3",
+       "title": "Karbon maliyetini öde, üretimi sürdür",
+       "description": "Mevcut yapı korunur.",
+       "short_term": "Maliyet artar.",
+       "long_term": "Rekabet kaybı.",
+       "effects_on_others": "Kamu ve tüketiciye yük.",
+       "risks": "Pazar kaybı.",
+       "details": {
+        "cost": 4,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Emisyon sürer",
+        "uncertainty": "Pazar kaybı."
+       },
+       "country_effects": {
+        "ekonomi": -3
+       },
+       "group_scores": {
+        "uzun_vade": -3
+       },
+       "econ": [
+        {
+         "op": "export",
+         "resource": "gida",
+         "amount": -0.5
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k5_u4",
+       "title": "Rejeneratif tarım ve metan azaltımı",
+       "description": "Toprak karbonu ve yem katkılarıyla emisyon azaltımı.",
+       "short_term": "Verim hafif düşer.",
+       "long_term": "Toprak sağlığı.",
+       "effects_on_others": "Gıda işletmelerine düşük karbon tedarik.",
+       "risks": "Ölçüm zorluğu.",
+       "details": {
+        "cost": 1,
+        "duration_periods": 1,
+        "resource_need": "Eğitim",
+        "capacity_effect": "Bitkisel −%2",
+        "energy_water": "Su −%5",
+        "environment": "CO₂ −12 Mt",
+        "uncertainty": "Ölçüm zorluğu."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "arz": -1
+       },
+       "group_scores": {
+        "uzun_vade": 4,
+        "kaynak": 3
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "hayvancilik",
+         "input": "co2",
+         "pct": 20,
+         "delay": 1
+        },
+        {
+         "op": "efficiency",
+         "activity": "tarim_bitkisel",
+         "input": "co2",
+         "pct": 20,
+         "delay": 1
+        },
+        {
+         "op": "level",
+         "activity": "tarim_bitkisel",
+         "pct": -2,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k5_u5",
+       "title": "Atıktan enerji ve geri kazanım yatırımı",
+       "description": "Atık yönetimi kapasitesi ikiye katlanır.",
+       "short_term": "Yatırım.",
+       "long_term": "Geri kazanım artar, katı atık azalır.",
+       "effects_on_others": "Belediyelerle iş birliği.",
+       "risks": "Hava kirliliği itirazı.",
+       "details": {
+        "cost": 2,
+        "duration_periods": 1,
+        "resource_need": "Ekipman",
+        "capacity_effect": "+2 TWh elektrik",
+        "energy_water": "—",
+        "environment": "Katı atık −%20",
+        "uncertainty": "Hava kirliliği itirazı."
+       },
+       "country_effects": {
+        "dayaniklilik": 2,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "kaynak": 3
+       },
+       "econ": [
+        {
+         "op": "new_activity",
+         "delay": 1,
+         "activity": {
+          "key": "atiktan_enerji",
+          "label": "Atıktan enerji tesisleri",
+          "role": "uretici",
+          "subsector": "atik",
+          "sector": "enerji",
+          "output_resource": "elektrik",
+          "output": 2,
+          "inputs": {},
+          "recycled": 6,
+          "co2": 2,
+          "air_other": 10,
+          "investment_cost": 2,
+          "build_periods": 1
+         }
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "tedarikci": {
+     "prompt": "Tedarikçi olarak düşük karbonlu lojistiğe geçiyor musunuz?",
+     "governance": {
+      "affected": [
+       "isletme",
+       "kamu"
+      ],
+      "consulted": [],
+      "mode": "tek",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k5_t1",
+       "title": "Elektrikli kamyon ve demir yolu dönüşümü (2 dönem)",
+       "description": "Yakıt ihtiyacı %25 azalır, elektrik ihtiyacı artar.",
+       "short_term": "Yatırım.",
+       "long_term": "Emisyon ve yakıt ithalatı düşer.",
+       "effects_on_others": "Elektrik talebi artar.",
+       "risks": "Şarj altyapısı.",
+       "details": {
+        "cost": 3,
+        "duration_periods": 2,
+        "resource_need": "Elektrik +5 TWh",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "CO₂ −15 Mt",
+        "uncertainty": "Şarj altyapısı."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 4
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "lojistik",
+         "input": "yakit",
+         "pct": 25,
+         "delay": 2
+        },
+        {
+         "op": "efficiency",
+         "activity": "lojistik",
+         "input": "elektrik",
+         "pct": -250,
+         "delay": 2
+        },
+        {
+         "op": "efficiency",
+         "activity": "lojistik",
+         "input": "co2",
+         "pct": 25,
+         "delay": 2
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k5_t2",
+       "title": "Rota optimizasyonu ve doluluk artırma",
+       "description": "Boş sefer %15 azalır.",
+       "short_term": "Yazılım.",
+       "long_term": "Yakıt tasarrufu.",
+       "effects_on_others": "Herkese fayda.",
+       "risks": "Veri paylaşımı.",
+       "details": {
+        "cost": 0.3,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "CO₂ −%10",
+        "uncertainty": "Veri paylaşımı."
+       },
+       "country_effects": {
+        "sureklilik": 1,
+        "dayaniklilik": 1
+       },
+       "group_scores": {
+        "kaynak": 3,
+        "isbirligi": 2
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "lojistik",
+         "input": "yakit",
+         "pct": 10
+        },
+        {
+         "op": "efficiency",
+         "activity": "lojistik",
+         "input": "co2",
+         "pct": 10
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k5_t3",
+       "title": "Ucuz fosil yakıtla rekabete devam",
+       "description": "Maliyet avantajı korunur.",
+       "short_term": "Kâr.",
+       "long_term": "AB müşterileri kaybedilir.",
+       "effects_on_others": "İhracatçılar zarar görür.",
+       "risks": "Pazar kaybı.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Emisyon sürer",
+        "uncertainty": "Pazar kaybı."
+       },
+       "country_effects": {
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": -3
+       },
+       "econ": [
+        {
+         "op": "export",
+         "resource": "gida",
+         "amount": -0.5
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k5_t4",
+       "title": "Geri dönüşümlü ambalaj lojistiği",
+       "description": "Depozito ve iade sistemi.",
+       "short_term": "Organizasyon.",
+       "long_term": "Ambalaj ihtiyacı ve atık düşer.",
+       "effects_on_others": "İşletmeler ve tüketiciler.",
+       "risks": "Uyum.",
+       "details": {
+        "cost": 0.5,
+        "duration_periods": 1,
+        "resource_need": "—",
+        "capacity_effect": "Ambalaj −%15",
+        "energy_water": "—",
+        "environment": "Katı atık azalır",
+        "uncertainty": "Uyum."
+       },
+       "country_effects": {
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "kaynak": 3
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "gida_isleme",
+         "input": "ambalaj",
+         "pct": 15,
+         "delay": 1
+        },
+        {
+         "op": "demand",
+         "resource": "ambalaj",
+         "sector": "hane",
+         "pct": -15,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "isletme": {
+     "prompt": "İşletmeler iklim dönüşümünde hangi yolu seçiyor?",
+     "governance": {
+      "affected": [
+       "tuketici",
+       "uretici"
+      ],
+      "consulted": [],
+      "mode": "tek",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k5_i1",
+       "title": "Düşük karbonlu menü ve tedarik",
+       "description": "Bitki ağırlıklı menü ve sertifikalı tedarik.",
+       "short_term": "Müşteri uyumu.",
+       "long_term": "Emisyon ve israf düşer.",
+       "effects_on_others": "Hayvancılık talebi azalır.",
+       "risks": "Talep.",
+       "details": {
+        "cost": 0.3,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Olumlu",
+        "uncertainty": "Talep."
+       },
+       "country_effects": {
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "uzun_vade": 3
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "gida_isleme",
+         "input": "hayvansal_urun",
+         "pct": 8
+        },
+        {
+         "op": "level",
+         "activity": "hayvancilik",
+         "pct": -3
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k5_i2",
+       "title": "Enerji verimli ekipman ve ısı pompası",
+       "description": "Mutfak ve tesislerde elektrifikasyon.",
+       "short_term": "Yatırım.",
+       "long_term": "Enerji maliyeti düşer.",
+       "effects_on_others": "Şebeke yükü azalır.",
+       "risks": "Finansman.",
+       "details": {
+        "cost": 1,
+        "duration_periods": 1,
+        "resource_need": "Ekipman",
+        "capacity_effect": "—",
+        "energy_water": "Elektrik −%15 (hizmetler)",
+        "environment": "Olumlu",
+        "uncertainty": "Finansman."
+       },
+       "country_effects": {
+        "dayaniklilik": 2,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "kaynak": 2
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "gida_hizmetleri",
+         "input": "elektrik",
+         "pct": 15,
+         "delay": 1
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k5_i3",
+       "title": "Organik atığı biyogaza ver",
+       "description": "Organik atık anlaşmalı tesislere.",
+       "short_term": "Lojistik.",
+       "long_term": "Atık azalır, enerji üretilir.",
+       "effects_on_others": "Atık yönetimine iş.",
+       "risks": "Kapasite.",
+       "details": {
+        "cost": 0.4,
+        "duration_periods": 1,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Organik atık −%30",
+        "uncertainty": "Kapasite."
+       },
+       "country_effects": {
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "kaynak": 4
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "gida_hizmetleri",
+         "input": "organic_waste",
+         "pct": 30,
+         "delay": 1
+        },
+        {
+         "op": "efficiency",
+         "activity": "gida_isleme",
+         "input": "organic_waste",
+         "pct": 30,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k5_i4",
+       "title": "Değişiklik yapma",
+       "description": "Mevcut işleyiş sürer.",
+       "short_term": "Maliyet yok.",
+       "long_term": "Müşteri ve pazar kaybı.",
+       "effects_on_others": "—",
+       "risks": "Rekabet.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Emisyon sürer",
+        "uncertainty": "Rekabet."
+       },
+       "country_effects": {
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": -2
+       },
+       "econ": [],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "kamu": {
+     "prompt": "Kamu iklim dönüşümü için hangi çerçeveyi kuruyor?",
+     "governance": {
+      "affected": [
+       "uretici",
+       "tedarikci",
+       "isletme",
+       "kamu",
+       "tuketici"
+      ],
+      "consulted": [
+       "uretici",
+       "tedarikci",
+       "isletme",
+       "kamu",
+       "tuketici"
+      ],
+      "mode": "uzlasi",
+      "note": "Ulusal dönüşüm kararı tüm aktörlerle müzakere edilir."
+     },
+     "options": [
+      {
+       "key": "k5_k1",
+       "title": "Ulusal emisyon ticaret sistemi",
+       "description": "Sanayi ve enerjiye karbon fiyatı.",
+       "short_term": "Maliyet sanayiye.",
+       "long_term": "SKDM maliyeti yurt içinde kalır.",
+       "effects_on_others": "Sanayi ve üretici maliyet üstlenir.",
+       "risks": "Rekabet kaygısı.",
+       "details": {
+        "cost": 0.5,
+        "duration_periods": 1,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "CO₂ −%8",
+        "uncertainty": "Rekabet kaygısı."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 4,
+        "ortak_cikar": 3
+       },
+       "econ": [
+        {
+         "op": "indicator",
+         "key": "karbon_maliyeti",
+         "delta": -2.5,
+         "delay": 1
+        },
+        {
+         "op": "efficiency",
+         "activity": "sanayi",
+         "input": "co2",
+         "pct": 8,
+         "delay": 1
+        },
+        {
+         "op": "efficiency",
+         "activity": "komur_santrali",
+         "input": "co2",
+         "pct": 5,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": {
+        "required_roles": [
+         "uretici"
+        ],
+        "request_text": "Kamu emisyon ticaret sistemi için üreticilerin görüşünü istiyor.",
+        "on_reject": {
+         "type": "no_effect"
+        }
+       }
+      },
+      {
+       "key": "k5_k2",
+       "title": "Adil geçiş fonu ve yeşil kredi",
+       "description": "Madencilik bölgeleri ve KOBİlere destek.",
+       "short_term": "Bütçe.",
+       "long_term": "Dönüşüm kabulü artar.",
+       "effects_on_others": "Tüm aktörlere destek.",
+       "risks": "Bütçe açığı.",
+       "details": {
+        "cost": 4,
+        "duration_periods": 0,
+        "resource_need": "Bütçe",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Dolaylı olumlu",
+        "uncertainty": "Bütçe açığı."
+       },
+       "country_effects": {
+        "erisim": 1,
+        "dayaniklilik": 3,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "ortak_cikar": 4,
+        "uzun_vade": 4
+       },
+       "econ": [],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k5_k3",
+       "title": "Yenilenebilir ihaleleri (YEKA, 2 dönem)",
+       "description": "30 TWh/yıl yeni yenilenebilir.",
+       "short_term": "Bütçe ve arazi.",
+       "long_term": "İthal yakıt ve emisyon düşer.",
+       "effects_on_others": "Üretici ve tedarikçiye iş.",
+       "risks": "Arazi itirazı.",
+       "details": {
+        "cost": 10,
+        "duration_periods": 2,
+        "resource_need": "Arazi",
+        "capacity_effect": "+30 TWh",
+        "energy_water": "Yok",
+        "environment": "Arazi +90 bin ha",
+        "uncertainty": "Arazi itirazı."
+       },
+       "country_effects": {
+        "dayaniklilik": 4,
+        "ekonomi": -2
+       },
+       "group_scores": {
+        "uzun_vade": 5
+       },
+       "econ": [
+        {
+         "op": "new_activity",
+         "delay": 2,
+         "activity": {
+          "key": "yeka",
+          "label": "YEKA yenilenebilir santralleri",
+          "role": "uretici",
+          "subsector": "enerji",
+          "sector": "enerji",
+          "output_resource": "elektrik",
+          "output": 30,
+          "renewable": true,
+          "inputs": {},
+          "land": 90,
+          "production_cost": 1,
+          "investment_cost": 10,
+          "build_periods": 2
+         }
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k5_k4",
+       "title": "Teşviklerle ihracatçıyı koru (sınır maliyetini bütçeden öde)",
+       "description": "Karbon maliyeti kamu tarafından üstlenilir.",
+       "short_term": "Sanayi rahatlar.",
+       "long_term": "Dönüşüm ertelenir; bütçe yükü.",
+       "effects_on_others": "Diğer kamu hizmetleri kısılır.",
+       "risks": "Sürdürülemez.",
+       "details": {
+        "cost": 4,
+        "duration_periods": 0,
+        "resource_need": "Bütçe",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Emisyon sürer",
+        "uncertainty": "Sürdürülemez."
+       },
+       "country_effects": {
+        "ekonomi": -3,
+        "dayaniklilik": -2
+       },
+       "group_scores": {
+        "uzun_vade": -3
+       },
+       "econ": [],
+       "default": false,
+       "approval": null
+      }
+     ]
+    },
+    "tuketici": {
+     "prompt": "Tüketiciler iklim dönüşümüne nasıl katılıyor?",
+     "governance": {
+      "affected": [
+       "isletme",
+       "kamu"
+      ],
+      "consulted": [],
+      "mode": "tek",
+      "note": ""
+     },
+     "options": [
+      {
+       "key": "k5_c1",
+       "title": "Toplu taşıma ve bisiklet",
+       "description": "Hane ulaşımında yakıt %15 azalır.",
+       "short_term": "Alışkanlık.",
+       "long_term": "Emisyon ve yakıt ithalatı düşer.",
+       "effects_on_others": "Kamu altyapısı gerekir.",
+       "risks": "Altyapı.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "CO₂ −%8 (hane)",
+        "uncertainty": "Altyapı."
+       },
+       "country_effects": {
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "uzun_vade": 3,
+        "ortak_cikar": 2
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "yakit",
+         "sector": "hane",
+         "pct": -15
+        },
+        {
+         "op": "efficiency",
+         "activity": "hane",
+         "input": "co2",
+         "pct": 8
+        }
+       ],
+       "default": true,
+       "approval": null
+      },
+      {
+       "key": "k5_c2",
+       "title": "Konut yalıtımı ve ısı pompası",
+       "description": "Gaz talebi %20 azalır, elektrik %5 artar.",
+       "short_term": "Yatırım.",
+       "long_term": "Fatura ve emisyon düşer.",
+       "effects_on_others": "Elektrik talebi artar.",
+       "risks": "Finansman.",
+       "details": {
+        "cost": 2,
+        "duration_periods": 1,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "Elektrik +3 TWh",
+        "environment": "CO₂ −%12 (hane)",
+        "uncertainty": "Finansman."
+       },
+       "country_effects": {
+        "dayaniklilik": 3,
+        "ekonomi": -1
+       },
+       "group_scores": {
+        "uzun_vade": 4
+       },
+       "econ": [
+        {
+         "op": "demand",
+         "resource": "dogalgaz",
+         "sector": "hane",
+         "pct": -20,
+         "delay": 1
+        },
+        {
+         "op": "demand",
+         "resource": "elektrik",
+         "sector": "hane",
+         "pct": 5,
+         "delay": 1
+        },
+        {
+         "op": "efficiency",
+         "activity": "hane",
+         "input": "co2",
+         "pct": 12,
+         "delay": 1
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k5_c3",
+       "title": "Sürdürülebilir tüketim ve sıfır atık",
+       "description": "Ambalaj ve atık %20 azalır.",
+       "short_term": "Davranış değişikliği.",
+       "long_term": "Katı atık düşer, geri kazanım artar.",
+       "effects_on_others": "İşletmeler uyum sağlar.",
+       "risks": "Süreklilik.",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Katı atık −%20",
+        "uncertainty": "Süreklilik."
+       },
+       "country_effects": {
+        "dayaniklilik": 2
+       },
+       "group_scores": {
+        "kaynak": 4
+       },
+       "econ": [
+        {
+         "op": "efficiency",
+         "activity": "hane",
+         "input": "solid_waste",
+         "pct": 20
+        },
+        {
+         "op": "demand",
+         "resource": "ambalaj",
+         "sector": "hane",
+         "pct": -20
+        }
+       ],
+       "default": false,
+       "approval": null
+      },
+      {
+       "key": "k5_c4",
+       "title": "Maliyet artışına karşı çık",
+       "description": "Dönüşüm maliyetlerine itiraz.",
+       "short_term": "Kısa vadede fatura korunur.",
+       "long_term": "Dönüşüm yavaşlar.",
+       "effects_on_others": "Kamu kararları zorlaşır.",
+       "risks": "—",
+       "details": {
+        "cost": 0,
+        "duration_periods": 0,
+        "resource_need": "—",
+        "capacity_effect": "—",
+        "energy_water": "—",
+        "environment": "Emisyon sürer",
+        "uncertainty": "—"
+       },
+       "country_effects": {
+        "erisim": 1,
+        "dayaniklilik": -2
+       },
+       "group_scores": {
+        "uzun_vade": -2
+       },
+       "econ": [],
+       "default": false,
+       "approval": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "son",
+   "title": "Sonuç ve değerlendirme",
+   "type": "final",
+   "public_text": "Beş dönem tamamlandı. Göstergeler başlangıçla karşılaştırılıyor: enerji, su ve gıda güvenliği, dışa bağımlılık, emisyonlar ve istikrar. Her aktörün alt sektör önerileri, ortak kararları ve nihai kararları ayrı ayrı raporlanır."
+  }
+ ]
+}

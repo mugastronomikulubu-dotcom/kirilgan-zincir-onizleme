@@ -15,6 +15,7 @@ const firstDec = (sc: any, minOpts = 2) => {
 };
 const laterStageIdx = (sc: any) => sc.stages.findIndex((s: any, i: number) => i > 0 && Object.values(s.decisions || {}).some((d: any) => d && d.options.length >= 2));
 
+const ekoEkle = (sc: any) => { sc.economy = { reference_year: 2023, resources: [{ key: 'elektrik', label: 'Elektrik', unit: 'TWh' }, { key: 'dogalgaz', label: 'Gaz', unit: 'bcm' }], indicators: [{ key: 'co2', label: 'CO2', group: 'cevre', unit: 'Mt', value: 0, assumption: true }], activities: [{ key: 'santral', label: 'Santral', output_resource: 'elektrik', output: 10, inputs: { dogalgaz: 2 } }], demand: [{ resource: 'elektrik', sector: 'hane', amount: 10 }] }; };
 const muts: Record<string, (sc: any) => void> = {
   degisiklik_yok: () => {},
   asama_yok: (sc) => { sc.stages = []; },
@@ -50,6 +51,20 @@ const muts: Record<string, (sc: any) => void> = {
   gelisme_bilinmeyen_secenek: (sc) => { const prev = firstDec(sc); const st = sc.stages[sc.stages.length - 1]; st.conditional_texts = [...(st.conditional_texts || []), { when: { stage_key: prev.st.key, role: prev.r, option_key: 'olmayan' }, text: 'x' }]; },
   agirlik_sifir: (sc) => { sc.scoring.indicators.forEach((i: any) => { i.weight = 0; }); },
   yalniz_uyari_giris_yok: (sc) => { sc.intro = ''; sc.stages[0].public_text = ''; },
+  // 008: alt sektör ve ekonomi kuralları
+  eko_modeli_yok_etki: (sc) => { const { d } = firstDec(sc); d.options[0].econ = [{ op: 'import', resource: 'elektrik', amount: 5 }]; },
+  eko_tanimsiz_faaliyet: (sc) => { ekoEkle(sc); const { d } = firstDec(sc); d.options[0].econ = [{ op: 'capacity', activity: 'olmayan', delta: 2 }, { op: 'level', activity: 'santral', pct: 5 }]; },
+  eko_tanimsiz_kaynak: (sc) => { ekoEkle(sc); sc.stages[0].econ_effects = [{ op: 'import', resource: 'plazma', amount: 1 }, { op: 'demand', resource: 'elektrik', pct: 3 }]; },
+  eko_tanimsiz_gosterge: (sc) => { ekoEkle(sc); const { d } = firstDec(sc); d.options[1].econ = [{ op: 'indicator', key: 'yok', delta: 1 }]; },
+  eko_yeni_faaliyet_kaynak: (sc) => { ekoEkle(sc); const { d } = firstDec(sc); d.options[0].econ = [{ op: 'new_activity', activity: { key: 'yeni', label: 'Yeni', output_resource: 'plazma', output: 3 } }]; d.options[1].econ = [{ op: 'capacity', activity: 'yeni', delta: 1 }]; },
+  eko_ret_etkisi: (sc) => { ekoEkle(sc); const { r, d } = firstDec(sc); const other = r === 'kamu' ? 'uretici' : 'kamu'; d.options[0].approval = { required_roles: [other], on_reject: { type: 'no_effect', econ: [{ op: 'storage', resource: 'yok', amount: 1 }] } }; },
+  eko_gelisme_etkisi: (sc) => { ekoEkle(sc); const prev = firstDec(sc); const st = sc.stages[sc.stages.length - 1]; st.conditional_texts = [...(st.conditional_texts || []), { when: { stage_key: prev.st.key, role: prev.r, option_key: prev.d.options[0].key }, text: 'x', econ: [{ op: 'efficiency', activity: 'yok', input: 'elektrik', pct: 5 }] }]; },
+  eko_faaliyet_girdisi: (sc) => { ekoEkle(sc); sc.economy.activities.push({ key: 'f2', label: 'F2', output_resource: 'yok_cikti', output: 1, inputs: { yok_girdi: 2, elektrik: 0 } }); sc.economy.demand.push({ resource: 'yok_talep', sector: 'hane', amount: 1 }); },
+  eko_gecerli: (sc) => { ekoEkle(sc); const { d } = firstDec(sc); d.options[0].econ = [{ op: 'capacity', activity: 'santral', delta: 2, delay: 1 }]; d.options[0].details = { cost: 3, environment: 'orta' }; },
+  org_anahtar_tekrar: (sc) => { sc.organization = { enabled: true, subsectors: { kamu: [{ key: 'a', name: 'A' }, { key: 'a', name: 'B' }], uretici: [{ key: 'b', name: '  ' }] } }; },
+  org_oran_gecersiz: (sc) => { sc.organization = { enabled: true, consensus_ratio: 1.5, subsectors: { kamu: [{ key: 'a', name: 'A' }] } }; },
+  org_kapali_hatali: (sc) => { sc.organization = { enabled: false, subsectors: { kamu: [{ key: 'a', name: '' }, { key: 'a', name: '' }] } }; },
+  org_gecerli: (sc) => { sc.organization = { enabled: true, consensus_ratio: 0.6, subsectors: { kamu: [{ key: 'a', name: 'A' }, { key: 'b', name: 'B' }] } }; },
   coklu_hata: (sc) => { sc.stages[0].title = ''; const { d } = firstDec(sc); d.options[0].country_effects = { a_yok: 1, b_yok: 2 }; },
 };
 

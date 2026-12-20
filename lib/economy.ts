@@ -81,7 +81,8 @@ export const COMPUTED: Record<string, string> = {
   gida_arzi: 'Gıda arzı', gida_ihtiyaci: 'Gıda ihtiyacı', gida_dengesi: 'Gıda arzı − ihtiyacı',
   tarimsal_uretim: 'Bitkisel üretim', hayvansal_uretim: 'Hayvansal ve su ürünleri üretimi',
   gida_ithalati: 'Gıda ithalatı', gida_ihracati: 'Gıda ihracatı', gida_fiyat_endeksi: 'Gıda fiyat endeksi (başlangıç 100)',
-  gida_erisilebilirlik: 'Gıda erişilebilirliği (%)',
+  gida_erisilebilirlik: 'Gıda erişilebilirliği (%)', gida_kaybi: 'Gıda kaybı ve israfı (tarım, işleme, hizmet ve hanelerin organik atığı)',
+  doviz_ihtiyaci: 'Döviz ihtiyacı: ithalat değeri − ihracat değeri',
   co2: 'CO₂ emisyonu', hava_diger: 'Diğer hava kirleticileri', arazi: 'Faaliyetlerin arazi kullanımı', tarim_arazisi: 'Tarım arazisi',
   su_kirliligi: 'Arıtılmadan deşarj edilen atık su', kati_atik: 'Katı atık', geri_kazanim_orani: 'Geri kazanım oranı (%)', organik_atik: 'Organik atık',
   ekonomik_faaliyet: 'Ekonomik faaliyet düzeyi (başlangıç 100)', uretim_maliyeti: 'Toplam üretim maliyeti', ithalat: 'İthalat değeri', ihracat: 'İhracat değeri',
@@ -169,7 +170,7 @@ export function computeEconomy(eco: Economy | undefined, events: EconEvent[], pe
   }
   for (const a of st as any[]) {
     const { lim, by } = limOf(a, ratio);
-    a.output = a._target * lim; a.limited_by = lim < 0.9999 ? by : undefined;
+    a.output = a._target * lim; a.limited_by = lim < 0.995 ? by : undefined;
     a.scale = a.base_output > 0 ? a.output / a.base_output : (a._target > 0 ? a.output / a._target : 0);
   }
   prod = {}; inter = {};
@@ -235,13 +236,15 @@ export function computeEconomy(eco: Economy | undefined, events: EconEvent[], pe
     tarimsal_su: sum((a) => a.water_withdrawal, sec('tarim', 'hayvancilik', 'su_urunleri')),
     endustriyel_su: sum((a) => a.water_withdrawal, sec('sanayi', 'enerji', 'madencilik', 'gida_isleme')),
     hane_su: sectorDemand.filter((d) => d.resource === 'su' && d.sector === 'hane').reduce((t, d) => t + d.amount, 0) * (R.su?.ratio ?? 1),
-    gida_arzi: R.gida?.supply ?? 0, gida_ihtiyaci: foodNeed, gida_dengesi: R.gida?.balance ?? 0,
+    gida_arzi: R.gida?.supply ?? 0, gida_ihtiyaci: R.gida?.demand ?? foodNeed, gida_dengesi: R.gida?.balance ?? 0,
     tarimsal_uretim: sum((a) => a.output, sec('tarim')), hayvansal_uretim: sum((a) => a.output, sec('hayvancilik', 'su_urunleri')),
     gida_ithalati: imp.gida || 0, gida_ihracati: exp.gida || 0,
     gida_fiyat_endeksi: 100 * (1 + elasticity * foodDef) * (1 + 0.15 * Math.max(0, 1 - (R.elektrik?.ratio ?? 1))) * (1 + 0.2 * Math.max(0, 1 - (R.gubre?.ratio ?? 1))),
     gida_erisilebilirlik: 100 * foodRatio,
     co2: sum((a) => a.co2), hava_diger: sum((a) => a._air), arazi: sum((a) => a.land), tarim_arazisi: sum((a) => a.land, sec('tarim', 'hayvancilik')),
     su_kirliligi: sum((a) => a.wastewater), kati_atik: solid, geri_kazanim_orani: solid > 0 ? (sum((a) => a._rec) / solid) * 100 : 0, organik_atik: sum((a) => a._org),
+    gida_kaybi: sum((a) => a._org, sec('tarim', 'hayvancilik', 'gida_isleme', 'gida_hizmet', 'hane')),
+    doviz_ihtiyaci: impVal - expVal,
     ekonomik_faaliyet: baseVal > 0 ? (prodVal / baseVal) * 100 : 100, uretim_maliyeti: prodVal, ithalat: impVal, ihracat: expVal,
     disa_bagimlilik: prodVal + impVal > 0 ? (impVal / (prodVal + impVal)) * 100 : 0,
   };
@@ -267,7 +270,7 @@ export function computeEconomy(eco: Economy | undefined, events: EconEvent[], pe
 
   // Zincirleme etkiler: hangi kıt kaynak hangi faaliyeti sınırladı
   const chains: EconState['chains'] = [];
-  for (const a of S) if (a.limited_by) chains.push({ from: a.limited_by, to: a.key, note: `${R[a.limited_by]?.label || a.limited_by} açığı ${a.label} üretimini %${Math.round((1 - a.output / Math.max(1e-9, a._target)) * 100)} düşürdü` });
+  for (const a of S) if (a.limited_by) chains.push({ from: a.limited_by, to: a.key, note: `${R[a.limited_by]?.label || a.limited_by} açığı → ${a.label}: üretim %${Math.round((1 - a.output / Math.max(1e-9, a._target)) * 100)} düştü` });
 
   const activities: ActivityState[] = S.map((a) => {
     const { _a, _target, _air, _org, _rec, _val, ...rest } = a;
