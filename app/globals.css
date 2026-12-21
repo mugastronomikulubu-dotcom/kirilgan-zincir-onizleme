@@ -90,9 +90,21 @@ h1, h2, h3, .font-display { font-family: theme('fontFamily.display'); letter-spa
 .kz-grow { transform-origin: left; animation: kz-grow .8s cubic-bezier(.2,.7,.2,1) both; }
 .kz-ping { animation: kz-ping 1.6s cubic-bezier(0,0,.2,1) infinite; }
 .kz-press { transition: transform .12s ease; } .kz-press:active { transform: scale(.97); }
+/* Açılış illüstrasyonu: türbin, bulut, kamyon, buhar, zincirin çizilmesi, bölüm görünürlüğü */
+@keyframes kz-spin { to { transform: rotate(360deg); } }
+@keyframes kz-drift { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+@keyframes kz-drive { 0% { transform: translateX(-40px); } 100% { transform: translateX(60px); } }
+@keyframes kz-steam { 0% { transform: translateY(6px); opacity: 0; } 50% { opacity: .5; } 100% { transform: translateY(-14px); opacity: 0; } }
+@keyframes kz-draw { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } }
+.kz-spin { animation: kz-spin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+.kz-drift { animation: kz-drift 18s ease-in-out infinite alternate; }
+.kz-drive { animation: kz-drive 9s ease-in-out infinite alternate; }
+.kz-steam { animation: kz-steam 3.5s ease-out infinite; }
+.kz-draw { stroke-dasharray: 700; animation: kz-draw 1.6s cubic-bezier(.2,.7,.2,1) both; }
 .kz-crack { animation: kz-crack 5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .kz-flow, .kz-pulse, .kz-rise, .kz-crack, .kz-fade, .kz-pop, .kz-stamp, .kz-sheet, .kz-grow, .kz-ping { animation: none !important; }
+  .kz-flow, .kz-pulse, .kz-rise, .kz-crack, .kz-fade, .kz-pop, .kz-stamp, .kz-sheet, .kz-grow, .kz-ping, .kz-spin, .kz-drift, .kz-drive, .kz-steam, .kz-draw { animation: none !important; }
+  .kz-draw { stroke-dasharray: none; }
   .kz-press:active { transform: none; }
   * { scroll-behavior: auto !important; }
 }
