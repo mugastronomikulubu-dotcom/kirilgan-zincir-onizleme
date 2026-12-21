@@ -40,7 +40,7 @@ export default function OrgLivePanel({ sessionId, sc }: { sessionId: string; sc:
     setD({ s: s.data, groups: g.data, subs: ss.data, parts: p.data, answers: la.data, assign: asg.data, props: pr.data, drafts: dr.data, votes: (v.data || []).filter((x: any) => draftIds.has(x.draft_id)) });
   }, [sessionId, slug]);
   useEffect(() => { load(); }, [load]);
-  useLiveRefresh(sessionId, load, 5000);
+  useLiveRefresh(sessionId, load, 12000);
 
   const run = async (fn: () => PromiseLike<{ data?: any; error: any }>, after?: (data: any) => void) => {
     setBusy(true); setErr('');
@@ -235,7 +235,7 @@ export function EconLiveCard({ sessionId }: { sessionId: string }) {
     if (error) setErr(errText(error)); else { setErr(''); setPub(data); }
   }, [sessionId]);
   useEffect(() => { load(); }, [load]);
-  useLiveRefresh(sessionId, load, 8000);
+  useLiveRefresh(sessionId, load, 12000);
   const eco = pub ? orgEcon(pub) : null;
   if (err) return <Card title="Kaynak ekonomisi"><Notice kind="error">{err}</Notice></Card>;
   if (!eco) return null;

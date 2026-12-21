@@ -34,7 +34,7 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
     setD({ s: s.data as SessionRow, dec: dec.data, ap: ap.data, ev: ev.data, scores: sc.data, pub: pub.data, parts: parts.data || [] });
   }, [sessionId]);
   useEffect(() => { load(); }, [load]);
-  useLiveRefresh(sessionId, load, 4000);
+  useLiveRefresh(sessionId, load, 6000);
 
   const run = async (fn: () => PromiseLike<{ error: any }>) => {
     setBusy(true); setErr('');

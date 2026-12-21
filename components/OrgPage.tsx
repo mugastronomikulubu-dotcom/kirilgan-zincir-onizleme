@@ -29,7 +29,7 @@ export default function OrgPage({ slug, expect }: { slug: string; expect: 'alt_s
     if (!token) return;
     const [o, p] = await Promise.all([sb().rpc('get_org_state', { p_token: token }), sb().rpc('get_participant_state', { p_token: token })]);
     if (o.error) {
-      if (/Oturum bulunamadı|yetki/i.test(o.error.message)) { localStorage.removeItem(KEY + slug); setErr(errText(o.error)); setOrg(null); setTimeout(() => router.replace(`/k/${slug}`), 2500); }
+      if (/Oturum bulunamadı|yetki/i.test(o.error.message)) { localStorage.removeItem(KEY + slug); localStorage.removeItem((expect === 'lider' ? 'kz_org_lider_' : 'kz_org_alt_') + slug); setErr(errText(o.error)); setOrg(null); setTimeout(() => router.replace(`/k/${slug}`), 2500); }
       else setErr(errText(o.error));
       return;
     }
@@ -39,7 +39,7 @@ export default function OrgPage({ slug, expect }: { slug: string; expect: 'alt_s
   }, [token, slug, expect, router]);
 
   useEffect(() => { load(); }, [load]);
-  useLiveRefresh(ps?.session_id, load, 6000);
+  useLiveRefresh(ps?.session_id, load, 12000);
   const eco = useMemo(() => (srvEco ?? (pub ? orgEcon(pub) : null)), [srvEco, pub]);
 
   const act = async (rpc: string, args: Record<string, any>, ok: string) => {
@@ -56,6 +56,30 @@ export default function OrgPage({ slug, expect }: { slug: string; expect: 'alt_s
     <main className="px-3 pt-0">
       {(err || msg) && <div className="fixed inset-x-3 bottom-3 z-20 mx-auto max-w-xl" role="status">{err ? <Notice kind="error">{err}</Notice> : <Notice kind="ok">{msg}</Notice>}</div>}
       <OrgView ps={ps} org={org} eco={eco} act={act} busy={busy} />
+      <SwitchBar slug={slug} expect={expect} />
     </main>
+  );
+}
+
+/** Alt sektör ↔ lider ekranı geçişi ve lider ekranından çıkış (aynı telefonda). */
+function SwitchBar({ slug, expect }: { slug: string; expect: 'alt_sektor' | 'lider' }) {
+  const router = useRouter();
+  const [alt, setAlt] = useState<string | null>(null);
+  const [lider, setLider] = useState<string | null>(null);
+  useEffect(() => { setAlt(localStorage.getItem('kz_org_alt_' + slug)); setLider(localStorage.getItem('kz_org_lider_' + slug)); }, [slug]);
+  const go = (tok: string, path: string) => { localStorage.setItem(KEY + slug, tok); router.replace(path); };
+  const linkCls = 'text-sm font-medium text-brand-700 underline underline-offset-2';
+  return (
+    <div className="mx-auto mb-6 mt-2 flex max-w-3xl flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-line pt-3">
+      {expect === 'alt_sektor' && (lider
+        ? <button className={linkCls} onClick={() => go(lider, `/lider/${slug}`)}>Lider ekranıma geç</button>
+        : <a className={linkCls} href={`/k/${slug}?lider=1`}>Lider seçildiyseniz lider kodunuzla girin</a>)}
+      {expect === 'lider' && alt && <button className={linkCls} onClick={() => go(alt, `/alan/${slug}`)}>Alt sektör ekranıma dön</button>}
+      {expect === 'lider' && (
+        <button className="text-sm text-muted underline underline-offset-2" onClick={() => {
+          localStorage.removeItem('kz_org_lider_' + slug);
+          if (alt) go(alt, `/alan/${slug}`); else { localStorage.removeItem(KEY + slug); router.replace(`/k/${slug}?lider=1`); }
+        }}>Lider ekranından çık</button>)}
+    </div>
   );
 }

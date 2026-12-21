@@ -140,7 +140,7 @@ export default function PublishTab({ sim, dirty, onChanged }: { sim: SimulationR
                         {ps.map((p) => (
                           <li key={p.id} className="flex items-center justify-between gap-1">
                             <span className="truncate">{p.display_name} {p.is_rep && <Badge color="blue">Temsilci</Badge>}
-                              <span className={cls('ml-1 inline-block h-2 w-2 rounded-full', Date.now() - new Date(p.last_seen).getTime() < 30000 ? 'bg-emerald-500' : 'bg-slate-300')} title="Çevrimiçi durumu" /></span>
+                              <span className={cls('ml-1 inline-block h-2 w-2 rounded-full', Date.now() - new Date(p.last_seen).getTime() < 60000 ? 'bg-emerald-500' : 'bg-slate-300')} title="Çevrimiçi durumu" /></span>
                             <span className="flex flex-none gap-1">
                               {!p.is_rep && <button className="text-xs text-brand-600" onClick={() => setRep(p)}>temsilci yap</button>}
                               <button className="text-xs text-rose-600" onClick={() => removeP(p)}>çıkar</button>

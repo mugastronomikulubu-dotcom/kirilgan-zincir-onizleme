@@ -11,7 +11,9 @@ import { matchRole, normalizeScenario } from './scenario';
 
 export type ImportResult = { scenario: Scenario | null; errors: string[]; notes: string[] };
 
-const KNOWN_TOP = new Set(['title', 'purpose', 'intro', 'roles', 'scoring', 'settings', 'stages', 'issues', 'final_notes']);
+// organization (alt sektörler), leadership (lider değerlendirmesi) ve economy (kaynak ekonomisi) platformda karşılığı olan alanlardır;
+// senaryo kaydedilirken lib/scenario.ts bunları işler. Önceden yanlışlıkla "yok sayıldı" uyarısı veriliyordu.
+const KNOWN_TOP = new Set(['title', 'purpose', 'intro', 'roles', 'scoring', 'settings', 'stages', 'issues', 'final_notes', 'organization', 'leadership', 'economy']);
 const ROLE_LIST = ROLES.map((r) => `${r} (${ROLE_LABELS[r]})`).join(', ');
 const isObj = (x: any) => x && typeof x === 'object' && !Array.isArray(x);
 

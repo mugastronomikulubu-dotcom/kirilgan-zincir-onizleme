@@ -32,7 +32,7 @@ export default function PlayPage({ params }: { params: Promise<{ slug: string }>
   }, [token, slug, router]);
 
   useEffect(() => { load(); }, [load]);
-  useLiveRefresh(state?.session_id, load, 6000);
+  useLiveRefresh(state?.session_id, load, 12000);
 
   const act = async (fn: () => PromiseLike<{ error: any }>, ok: string) => {
     setBusy(true); setMsg('');

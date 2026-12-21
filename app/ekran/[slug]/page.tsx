@@ -16,7 +16,7 @@ export default function ScreenPage({ params }: { params: Promise<{ slug: string 
   }, [slug]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (joinUrl) QRCode.toDataURL(joinUrl, { width: 400, margin: 1 }).then(setQr); }, [joinUrl]);
-  useLiveRefresh(s?.session_id, load, 5000);
+  useLiveRefresh(s?.session_id, load, 8000);
   if (s === undefined) return <main className="grid min-h-screen place-items-center text-xl text-muted">Yükleniyor…</main>;
   if (!s) return (
     <main className="grid min-h-screen place-items-center p-6">

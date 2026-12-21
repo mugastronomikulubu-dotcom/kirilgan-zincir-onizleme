@@ -25,16 +25,20 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
       const { data, error } = await sb().rpc('get_join_info', { p_slug: slug });
       if (error) { setErr(errText(error)); setInfo(null); return; }
       setInfo(data);
-      const q = new URLSearchParams(window.location.search).get('kod');
-      if (q) { setMode('kod'); setOcode(q.toUpperCase()); }
+      const qs = new URLSearchParams(window.location.search);
+      const q = qs.get('kod');
+      // ?kod=… (QR/lider bağlantısı) ya da ?lider=1 ile gelindiyse kayıtlı girişe otomatik yönlendirme yapılmaz:
+      // lider seçilen katılımcı aynı telefonda lider koduyla girebilmelidir.
+      const force = q !== null || qs.get('lider') === '1';
+      if (force) { setMode('kod'); if (q) setOcode(q.toUpperCase()); }
       const so = localStorage.getItem(ORG_KEY + slug);
-      if (data && so) {
+      if (data && so && !force) {
         const { data: od, error: e3 } = await sb().rpc('get_org_state', { p_token: so });
         if (!e3 && od) { router.replace(od.kind === 'lider' ? `/lider/${slug}` : `/alan/${slug}`); return; }
         localStorage.removeItem(ORG_KEY + slug);
       }
       const saved = localStorage.getItem('kz_token_' + slug);
-      if (data && saved) {
+      if (data && saved && !force) {
         const { error: e2 } = await sb().rpc('get_participant_state', { p_token: saved });
         if (!e2) router.replace(`/oyun/${slug}`);
         else localStorage.removeItem('kz_token_' + slug);
@@ -60,6 +64,8 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
     if (data?.error) return setErr(String(data.error));
     if (data.kind === 'grup') { localStorage.setItem('kz_token_' + slug, data.token); router.replace(`/oyun/${slug}`); return; }
     localStorage.setItem(ORG_KEY + slug, data.token);
+    // Alt sektör ve lider girişi ayrı da saklanır: aynı telefonda iki ekran arasında geçiş yapılabilir.
+    localStorage.setItem((data.kind === 'lider' ? 'kz_org_lider_' : 'kz_org_alt_') + slug, data.token);
     router.replace(data.kind === 'lider' ? `/lider/${slug}` : `/alan/${slug}`);
   };
 
