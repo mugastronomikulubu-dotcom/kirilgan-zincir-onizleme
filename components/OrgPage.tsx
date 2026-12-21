@@ -27,7 +27,15 @@ export default function OrgPage({ slug, expect }: { slug: string; expect: 'alt_s
 
   const load = useCallback(async () => {
     if (!token) return;
-    const [o, p] = await Promise.all([sb().rpc('get_org_state', { p_token: token }), sb().rpc('get_participant_state', { p_token: token })]);
+    // Tek istekte iki durum (009f). İşlev yoksa (göç uygulanmamış veritabanı) eski iki çağrıya döner.
+    let o: { data: any; error: any }, p: { data: any; error: any };
+    const one = await sb().rpc('get_screen_state', { p_token: token });
+    if (one.error && (one.error.code === 'PGRST202' || /get_screen_state/.test(one.error.message || ''))) {
+      [o, p] = await Promise.all([sb().rpc('get_org_state', { p_token: token }), sb().rpc('get_participant_state', { p_token: token })]);
+    } else {
+      o = { data: one.data?.org ?? null, error: one.error };
+      p = { data: one.data?.ps ?? null, error: one.data && !one.data.ps ? { message: 'yok' } : null };
+    }
     if (o.error) {
       if (/Oturum bulunamadı|yetki/i.test(o.error.message)) { localStorage.removeItem(KEY + slug); localStorage.removeItem((expect === 'lider' ? 'kz_org_lider_' : 'kz_org_alt_') + slug); setErr(errText(o.error)); setOrg(null); setTimeout(() => router.replace(`/k/${slug}`), 2500); }
       else setErr(errText(o.error));

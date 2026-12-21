@@ -45,7 +45,7 @@ export function useLiveRefresh(sessionId: string | null | undefined, refresh: ()
       running = false; last = Date.now();
       if (again && alive) { again = false; if (!t) t = setTimeout(run, 400 * backoff); }
     };
-    const onSignal = () => { if (!t) t = setTimeout(run, (300 + Math.random() * 1500) * backoff); };
+    const onSignal = () => { if (!t) t = setTimeout(run, (300 + Math.random() * 2700) * backoff); };
     const ch = sb()
       .channel('sig-' + sessionId + '-' + Math.random().toString(36).slice(2))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'signals', filter: `session_id=eq.${sessionId}` }, onSignal)
