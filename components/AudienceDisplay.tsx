@@ -9,6 +9,7 @@ import { ROLES, ROLE_COLORS, ROLE_LABELS } from '@/lib/types';
 import { fmt, type ResourceState } from '@/lib/economy';
 import { orgEcon, GROUP_LABELS, type OrgEcon } from '@/lib/orgEcon';
 import { outcomeText } from './ParticipantView';
+import ResultPanel from './ResultPanel';
 
 const RES_ORDER = ['elektrik', 'su', 'su_ham', 'dogalgaz', 'gida', 'tarim_urunu', 'hayvansal_urun', 'gubre', 'yakit'];
 const apprText: Record<string, string> = { pending: 'bekliyor', approved: 'onayladı', rejected: 'reddetti', expired: 'süre doldu', cancelled: 'iptal' };
@@ -75,6 +76,7 @@ export default function AudienceDisplay({ s, org, econ }: { s: any; org: any; ec
         {s?.stage_count > 0 && <div className="border-t border-line px-6 pb-3 pt-2 lg:px-10"><StageProgress index={s.stage_index} count={s.stage_count} types={s.stage_types} /></div>}
       </header>
 
+      {(s?.status === 'finished' || (s?.stage_types && s.stage_types[s.stage_index] === 'final')) && <div className="px-5 pt-5 lg:px-8 lg:pt-8"><ResultPanel s={s} org={org} names={names} /></div>}
       <div className="grid flex-1 grid-cols-1 gap-5 p-5 xl:grid-cols-12 lg:p-8">
         {/* Sol: istikrar ve riskler */}
         <div className="space-y-5 xl:col-span-3">

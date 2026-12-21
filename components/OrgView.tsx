@@ -213,6 +213,9 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
     if (myDecision) {
       const [ot] = outcomeText(myDecision);
       const pend = myDecision.status === 'pending_approval';
+      const o = myDecision.outcome || '';
+      if (!pend && (o === 'rejected' || myDecision.status === 'rejected_revote')) return { icon: 'carpi', tone: 'alert', title: myDecision.status === 'rejected_revote' ? 'Karar reddedildi: yeniden karar verilecek' : 'Karar reddedildi', text: <><b>{myDecision.title || optTitle(myDecision.option_key)}</b> · {ot}</>, why: 'Kararın etkilediği ana aktör onay vermedi ya da süre içinde yanıtlamadı.', next: myDecision.status === 'rejected_revote' ? 'Lideriniz yeni bir taslak açacak; Görevim ekranında oy vermeniz istenecek.' : 'Bu krizde bu karar uygulanmadı. Yönetici sonraki krizi açınca yeni görevleriniz burada belirir.', cta: 'Nedenini gör', tab: 'karar' };
+      if (!pend && (o.startsWith('fallback') || o === 'timeout_default')) return { icon: 'uyari', tone: 'wait', title: 'Alternatif karar uygulandı', text: <><b>{myDecision.title || optTitle(myDecision.option_key)}</b> · {ot}</>, why: o === 'timeout_default' ? 'Süre dolduğu için kurgudaki varsayılan karar uygulandı.' : 'İlgili aktör onaylamadığı için kurgudaki alternatif uygulandı.', next: 'Yönetici sonraki krizi açınca yeni görevleriniz burada belirir.', cta: 'Karar sürecini gör', tab: 'karar' };
       return { icon: pend ? 'saat' : 'kalkan', tone: pend ? 'wait' : 'done', title: pend ? 'Karar diğer aktörlerin onayını bekliyor' : 'Ortak karar iletildi', text: <><b>{myDecision.title || optTitle(myDecision.option_key)}</b> · {ot}</>, why: pend ? 'Seçilen karar başka bir ana aktörü doğrudan etkilediği için onun onayı gerekiyor.' : 'Ana aktörünüzün bu krizdeki kararı kesinleşti.', next: 'Diğer aktörlerin kararları ve göstergeler güncellenir; yönetici sonraki krizi açar.', cta: 'Karar sürecini gör', tab: 'karar' };
     }
     if (!open) return { icon: 'saat', tone: 'wait', title: 'Aşama kapandı', text: 'Bu aşamada yeni öneri ve oy alınmıyor. Yöneticinin sonraki adımı açmasını bekleyin.', cta: 'Karar durumunu gör', tab: 'karar' };
@@ -256,7 +259,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
     t.push({ key: 'ilet', label: 'Lider ortak kararı iletti', state: myDecision ? 'done' : 'todo', detail: myDecision ? (myDecision.title || optTitle(myDecision.option_key)) : 'Destek eşiği aşılınca lider iletebilir.' });
     const aps: any[] = myDecDetail?.approvals || [];
     if (aps.length || myDecision?.status === 'pending_approval') {
-      const rej = aps.some((a) => a.status === 'rejected');
+      const rej = aps.some((a) => a.status === 'rejected' || a.status === 'expired');
       const pend = aps.some((a) => a.status === 'pending') || myDecision?.status === 'pending_approval';
       t.push({ key: 'onay', label: 'İlgili aktörlerin onayı', state: rej ? 'fail' : pend ? 'current' : 'done',
         detail: aps.length ? <span className="flex flex-wrap gap-1">{aps.map((a, i) => <Pill key={i} tone={a.status === 'approved' ? 'green' : a.status === 'rejected' ? 'red' : a.status === 'expired' ? 'slate' : 'amber'}>{names[a.role]}: {a.status === 'approved' ? 'onayladı' : a.status === 'rejected' ? 'reddetti' : a.status === 'expired' ? 'süre doldu' : 'bekleniyor'}</Pill>)}</span> : 'Onay bekleniyor.' });
@@ -631,7 +634,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
       )}
       {(org.stage_decisions || []).filter((d: any) => d.role !== role).length > 0 && (
         <Panel icon="zincir" eyebrow="Bu aşamada" title="Diğer aktörlerin kararları">
-          <ul className="space-y-2">{org.stage_decisions.filter((d: any) => d.role !== role).map((d: any, i: number) => <li key={i} className="flex items-start gap-2 text-sm"><ActorMark role={d.role} size="sm" /><span className="min-w-0 flex-1"><b>{names[d.role]}</b>: {d.title}</span><Badge color={outcomeText(d)[1]}>{outcomeText(d)[0]}</Badge></li>)}</ul>
+          <ul className="space-y-2">{org.stage_decisions.filter((d: any) => d.role !== role).map((d: any, i: number) => <li key={i} className="flex items-start gap-2 text-sm"><ActorMark role={d.role} size="sm" /><div className="min-w-0 flex-1"><div><b>{names[d.role]}</b>: {d.title}</div><div className="mt-0.5"><Badge color={outcomeText(d)[1]}>{outcomeText(d)[0]}</Badge></div></div></li>)}</ul>
         </Panel>
       )}
       {stage?.type === 'final' && ps?.indicators?.length > 0 && (
