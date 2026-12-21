@@ -46,6 +46,16 @@
   --actor-isletme: 168 95 0;     /* #A85F00 amber – mutfak ve işletme */
   --actor-kamu: 8 51 89;         /* #083359 koyu mavi – kurum ve düzen */
   --actor-tuketici: 217 58 55;   /* #D93A37 mercan – insan ve talep */
+  /* Destekleyici doğa yeşili: resmî palete eklenmez; yalnızca olumlu durum, ilerleme ve illüstrasyonlarda kullanılır
+     (mavi–turkuaz–yeşil dengesi). Logo renklerine dokunmaz. */
+  --leaf-50: 235 247 240;   /* #EBF7F0 */
+  --leaf-100: 207 236 219;  /* #CFECDB */
+  --leaf-200: 160 214 182;
+  --leaf-500: 46 158 100;   /* #2E9E64 */
+  --leaf-600: 46 125 79;    /* #2E7D4F */
+  --leaf-700: 31 92 57;     /* #1F5C39 */
+  --leaf-800: 24 72 45;
+  --leaf-900: 16 50 31;
 }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -66,9 +76,24 @@ h1, h2, h3, .font-display { font-family: theme('fontFamily.display'); letter-spa
 .kz-flow { stroke-dasharray: 6 14; animation: kz-flow 2.4s linear infinite; }
 .kz-pulse { animation: kz-pulse 3.2s ease-in-out infinite; }
 .kz-rise { animation: kz-rise .7s cubic-bezier(.2,.7,.2,1) both; }
+/* Katılımcı deneyimi mikro animasyonları: sekme geçişi, başarı onayı, karar mührü, alttan açılan panel */
+@keyframes kz-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes kz-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes kz-stamp { 0% { transform: scale(1.6) rotate(-8deg); opacity: 0; } 70% { transform: scale(.96) rotate(-3deg); opacity: 1; } 100% { transform: scale(1) rotate(-3deg); } }
+@keyframes kz-sheet { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes kz-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes kz-ping { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.2); opacity: 0; } }
+.kz-fade { animation: kz-fade .35s cubic-bezier(.2,.7,.2,1) both; }
+.kz-pop { animation: kz-pop .45s cubic-bezier(.2,.7,.2,1) both; }
+.kz-stamp { animation: kz-stamp .55s cubic-bezier(.2,.7,.2,1) both; }
+.kz-sheet { animation: kz-sheet .3s cubic-bezier(.2,.7,.2,1) both; }
+.kz-grow { transform-origin: left; animation: kz-grow .8s cubic-bezier(.2,.7,.2,1) both; }
+.kz-ping { animation: kz-ping 1.6s cubic-bezier(0,0,.2,1) infinite; }
+.kz-press { transition: transform .12s ease; } .kz-press:active { transform: scale(.97); }
 .kz-crack { animation: kz-crack 5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .kz-flow, .kz-pulse, .kz-rise, .kz-crack { animation: none !important; }
+  .kz-flow, .kz-pulse, .kz-rise, .kz-crack, .kz-fade, .kz-pop, .kz-stamp, .kz-sheet, .kz-grow, .kz-ping { animation: none !important; }
+  .kz-press:active { transform: none; }
   * { scroll-behavior: auto !important; }
 }
 

@@ -13,6 +13,7 @@ module.exports = {
         brand: scale('brand'),
         accent: scale('accent'),
         coral: scale('coral'),
+        leaf: scale('leaf'),
         surface: v('surface'),
         canvas: v('canvas'),
         line: v('line'),

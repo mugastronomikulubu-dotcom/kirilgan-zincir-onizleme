@@ -62,7 +62,7 @@ export default function OrgPage({ slug, expect }: { slug: string; expect: 'alt_s
   if (!org) return <main className="p-6 text-center text-slate-500">{err ? <Notice kind="error">{err}</Notice> : 'Yükleniyor…'}</main>;
   return (
     <main className="px-3 pt-0">
-      {(err || msg) && <div className="fixed inset-x-3 bottom-3 z-20 mx-auto max-w-xl" role="status">{err ? <Notice kind="error">{err}</Notice> : <Notice kind="ok">{msg}</Notice>}</div>}
+      {(err || msg) && <div className="kz-sheet fixed inset-x-3 bottom-[76px] z-40 mx-auto max-w-xl shadow-lift sm:bottom-4" role="status">{err ? <Notice kind="error">{err}</Notice> : <Notice kind="ok">{msg}</Notice>}</div>}
       <OrgView ps={ps} org={org} eco={eco} act={act} busy={busy} />
       <SwitchBar slug={slug} expect={expect} />
     </main>
