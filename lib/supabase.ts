@@ -29,22 +29,30 @@ export function useLiveRefresh(sessionId: string | null | undefined, refresh: ()
     if (!sessionId) return;
     let t: any = null;
     let running = false, again = false, last = 0, alive = true;
+    // Geri çekilme: yenileme yavaşsa (>2 sn) ya da hata verirse sonraki yenilemeler seyrekleşir (en çok 60 sn), sistem
+    // toparlanınca normale döner. Ölçüm: aşırı yükte ekranlar aynı hızla sorgulamayı sürdürünce 10 bağlantılık API havuzu
+    // dolup sistem kendini toparlayamıyordu; geri çekilme bu döngüyü kırar.
+    let backoff = 1;
     const run = async () => {
       t = null;
       if (running) { again = true; return; }
       running = true;
-      try { await ref.current(); } catch { /* ekran kendi hatasını gösterir */ }
+      const t0 = Date.now();
+      let failed = false;
+      try { const r: any = await ref.current(); if (r && r.error) failed = true; } catch { failed = true; }
+      const took = Date.now() - t0;
+      backoff = failed || took > 2000 ? Math.min(backoff * 2, Math.max(1, Math.round(60000 / pollMs))) : 1;
       running = false; last = Date.now();
-      if (again && alive) { again = false; if (!t) t = setTimeout(run, 400); }
+      if (again && alive) { again = false; if (!t) t = setTimeout(run, 400 * backoff); }
     };
-    const onSignal = () => { if (!t) t = setTimeout(run, 300 + Math.random() * 1500); };
+    const onSignal = () => { if (!t) t = setTimeout(run, (300 + Math.random() * 1500) * backoff); };
     const ch = sb()
       .channel('sig-' + sessionId + '-' + Math.random().toString(36).slice(2))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'signals', filter: `session_id=eq.${sessionId}` }, onSignal)
       .subscribe();
     const iv = setInterval(() => {
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-      if (Date.now() - last < pollMs * 0.6) return; // yakın zamanda sinyalle yenilendiyse atla
+      if (Date.now() - last < pollMs * Math.max(0.6, backoff)) return; // yakın zamanda yenilendiyse ya da geri çekilmedeyse atla
       run();
     }, pollMs + Math.round(Math.random() * 1000));
     const onVis = () => { if (document.visibilityState === 'visible') run(); };

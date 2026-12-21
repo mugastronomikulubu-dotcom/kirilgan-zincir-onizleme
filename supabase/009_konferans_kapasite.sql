@@ -83,4 +83,35 @@ begin
   end loop;
 end $mig$;
 
+-- 4b) Katılımcı okumaları hafifletilir: onay süresi işleme (kz_tick_approvals) ve bekleyen bildirim (kz_flush_due)
+--     lider ekranında her okumada, alt sektör ekranında rastgele 5 okumadan birinde çalışır. Okumaların çoğu kilit/yazma
+--     içermez; 50 ekranla bu kontroller yine de saniyede ~1 kez yapılır.
+do $mig$
+declare f text; d text; n text;
+begin
+  foreach f in array array['public.get_org_state(uuid)', 'public.get_participant_state(uuid)'] loop
+    d := pg_get_functiondef(f::regprocedure);
+    n := replace(d, 'perform kz_tick_approvals(p.session_id);
+  perform kz_flush_due(p.session_id);', 'if p.kind = ''lider'' or random() < 0.2 then
+    perform kz_tick_approvals(p.session_id);
+    perform kz_flush_due(p.session_id);
+  end if;');
+    if n = d then raise exception '009: % içinde tick/flush bloğu bulunamadı; migration durduruldu', f; end if;
+    execute n;
+  end loop;
+end $mig$;
+
+-- 5) Eşzamanlı karar iletimi: kz_submit oturum satırını özel kilit (for update) yerine paylaşımlı kilitle (for share) alır.
+--    Ölçüm: beş lider aynı anda iletince kararlar sıraya giriyor, sonuncusu 3 sn ifade zaman aşımına takılıyordu.
+--    Güvenlik: kz_submit oturum satırını güncellemez; aşama açma/kapama (for update / update sessions) süren kararları
+--    yine bekler. Aynı rolün aynı aşamada ikinci kararını `decisions_active` benzersiz indeksi engeller.
+do $mig$
+declare d text; n text;
+begin
+  d := pg_get_functiondef('public.kz_submit(uuid,text,text,uuid,text)'::regprocedure);
+  n := replace(d, 'select * into s from sessions where id = p_session for update;', 'select * into s from sessions where id = p_session for share;');
+  if n = d then raise exception '009: kz_submit içinde oturum kilidi bulunamadı; migration durduruldu'; end if;
+  execute n;
+end $mig$;
+
 commit;
