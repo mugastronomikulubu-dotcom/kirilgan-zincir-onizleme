@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { Badge, Btn, Countdown, Gauge, Indicators, Notice, Paragraphs, cls, stageLabel } from './ui';
 import { ROLE_COLORS, ROLE_LABELS, type Role } from '@/lib/types';
+import { ActorTag, StageProgress } from './kimlik';
 import { KzLogo } from './Brand';
 
 const apprStatus: Record<string, [string, any]> = {
@@ -91,7 +92,7 @@ export default function ParticipantView({ state, onSubmit, onRespond, busy, prev
             <div className="min-w-0">
             <div className="truncate text-xs text-muted">{state.simulation_name}</div>
             <div className="flex items-center gap-2">
-              <span className={cls('rounded-md px-2 py-0.5 text-sm font-semibold text-white', ROLE_COLORS[role])}>{state.role_name}</span>
+              <ActorTag role={role} name={state.role_name} />
               {state.stage_index >= 0 && <span className="text-sm text-muted">{stageLabel(state.stage_index, state.stage_count, state.stage_types).replace(': genel bilgilendirme', '').replace(': sonuçların değerlendirilmesi', '')}</span>}
             </div>
             </div>
@@ -101,12 +102,10 @@ export default function ParticipantView({ state, onSubmit, onRespond, busy, prev
             <div className="text-xs text-slate-500">İstikrar: <b className="text-ink">{state.stability ?? '–'}</b></div>
           </div>
         </div>
-        <div className="mt-1.5 h-1 w-full rounded bg-brand-50">
-          <div className="h-1 rounded bg-accent-600 transition-all" style={{ width: `${state.stage_count ? ((state.stage_index + 1) / state.stage_count) * 100 : 0}%` }} />
-        </div>
+        {state.stage_count > 0 && <StageProgress index={state.stage_index} count={state.stage_count} types={state.stage_types} className="mt-2" />}
       </header>
 
-      {state.status === 'paused' && <Notice kind="warn">⏸ Simülasyon yönetici tarafından duraklatıldı.</Notice>}
+      {state.status === 'paused' && <Notice kind="warn">Simülasyon yönetici tarafından duraklatıldı.</Notice>}
 
       {state.requests?.length > 0 && (
         <section className="space-y-2">

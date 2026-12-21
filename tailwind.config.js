@@ -19,11 +19,19 @@ module.exports = {
         muted: v('muted'),
         // Bilgi tonu marka turkuazına bağlanır
         sky: scale('accent'),
+        // Ana aktör renkleri (tek merkez: globals.css)
+        actor: { uretici: v('actor-uretici'), tedarikci: v('actor-tedarikci'), isletme: v('actor-isletme'), kamu: v('actor-kamu'), tuketici: v('actor-tuketici') },
       },
       fontFamily: {
-        sans: ['ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        sans: ['"Inter Variable"', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif'],
+        // Başlıklar: logodaki dar, güçlü harflere yakın yarı dar yazı tipi
+        display: ['"Barlow Semi Condensed"', '"Inter Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
-      borderRadius: { card: '0.875rem' },
+      borderRadius: { card: '1rem' },
+      boxShadow: {
+        card: '0 1px 2px rgb(0 20 48 / 0.04), 0 4px 16px -6px rgb(0 20 48 / 0.08)',
+        lift: '0 10px 30px -12px rgb(0 20 48 / 0.25)',
+      },
     },
   },
   plugins: [],

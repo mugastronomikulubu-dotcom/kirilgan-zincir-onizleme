@@ -3,7 +3,8 @@
 // Gösterilecek göstergeler ve öneriler yöneticinin "kamuya açık" ayarlarıyla sınırlanır (sunucuda süzülür).
 import { useMemo } from 'react';
 import { Countdown, Delta, Gauge, Sparkline, cls, stabilitySeries, stageLabel } from './ui';
-import { KzLogo } from './Brand';
+import { KzLogo, PartnerStrip } from './Brand';
+import { ActorMark, Icon, StageProgress } from './kimlik';
 import { ROLES, ROLE_COLORS, ROLE_LABELS } from '@/lib/types';
 import { fmt, type ResourceState } from '@/lib/economy';
 import { orgEcon, GROUP_LABELS, type OrgEcon } from '@/lib/orgEcon';
@@ -60,36 +61,37 @@ export default function AudienceDisplay({ s, org, econ }: { s: any; org: any; ec
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <header className="border-b border-line bg-white">
+        <div className="kz-stripe h-1.5" />
         <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-3 lg:px-10">
           <KzLogo priority className="h-14 lg:h-16" />
           <div className="min-w-0 flex-1">
-            <div className="truncate text-2xl font-bold lg:text-3xl">{s?.stage?.title || s?.simulation_name}</div>
+            <div className="truncate font-display text-3xl font-bold lg:text-4xl">{s?.stage?.title || s?.simulation_name}</div>
             <div className="text-lg text-muted lg:text-xl">{s?.simulation_name} · {s ? stageLabel(s.stage_index, s.stage_count, s.stage_types) : ''}
               {s?.status === 'paused' && <span className="ml-3 rounded-md bg-amber-500 px-2 py-0.5 text-base font-semibold">Duraklatıldı</span>}
               {s?.status === 'finished' && <span className="ml-3 rounded-md bg-emerald-600 px-2 py-0.5 text-base font-semibold text-white">Tamamlandı</span>}</div>
           </div>
           {s?.stage_status === 'open' && s.deadline && <div className="rounded-xl border-2 border-brand-600 px-4 py-2"><Countdown key={s.deadline + s.now} big deadline={s.deadline} serverNow={s.now} pausedSec={s.status === 'paused' ? s.paused_remaining_sec : null} /></div>}
         </div>
-        <div className="h-2 bg-brand-50"><div className="h-2 bg-accent-600 transition-all duration-700" style={{ width: `${progress}%` }} /></div>
+        {s?.stage_count > 0 && <div className="border-t border-line px-6 pb-3 pt-2 lg:px-10"><StageProgress index={s.stage_index} count={s.stage_count} types={s.stage_types} /></div>}
       </header>
 
       <div className="grid flex-1 grid-cols-1 gap-5 p-5 xl:grid-cols-12 lg:p-8">
         {/* Sol: istikrar ve riskler */}
         <div className="space-y-5 xl:col-span-3">
-          <section className="rounded-card border border-line bg-white p-5">
-            <div className="text-center text-2xl font-semibold">Ülke istikrarı</div>
+          <section className="rounded-card border border-line bg-white p-5 shadow-card">
+            <div className="text-center font-display text-2xl font-bold">Ülke istikrarı</div>
             <div className="mt-1 flex justify-center"><Gauge value={s?.stability ?? null} initial={s?.initial_stability} size={240} /></div>
             <Sparkline data={series} />
           </section>
           {eco && eco.risks.length > 0 && (
             <section className="rounded-card border-2 border-amber-400 bg-amber-50 p-5" data-testid="riskler">
-              <div className="text-xl font-semibold">Sonraki dönemin riskleri</div>
+              <div className="flex items-center gap-2 font-display text-xl font-bold"><Icon name="uyari" className="text-amber-600" />Sonraki dönemin riskleri</div>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-lg">{eco.risks.slice(0, 4).map((r, i) => <li key={i}>{r}</li>)}</ul>
             </section>
           )}
           {eco && eco.now.chains.length > 0 && (
-            <section className="rounded-card border border-line bg-white p-5" data-testid="zincir">
-              <div className="text-xl font-semibold">Zincirleme etkiler</div>
+            <section className="rounded-card border border-line bg-white p-5 shadow-card" data-testid="zincir">
+              <div className="flex items-center gap-2 font-display text-xl font-bold"><Icon name="kirik" className="text-coral-600" />Zincirleme etkiler</div>
               <ul className="mt-2 space-y-1 text-base">{eco.now.chains.slice(0, 4).map((c, i) => <li key={i} className="flex gap-2"><span className="text-rose-600">⛓</span><span>{c.note}</span></li>)}</ul>
             </section>
           )}
@@ -98,20 +100,20 @@ export default function AudienceDisplay({ s, org, econ }: { s: any; org: any; ec
         {/* Orta: arz-talep, üretim, dış ticaret */}
         <div className="space-y-5 xl:col-span-5">
           {eco ? (
-            <section className="rounded-card border border-line bg-white p-5" data-testid="arz-talep">
-              <div className="mb-3 text-2xl font-semibold">Arz ve talep (dönem {eco.period})</div>
+            <section className="rounded-card border border-line bg-white p-5 shadow-card" data-testid="arz-talep">
+              <div className="mb-3 flex items-center gap-2 font-display text-2xl font-bold"><Icon name="grafik" className="text-accent-700" />Arz ve talep (dönem {eco.period})</div>
               <div className="space-y-3">{resources.map((r) => <SupplyBar key={r.key} r={r} prev={prevRes(r.key)} />)}</div>
             </section>
-          ) : <section className="rounded-card border border-line bg-white p-5 text-xl text-muted">Bu senaryoda kaynak ekonomisi tanımlı değil.</section>}
+          ) : <section className="rounded-card border border-line bg-white p-5 shadow-card text-xl text-muted">Bu senaryoda kaynak ekonomisi tanımlı değil.</section>}
           {eco && eco.now.investments.length > 0 && (
-            <section className="rounded-card border border-line bg-white p-5">
-              <div className="text-xl font-semibold">Yatırımlar</div>
+            <section className="rounded-card border border-line bg-white p-5 shadow-card">
+              <div className="font-display text-xl font-bold">Yatırımlar</div>
               <ul className="mt-2 space-y-1 text-lg">{eco.now.investments.slice(-6).map((v, i) => <li key={i} className="flex justify-between gap-2"><span>{v.label}</span><span className={v.ready ? 'text-emerald-700' : 'text-amber-700'}>{v.ready ? 'devrede' : `${v.ready_period}. dönemde devreye girecek`}</span></li>)}</ul>
             </section>
           )}
           {stageDecisionEvents.length > 0 && (
-            <section className="rounded-card border border-line bg-white p-5">
-              <div className="text-xl font-semibold">Bu dönemin kararlarının etkileri</div>
+            <section className="rounded-card border border-line bg-white p-5 shadow-card">
+              <div className="font-display text-xl font-bold">Bu dönemin kararlarının etkileri</div>
               <ul className="mt-2 space-y-1 text-lg">{stageDecisionEvents.map((e, i) => <li key={i}><b>{names[e.role || ''] || e.role}:</b> {e.effects.length} etki{e.effects.some((x) => x.delay) ? ' (bir kısmı gecikmeli)' : ''}</li>)}</ul>
             </section>
           )}
@@ -119,8 +121,8 @@ export default function AudienceDisplay({ s, org, econ }: { s: any; org: any; ec
 
         {/* Sağ: kararlar, öneriler, müzakere */}
         <div className="space-y-5 xl:col-span-4">
-          <section className="rounded-card border border-line bg-white p-5" data-testid="kararlar">
-            <div className="text-2xl font-semibold">{decKey !== curStageKey ? 'Son kararlar' : 'Kararlar'}</div>
+          <section className="rounded-card border border-line bg-white p-5 shadow-card" data-testid="kararlar">
+            <div className="flex items-center gap-2 font-display text-2xl font-bold"><Icon name="oy" className="text-brand-600" />{decKey !== curStageKey ? 'Son kararlar' : 'Kararlar'}</div>
             <ul className="mt-2 space-y-2">
               {ROLES.map((r) => {
                 const d = decisions.filter((x: any) => x.role === r && x.status !== 'rejected_revote').slice(-1)[0];
@@ -130,7 +132,7 @@ export default function AudienceDisplay({ s, org, econ }: { s: any; org: any; ec
                 return (
                   <li key={r} className="rounded-lg border border-line p-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-2 text-lg font-semibold"><span className={cls('h-3 w-3 rounded-full', ROLE_COLORS[r])} />{names[r]}</span>
+                      <span className="flex items-center gap-2 font-display text-xl font-bold"><ActorMark role={r} size="sm" />{names[r]}</span>
                       {d ? <span className={cls('rounded px-2 py-0.5 text-sm font-semibold', toneCls[c] || toneCls.slate)}>{t}</span>
                         : j?.status === 'acik' ? <span className="rounded bg-sky-100 px-2 py-0.5 text-sm">Ortak karar oylamada {j.support_count}/{j.required_count}</span>
                         : n ? <span className="rounded bg-slate-100 px-2 py-0.5 text-sm">Müzakere: {n.proposals} öneri, {n.options} seçenek</span>
@@ -144,8 +146,8 @@ export default function AudienceDisplay({ s, org, econ }: { s: any; org: any; ec
             </ul>
           </section>
           {proposals.length > 0 && (
-            <section className="rounded-card border border-line bg-white p-5" data-testid="oneriler">
-              <div className="text-xl font-semibold">Öne çıkan alt sektör önerileri</div>
+            <section className="rounded-card border border-line bg-white p-5 shadow-card" data-testid="oneriler">
+              <div className="font-display text-xl font-bold">Öne çıkan alt sektör önerileri</div>
               <ul className="mt-2 space-y-2 text-lg">{proposals.map((p: any, i: number) => <li key={i}><b>{p.subsector}</b> <span className="text-muted">({names[p.role]})</span>: {p.title}{p.rationale ? <div className="text-base text-slate-600">“{p.rationale.slice(0, 160)}”</div> : null}</li>)}</ul>
             </section>
           )}
@@ -156,7 +158,7 @@ export default function AudienceDisplay({ s, org, econ }: { s: any; org: any; ec
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:col-span-12 xl:grid-cols-5" data-testid="gostergeler">
             {groups.filter(([g]) => g !== 'nufus').map(([g, list]) => (
               <section key={g} className="rounded-card border border-line bg-white p-4">
-                <div className="text-xl font-semibold">{GROUP_LABELS[g]}</div>
+                <div className="font-display text-xl font-bold">{GROUP_LABELS[g]}</div>
                 <ul className="mt-1 space-y-1">
                   {list.slice(0, 6).map((i) => (
                     <li key={i.key} className="border-b border-line/60 pb-1 last:border-0">
@@ -170,6 +172,7 @@ export default function AudienceDisplay({ s, org, econ }: { s: any; org: any; ec
           </div>
         )}
       </div>
+      <div className="flex justify-center border-t border-line bg-white px-6 py-3"><PartnerStrip label={false} maxWidth={360} /></div>
       {eco && <footer className="border-t border-line bg-white px-6 py-2 text-center text-sm text-muted">Değerler simülasyon modeline göre hesaplanır. “Kaynaklı” değerler {eco.eco.reference_year || ''} referans yılı resmi verilerine dayanır. “Model” değerleri simülasyonda hesaplanır, “varsayım” değerleri tahmindir; ikisi de gerçek ölçüm değildir.</footer>}
     </div>
   );

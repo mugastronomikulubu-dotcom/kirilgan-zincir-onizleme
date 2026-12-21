@@ -8,6 +8,7 @@ import { sb, errText } from '@/lib/supabase';
 import { emptyScenario } from '@/lib/defaults';
 import { Badge, Btn, Card, Field, Notice, inputCls } from '@/components/ui';
 import { STATUS_LABELS } from '@/lib/types';
+import { ChainGraphic, Icon } from '@/components/kimlik';
 
 function Dashboard() {
   const router = useRouter();
@@ -30,6 +31,14 @@ function Dashboard() {
   return (
     <AdminShell title="Simülasyonlar" nav={[{ key: 'sim', label: 'Simülasyonlar', href: '/yonetici', active: true }]}>
       {err && <Notice kind="error">{err}</Notice>}
+      <section className="kz-band flex items-center justify-between gap-4 overflow-hidden rounded-card px-5 py-5 text-white">
+        <div className="min-w-0">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-accent-200">Kontrol merkezi</div>
+          <h2 className="font-display text-2xl font-bold leading-tight sm:text-3xl">Kırılgan Zincir simülasyonları</h2>
+          <p className="mt-1 max-w-xl text-sm text-white/75">Kurgu yükleyin, provasını yapın, yayına alın ve canlı oturumu yönetin. Canlı oturumu olan simülasyonlar listede işaretlidir.</p>
+        </div>
+        <ChainGraphic dark labels={false} className="hidden h-28 w-28 flex-none sm:block" />
+      </section>
       <Card title="Yeni simülasyon oluştur">
         <div className="grid gap-3 md:grid-cols-3">
           <Field label="Simülasyon adı"><input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="ör. Kuraklık Krizi 2027" /></Field>
@@ -43,10 +52,13 @@ function Dashboard() {
             {sims.map((s) => {
               const live = s.sessions?.find((x: any) => x.mode === 'live' && !x.archived);
               return (
-                <Link key={s.id} href={`/yonetici/${s.id}`} className="-mx-2 flex flex-wrap items-center justify-between gap-3 rounded-lg px-2 py-3 hover:bg-canvas sm:flex-nowrap">
+                <Link key={s.id} href={`/yonetici/${s.id}`} className="-mx-2 flex flex-wrap items-center justify-between gap-3 rounded-xl px-2 py-3 hover:bg-canvas sm:flex-nowrap">
+                  <div className="flex min-w-0 items-center gap-3">
+                  <span className={'flex h-10 w-10 flex-none items-center justify-center rounded-xl ' + (live && live.status === 'running' ? 'bg-emerald-50 text-emerald-700' : 'bg-brand-50 text-brand-600')}><Icon name="zincir" /></span>
                   <div className="min-w-0">
-                    <div className="font-medium">{s.name}</div>
+                    <div className="font-display text-lg font-bold leading-tight">{s.name}</div>
                     <div className="truncate text-sm text-slate-500">{s.description || '—'}</div>
+                  </div>
                   </div>
                   <div className="flex flex-none items-center gap-2">
                     {live && <Badge color="violet">Canlı: {STATUS_LABELS[live.status]}</Badge>}

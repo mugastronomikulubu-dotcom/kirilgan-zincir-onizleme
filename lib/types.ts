@@ -10,11 +10,11 @@ export const ROLE_LABELS: Record<Role, string> = {
 };
 
 export const ROLE_COLORS: Record<Role, string> = {
-  uretici: 'bg-[#2E7D4F]',
-  tedarikci: 'bg-accent-700',
-  isletme: 'bg-[#A85F00]',
-  kamu: 'bg-brand-600',
-  tuketici: 'bg-coral-600',
+  uretici: 'bg-actor-uretici',
+  tedarikci: 'bg-actor-tedarikci',
+  isletme: 'bg-actor-isletme',
+  kamu: 'bg-actor-kamu',
+  tuketici: 'bg-actor-tuketici',
 };
 
 export type NumMap = Record<string, number>;

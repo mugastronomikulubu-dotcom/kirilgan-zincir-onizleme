@@ -4,9 +4,10 @@
 
 /*
   Kırılgan Zincir tasarım belirteçleri (RGB kanalları).
-  Logo kaynaklı renkler:
-    #001430 lacivert (yazı markası)   #06365A koyu mavi (ikon)   #1C5878 orta mavi
-    #21B6C5 / #10A2B8 turkuaz (ikon)   #F34A47 mercan (ikon)
+  Resmî kimlik (Canva logo kiti, renkler dosyalardan ölçüldü):
+    #001430 lacivert (yazı markası, negatif zemin)   #083359 koyu mavi (ikon)
+    #1EB4C4 turkuaz (ikon)   #FC4843 mercan (ikon)   #EF4747 mercan (alt başlık)
+  Ara tonlar bu dört renkten türetilmiştir; beyaz metinli düğmelerde okunurluk için koyulaştırılmış tonlar kullanılır.
   İşlevsel renkler (başarı/uyarı/hata) Tailwind'in emerald/amber/rose tonlarıyla kalır.
 */
 :root {
@@ -15,14 +16,14 @@
   --brand-100: 214 228 239;  /* #D6E4EF */
   --brand-200: 175 200 221;  /* #AFC8DD */
   --brand-500: 28 88 120;    /* #1C5878 */
-  --brand-600: 6 54 90;      /* #06365A */
+  --brand-600: 8 51 89;      /* #083359 resmî koyu mavi */
   --brand-700: 0 20 48;      /* #001430 */
   --brand-800: 0 16 38;
   --brand-900: 0 11 26;
   --accent-50: 232 248 250;  /* #E8F8FA */
   --accent-100: 201 238 242; /* #C9EEF2 */
   --accent-200: 150 220 228; /* #96DCE4 */
-  --accent-500: 33 182 197;  /* #21B6C5 */
+  --accent-500: 30 180 196;  /* #1EB4C4 resmî turkuaz */
   --accent-600: 16 162 184;  /* #10A2B8 */
   --accent-700: 11 110 125;  /* #0B6E7D – beyaz metinle okunur */
   --accent-800: 9 86 98;     /* #095662 */
@@ -30,7 +31,7 @@
   --coral-50: 254 238 238;   /* #FEEEEE */
   --coral-100: 252 211 210;  /* #FCD3D2 */
   --coral-200: 249 165 163;  /* #F9A5A3 */
-  --coral-500: 243 74 71;    /* #F34A47 */
+  --coral-500: 252 72 67;    /* #FC4843 resmî mercan */
   --coral-600: 217 58 55;    /* #D93A37 */
   --coral-700: 170 38 36;    /* #AA2624 */
   --coral-800: 134 29 28;
@@ -39,10 +40,37 @@
   --canvas: 245 247 250;     /* #F5F7FA */
   --line: 220 227 234;       /* #DCE3EA */
   --muted: 74 91 110;        /* #4A5B6E */
+  /* Ana aktör renkleri: logodaki zincir halkalarıyla uyumlu, beyaz metinle okunur tonlar */
+  --actor-uretici: 46 125 79;    /* #2E7D4F yeşil – toprak ve üretim */
+  --actor-tedarikci: 11 110 125; /* #0B6E7D turkuaz koyu – akış ve lojistik */
+  --actor-isletme: 168 95 0;     /* #A85F00 amber – mutfak ve işletme */
+  --actor-kamu: 8 51 89;         /* #083359 koyu mavi – kurum ve düzen */
+  --actor-tuketici: 217 58 55;   /* #D93A37 mercan – insan ve talep */
 }
 
 html { -webkit-text-size-adjust: 100%; }
-body { @apply bg-canvas text-ink antialiased; }
+body { @apply bg-canvas text-ink antialiased; font-feature-settings: 'cv11', 'ss01'; }
+h1, h2, h3, .font-display { font-family: theme('fontFamily.display'); letter-spacing: -0.005em; }
+:focus-visible { outline: 2px solid rgb(var(--accent-500)); outline-offset: 2px; }
+
+/* Kurumsal şerit: logodaki turkuaz → lacivert → mercan geçişi */
+.kz-stripe { background: linear-gradient(90deg, rgb(var(--accent-500)) 0%, rgb(var(--brand-600)) 55%, rgb(var(--coral-500)) 100%); }
+/* Lacivert kurumsal zemin: negatif logoların zeminiyle birebir aynı (#001430), doku yok */
+.kz-band { background-color: rgb(var(--brand-700)); }
+
+/* Zincir animasyonları: yalnızca transform/opacity/stroke-dashoffset (ucuz) */
+@keyframes kz-flow { to { stroke-dashoffset: -40; } }
+@keyframes kz-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes kz-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes kz-crack { 0%, 82%, 100% { opacity: 1; } 86% { opacity: .25; } 90% { opacity: 1; } 94% { opacity: .35; } }
+.kz-flow { stroke-dasharray: 6 14; animation: kz-flow 2.4s linear infinite; }
+.kz-pulse { animation: kz-pulse 3.2s ease-in-out infinite; }
+.kz-rise { animation: kz-rise .7s cubic-bezier(.2,.7,.2,1) both; }
+.kz-crack { animation: kz-crack 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .kz-flow, .kz-pulse, .kz-rise, .kz-crack { animation: none !important; }
+  * { scroll-behavior: auto !important; }
+}
 
 /* Logolar: oran korunur (yükseklik sınıfı + w-auto), kırpılmaz, efekt uygulanmaz */
 @layer components {

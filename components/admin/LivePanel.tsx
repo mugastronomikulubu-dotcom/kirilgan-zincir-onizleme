@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { sb, errText, useLiveRefresh } from '@/lib/supabase';
 import { ROLES, roleName, type SessionRow } from '@/lib/types';
 import { outcomeText } from '../ParticipantView';
-import { Badge, Btn, Card, Countdown, Delta, Gauge, Indicators, Notice, cls, inputCls } from '../ui';
+import { Badge, Btn, Card, Countdown, Delta, Gauge, Indicators, Notice, cls, inputCls, stageLabel } from '../ui';
+import { ActorMark, Icon, StageProgress, StatCard } from '../kimlik';
 
 const apprColor: Record<string, any> = { pending: 'amber', approved: 'green', rejected: 'red', expired: 'red', cancelled: 'slate' };
 const apprText: Record<string, string> = { pending: 'Bekliyor', approved: 'Onaylandı', rejected: 'Reddedildi', expired: 'Süre doldu', cancelled: 'İptal' };
@@ -68,6 +69,7 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
   const indLabel = (k: string) => sc.scoring.indicators.find((i: any) => i.key === k)?.label || sc.scoring.criteria.find((i: any) => i.key === k)?.label || k;
   const stageEv = ev.filter((e: any) => e.kind === 'country' && (!st || e.stage_key === st.key || !e.stage_key));
   const ranking = ROLES.map((r) => ({ r, t: scores.groups[r]?.total ?? 0 })).sort((a, b) => b.t - a.t);
+  const stageTypes: string[] = sc.stages.map((x: any) => x.type || 'decision');
 
   return (
     <div className="space-y-4">
@@ -76,39 +78,63 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
       {timeUp && <Notice kind="warn"><div className="flex flex-wrap items-center gap-2">⏰ <b>Karar süresi doldu.</b> {deciding.length - done.length} grup karar göndermedi.
         <Btn small kind="ghost" onClick={() => ctl('extend', 60)}>+1 dk ek süre</Btn><Btn small kind="ghost" onClick={() => ctl('extend', 180)}>+3 dk</Btn><Btn small onClick={() => ctl('close_stage')}>Aşamayı kapat</Btn></div></Notice>}
 
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="text-sm text-slate-500">{s.stage_status === 'idle' ? 'Henüz başlamadı' : `Aşama ${s.current_stage + 1} / ${sc.stages.length}`} · <Badge color={s.status === 'running' ? 'green' : s.status === 'paused' ? 'amber' : 'slate'}>{({ ready: 'Hazır', running: 'Devam ediyor', paused: 'Duraklatıldı', finished: 'Tamamlandı' } as any)[s.status]}</Badge> {s.stage_status === 'closed' && <Badge>Aşama kapalı</Badge>}</div>
-            <div className="text-xl font-semibold">{st?.title || 'Başlangıç'}</div>
+      <section className="overflow-hidden rounded-card border border-line bg-white shadow-card">
+        <div className="kz-band px-4 py-4 text-white sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-white/75">
+                <span className="font-semibold uppercase tracking-wider text-accent-200">{s.stage_status === 'idle' ? 'Henüz başlamadı' : stageLabel(s.current_stage, sc.stages.length, stageTypes)}</span>
+                <span className={cls('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold', s.status === 'running' ? 'bg-emerald-500/20 text-emerald-200' : s.status === 'paused' ? 'bg-amber-400/20 text-amber-200' : 'bg-white/10 text-white/80')}>
+                  <span className={cls('h-1.5 w-1.5 rounded-full', s.status === 'running' ? 'bg-emerald-300' : s.status === 'paused' ? 'bg-amber-300' : 'bg-white/60')} />{({ ready: 'Hazır', running: 'Devam ediyor', paused: 'Duraklatıldı', finished: 'Tamamlandı' } as any)[s.status]}</span>
+                {s.stage_status === 'closed' && <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-semibold">Aşama kapalı</span>}
+              </div>
+              <div className="mt-0.5 font-display text-2xl font-bold leading-tight sm:text-3xl">{st?.title || 'Başlangıç'}</div>
+            </div>
+            {s.stage_status === 'open' && <div className="rounded-xl bg-white px-3 py-1.5"><Countdown key={s.stage_deadline + pub.now} deadline={s.stage_deadline} serverNow={pub.now} pausedSec={s.status === 'paused' ? s.paused_remaining_sec : null} big /></div>}
           </div>
-          <div className="flex items-center gap-3">
-            {s.stage_status === 'open' && <Countdown key={s.stage_deadline + pub.now} deadline={s.stage_deadline} serverNow={pub.now} pausedSec={s.status === 'paused' ? s.paused_remaining_sec : null} big />}
-          </div>
+          {sc.stages.length > 0 && <StageProgress index={s.current_stage} count={sc.stages.length} types={stageTypes} tone="dark" className="mt-4" />}
         </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {s.status === 'ready' && <Btn disabled={busy || !sc.stages.length} onClick={() => ctl('open_stage', 0)}>▶ Simülasyonu başlat (1. aşama)</Btn>}
+        <div className="flex flex-wrap gap-2 p-4 sm:px-5">
+          {s.status === 'ready' && <Btn disabled={busy || !sc.stages.length} onClick={() => ctl('open_stage', 0)}><Icon name="oynat" className="h-4 w-4" />Simülasyonu başlat (1. aşama)</Btn>}
           {s.status !== 'ready' && s.status !== 'finished' && <>
-            <Btn disabled={busy || s.current_stage + 1 >= sc.stages.length} onClick={() => confirm('Bu aşama kapatılıp sonraki aşama açılsın mı?') && ctl('next')}>⏭ Sonraki aşama</Btn>
+            <Btn disabled={busy || s.current_stage + 1 >= sc.stages.length} onClick={() => confirm('Bu aşama kapatılıp sonraki aşama açılsın mı?') && ctl('next')}><Icon name="ok" className="h-4 w-4" />Sonraki aşama</Btn>
             {s.stage_status === 'open' ? <Btn kind="ghost" disabled={busy} onClick={() => ctl('close_stage')}>Aşamayı kapat</Btn> : <Btn kind="ghost" disabled={busy} onClick={() => ctl('reopen_stage', 120)}>Aşamayı yeniden aç (2 dk)</Btn>}
-            {s.status === 'running' ? <Btn kind="ghost" disabled={busy} onClick={() => ctl('pause')}>⏸ Duraklat</Btn> : <Btn kind="ok" disabled={busy} onClick={() => ctl('resume')}>▶ Devam et</Btn>}
+            {s.status === 'running' ? <Btn kind="ghost" disabled={busy} onClick={() => ctl('pause')}><Icon name="duraklat" className="h-4 w-4" />Duraklat</Btn> : <Btn kind="ok" disabled={busy} onClick={() => ctl('resume')}><Icon name="oynat" className="h-4 w-4" />Devam et</Btn>}
             <Btn kind="ghost" disabled={busy || s.stage_status !== 'open'} onClick={() => ctl('extend', 60)}>+1 dk</Btn>
             <Btn kind="ghost" disabled={busy || s.stage_status !== 'open'} onClick={() => ctl('extend', 300)}>+5 dk</Btn>
-            <select className="min-w-0 max-w-full rounded-lg border px-2 text-sm" value="" onChange={(e) => e.target.value && confirm('Seçilen aşamaya geçilsin mi?') && ctl('open_stage', Number(e.target.value))}>
+            <select aria-label="Aşamaya git" className="min-h-[46px] min-w-0 max-w-full rounded-xl border border-line bg-white px-2 text-sm" value="" onChange={(e) => e.target.value && confirm('Seçilen aşamaya geçilsin mi?') && ctl('open_stage', Number(e.target.value))}>
               <option value="">Aşamaya git…</option>{sc.stages.map((x: any, i: number) => <option key={x.key} value={i}>{i + 1}. {x.title}</option>)}
             </select>
-            <Btn kind="danger" disabled={busy} onClick={() => confirm('Simülasyon sonlandırılsın mı? Bu işlemden sonra karar alınamaz.') && ctl('finish')}>■ Sonlandır</Btn>
+            <Btn kind="danger" disabled={busy} onClick={() => confirm('Simülasyon sonlandırılsın mı? Bu işlemden sonra karar alınamaz.') && ctl('finish')}>Sonlandır</Btn>
           </>}
         </div>
-      </Card>
+      </section>
 
-      <div className="grid grid-cols-1 [&>*]:min-w-0 gap-3 md:grid-cols-5">
-        <Card><div className="text-xs text-slate-500">Karar gönderen</div><div className="text-2xl font-bold">{done.length}/{deciding.length}</div></Card>
-        <Card><div className="text-xs text-slate-500">Bekleyen gruplar</div><div className="text-sm font-medium">{deciding.filter((r) => !done.includes(r)).map((r) => roleName(sc, r)).join(', ') || '—'}</div></Card>
-        <Card><div className="text-xs text-slate-500">Bekleyen onay</div><div className="text-2xl font-bold text-amber-600">{pending.length}</div></Card>
-        <Card><div className="text-xs text-slate-500">Ülke istikrarı</div><div className="flex items-baseline gap-2"><span className="text-2xl font-bold">{scores.stability}</span><Delta v={scores.stability - (pub.initial_stability ?? 0)} /></div></Card>
-        <Card><div className="text-xs text-slate-500">Bağlı katılımcı</div><div className="text-2xl font-bold">{d.parts.length}</div></Card>
+      <div className="grid grid-cols-2 [&>*]:min-w-0 gap-3 lg:grid-cols-4">
+        <StatCard icon="oy" tone="brand" label="Karar gönderen" value={`${done.length}/${deciding.length}`} sub={deciding.length ? `${deciding.length - done.length} grup bekleniyor` : 'Bu aşamada karar yok'} />
+        <StatCard icon="zil" tone={pending.length ? 'amber' : 'green'} label="Bekleyen onay" value={pending.length} sub={pending.length ? 'Yanıt bekleniyor' : 'Bekleyen yok'} />
+        <StatCard icon="kalkan" tone="accent" label="Ülke istikrarı" value={<span className="inline-flex items-baseline gap-2">{scores.stability}<span className="text-sm"><Delta v={scores.stability - (pub.initial_stability ?? 0)} /></span></span>} sub={`Başlangıç ${pub.initial_stability ?? '–'}`} />
+        <StatCard icon="kullanicilar" tone="coral" label="Bağlı oturum" value={d.parts.length} sub="Katılımcı ve lider ekranları" />
       </div>
+
+      {st && deciding.length > 0 && (
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
+          {ROLES.map((r) => {
+            const active = curDec(r).find((x: any) => x.status !== 'void' && x.status !== 'rejected_revote');
+            const needs = !!st.decisions?.[r];
+            const [ot, oc] = outcomeText(active);
+            return (
+              <div key={r} className={cls('flex items-center gap-2.5 rounded-card border border-line bg-white p-3 shadow-card', !needs && 'opacity-50')}>
+                <ActorMark role={r} />
+                <div className="min-w-0">
+                  <div className="truncate font-display font-bold">{roleName(sc, r)}</div>
+                  {!needs ? <span className="text-xs text-muted">Karar yok</span> : active ? <Badge color={oc}>{ot}</Badge> : <Badge color="amber">Bekleniyor</Badge>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 [&>*]:min-w-0 gap-4 lg:grid-cols-2">
         <Card title="Alınan kararlar (bu aşama)">

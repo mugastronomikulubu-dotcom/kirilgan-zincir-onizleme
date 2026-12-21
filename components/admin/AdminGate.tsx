@@ -4,6 +4,24 @@ import Link from 'next/link';
 import { sb } from '@/lib/supabase';
 import { Btn, Field, Notice, inputCls } from '../ui';
 import { KzLogo, PartnerStrip } from '../Brand';
+import { ChainGraphic, Icon } from '../kimlik';
+
+/** Yönetici giriş ve şifre ekranlarının ortak düzeni: solda kurumsal lacivert alan, sağda form. */
+function AuthLayout({ children }: { children: ReactNode }) {
+  return (
+    <main className="flex min-h-screen flex-col bg-canvas md:flex-row">
+      <aside className="kz-band flex flex-col items-center justify-center gap-6 px-6 py-8 text-white md:w-[44%] md:py-12">
+        <Link href="/" aria-label="Kırılgan Zincir ana sayfa"><KzLogo priority variant="dikey" on="dark" className="h-40 md:h-56" /></Link>
+        <ChainGraphic dark labels={false} className="hidden w-56 md:block" />
+        <p className="max-w-xs text-center text-sm text-white/70">Yönetici paneli: simülasyonu kurun, aşamaları yönetin, kararları ve göstergeleri canlı izleyin.</p>
+      </aside>
+      <div className="flex flex-1 flex-col">
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-5 py-10">{children}</div>
+        <footer className="border-t border-line bg-white px-5 py-5"><PartnerStrip maxWidth={380} className="mx-auto" /></footer>
+      </div>
+    </main>
+  );
+}
 
 // Supabase Auth hata mesajlarının Türkçe karşılıkları (bilinmeyen mesaj olduğu gibi gösterilir)
 export function authErrorTr(m: string): string {
@@ -90,20 +108,17 @@ export default function AdminGate({ children }: { children: ReactNode }) {
   };
 
   if (recovery) return (
-    <main className="flex min-h-screen flex-col">
-      <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-5 py-10">
-        <div className="space-y-4 rounded-card border border-line bg-white p-6">
-          <KzLogo priority className="mx-auto h-16" />
-          <h1 className="text-center text-xl font-bold">Yeni şifre belirleyin</h1>
+    <AuthLayout>
+        <div className="space-y-4 rounded-card border border-line bg-white p-6 shadow-card">
+          <h1 className="font-display text-2xl font-bold">Yeni şifre belirleyin</h1>
           <Field label="Yeni şifre"><input className={inputCls} type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" /></Field>
           <Field label="Yeni şifre (tekrar)"><input className={inputCls} type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" onKeyDown={(e) => e.key === 'Enter' && saveNewPassword()} /></Field>
           {msg && <Notice kind={msg.k}>{msg.t}</Notice>}
           <div className="[&>button]:w-full"><Btn disabled={busy || !pw || !pw2} onClick={saveNewPassword}>{busy ? 'Kaydediliyor…' : 'Şifreyi kaydet'}</Btn></div>
         </div>
-      </div>
-    </main>
+    </AuthLayout>
   );
-  if (state === 'loading') return <div className="p-8 text-center text-slate-500">Yükleniyor…</div>;
+  if (state === 'loading') return <div className="flex min-h-screen flex-col items-center justify-center gap-3 text-muted"><ChainGraphic labels={false} className="h-28 w-28" /><span className="text-sm">Yükleniyor…</span></div>;
   if (state === 'ok') return <>{children}</>;
   if (state === 'notadmin') return (
     <main className="mx-auto max-w-md space-y-4 p-6 pt-12">
@@ -113,11 +128,10 @@ export default function AdminGate({ children }: { children: ReactNode }) {
     </main>
   );
   return (
-    <main className="flex min-h-screen flex-col">
-      <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-5 py-10">
-        <div className="space-y-4 rounded-card border border-line bg-white p-6">
-          <Link href="/" aria-label="Kırılgan Zincir ana sayfa"><KzLogo priority className="mx-auto h-16" /></Link>
-          <h1 className="text-center text-xl font-bold">Yönetici {mode === 'login' ? 'girişi' : mode === 'signup' ? 'hesabı oluştur' : 'şifre sıfırlama'}</h1>
+    <AuthLayout>
+        <div className="space-y-4 rounded-card border border-line bg-white p-6 shadow-card">
+          <div className="flex items-center gap-2.5"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon name="kalkan" /></span>
+            <div><div className="text-[11px] font-semibold uppercase tracking-wider text-accent-700">Kırılgan Zincir</div><h1 className="font-display text-2xl font-bold leading-tight">Yönetici {mode === 'login' ? 'girişi' : mode === 'signup' ? 'hesabı oluştur' : 'şifre sıfırlama'}</h1></div></div>
           <Field label="E-posta"><input className={inputCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></Field>
           {mode !== 'reset' && <Field label="Şifre"><input className={inputCls} type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} onKeyDown={(e) => e.key === 'Enter' && submit()} /></Field>}
           {msg && <Notice kind={msg.k}>{msg.t}</Notice>}
@@ -128,8 +142,7 @@ export default function AdminGate({ children }: { children: ReactNode }) {
             {mode !== 'reset' && <button className="text-left text-muted" onClick={() => setMode('reset')}>Şifremi unuttum</button>}
           </div>
         </div>
-      </div>
-      <footer className="border-t border-line bg-white px-5 py-5"><PartnerStrip maxWidth={380} className="mx-auto" /></footer>
-    </main>
+        <Link href="/" className="mt-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><Icon name="geri" className="h-4 w-4" />Ana sayfa</Link>
+    </AuthLayout>
   );
 }
