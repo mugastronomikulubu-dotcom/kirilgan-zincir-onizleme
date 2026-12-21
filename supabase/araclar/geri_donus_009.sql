@@ -1,6 +1,4 @@
--- 009 geri dönüşü: zamanlanmış görevler kaldırılır, kz_bump ve last_seen davranışı 008 hâline döner.
--- İndeksler zararsızdır ama istenirse kaldırılır. pg_cron uzantısı başka bir şey kullanmıyorsa kaldırılabilir.
-select cron.unschedule(jobid) from cron.job where jobname in ('kz_flush_signals', 'kz_cron_temizlik');
+-- 009 geri dönüşü: kz_bump, last_seen ve okumadaki bildirim gönderimi 008 hâline döner; eklenen tablo, fonksiyon ve indeksler kaldırılır.
 
 begin;
 create or replace function public.kz_bump(p_session uuid)
@@ -18,11 +16,13 @@ begin
     d := pg_get_functiondef(f::regprocedure);
     n := replace(d, 'update participants set last_seen = now() where id = p.id and last_seen < now() - interval ''20 seconds'';',
                     'update participants set last_seen = now() where id = p.id;');
+    n := replace(n, 'perform kz_tick_approvals(p.session_id);
+  perform kz_flush_due(p.session_id);', 'perform kz_tick_approvals(p.session_id);');
     execute n;
   end loop;
 end $mig$;
 
-drop function if exists public.kz_flush_signals();
+drop function if exists public.kz_flush_due(uuid);
 drop table if exists signal_pending;
 drop index if exists idx_part_subsector_active;
 drop index if exists idx_subsectors_rep;

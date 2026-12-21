@@ -17,7 +17,7 @@ create index if not exists idx_dec_session_stage on decisions(session_id, stage_
 
 -- 2) Bildirim hız sınırı: oturum başına en çok 2 sn'de bir sinyal.
 --    Sinyal satırı kilitliyse beklenmez (skip locked); bildirilmemiş değişiklik `signal_pending` tablosuna işaretlenir
---    ve zamanlanmış görev (kz_flush_signals) en geç ~1 sn sonra bildirir. Hiçbir değişiklik bildirimsiz kalmaz.
+--    ve ekranların bir sonraki düzenli okuması (kz_flush_due) bildirir. Hiçbir değişiklik bildirimsiz kalmaz.
 create table if not exists signal_pending (
   session_id uuid primary key references sessions(id) on delete cascade,
   at timestamptz not null default now()
@@ -48,21 +48,22 @@ begin
   update signals set version = version + 1, updated_at = now() where session_id = p_session;
 end $function$;
 
--- Bekleyen bildirimleri gönderir (zamanlanmış görev her saniye çağırır).
-create or replace function public.kz_flush_signals()
-returns integer language plpgsql security definer set search_path = public as $function$
-declare r record; n int := 0;
+-- Bekleyen bildirimi gönderir. Zamanlanmış görev KULLANILMAZ: ölçümde saniyede bir çalışan pg_cron görevi (her çalışmada
+-- yeni bağlantı + görev kaydı) ücretsiz sunucuyu yavaşlattı (10 istemcide p95 17 sn). Bunun yerine ekranların düzenli
+-- okumaları (get_org_state, get_participant_state) bekleyen bildirimi gönderir; bekleyen yoksa maliyet tek indeks kontrolüdür.
+create or replace function public.kz_flush_due(p_session uuid)
+returns void language plpgsql security definer set search_path = public as $function$
 begin
-  for r in select sp.session_id from signal_pending sp join signals s on s.session_id = sp.session_id
-           where s.updated_at <= clock_timestamp() - interval '2 seconds'
-           for update of sp skip locked loop
-    delete from signal_pending where session_id = r.session_id;
-    update signals set version = version + 1, updated_at = now() where session_id = r.session_id;
-    n := n + 1;
-  end loop;
-  return n;
+  if not exists (select 1 from signal_pending where session_id = p_session) then return; end if;
+  if exists (select 1 from signals where session_id = p_session and updated_at > clock_timestamp() - interval '2 seconds') then return; end if;
+  perform 1 from signal_pending where session_id = p_session for update skip locked;
+  if not found then return; end if;
+  perform 1 from signals where session_id = p_session for update skip locked;
+  if not found then return; end if;
+  delete from signal_pending where session_id = p_session;
+  update signals set version = version + 1, updated_at = now() where session_id = p_session;
 end $function$;
-revoke all on function public.kz_flush_signals() from public, anon, authenticated;
+revoke all on function public.kz_flush_due(uuid) from public, anon, authenticated;
 
 -- 3) Okumalarda gereksiz yazma: last_seen en çok 20 sn'de bir güncellenir (çevrimiçi göstergesi 60 sn pencere kullanır).
 do $mig$
@@ -73,15 +74,13 @@ begin
     n := replace(d, 'update participants set last_seen = now() where id = p.id;',
                     'update participants set last_seen = now() where id = p.id and last_seen < now() - interval ''20 seconds'';');
     if n = d then raise exception '009: % içinde last_seen ifadesi bulunamadı; migration durduruldu', f; end if;
+    -- 4) Bekleyen bildirim okumada gönderilir
+    d := n;
+    n := replace(d, 'perform kz_tick_approvals(p.session_id);', 'perform kz_tick_approvals(p.session_id);
+  perform kz_flush_due(p.session_id);');
+    if n = d then raise exception '009: % içinde kz_tick_approvals çağrısı bulunamadı; migration durduruldu', f; end if;
     execute n;
   end loop;
 end $mig$;
 
 commit;
-
--- 4) Zamanlanmış görev (pg_cron). Ayrı çalıştırılır: uzantı oluşturma işlem bloğu dışında daha güvenlidir.
-create extension if not exists pg_cron;
-select cron.unschedule(jobid) from cron.job where jobname in ('kz_flush_signals', 'kz_cron_temizlik');
-select cron.schedule('kz_flush_signals', '1 seconds', $$select public.kz_flush_signals()$$);
--- Görev geçmişi tablosu her saniye büyümesin diye 10 dakikadan eski kayıtlar silinir.
-select cron.schedule('kz_cron_temizlik', '*/5 * * * *', $$delete from cron.job_run_details where end_time < now() - interval '10 minutes'$$);
