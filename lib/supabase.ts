@@ -14,6 +14,10 @@ export function sb(): SupabaseClient {
 
 export function errText(e: any): string {
   const m = e?.message || String(e);
+  // Teknik ağ/veritabanı iletilerini katılımcının anlayacağı dile çevir (yalnızca metin; nedenleri düzeltmez).
+  if (/statement timeout|canceling statement/i.test(m)) return 'Sunucu şu anda yoğun; işleminiz kaydedilmemiş olabilir. Birkaç saniye bekleyin, ekranda görünmüyorsa aynı düğmeye yeniden basın.';
+  if (/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(m)) return 'Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.';
+  if (/JWT|jwt expired/i.test(m)) return 'Oturumunuzun süresi doldu. Sayfayı yenileyin.';
   return m.replace(/^.*?P0001:\s*/, '');
 }
 

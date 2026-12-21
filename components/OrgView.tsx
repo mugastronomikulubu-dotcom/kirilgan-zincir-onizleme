@@ -344,7 +344,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
               </li>))}</ul>
           )}
           {byOption.length > 1 && <div className="mt-2"><Notice kind="warn">Görüş ayrılığı: alt sektörler {byOption.length} farklı seçenek önerdi. İtirazları okuyun ve ortak noktayı arayın.</Notice></div>}
-          {open && !myDecision && <div className="mt-3"><Btn block onClick={() => go('secenek')}>Seçenekleri inceleyip taslak aç</Btn></div>}
+          {open && !myDecision && !openDrafts.some((d: any) => d.kind === 'karar') && <div className="mt-3"><Btn block onClick={() => go('secenek')}>Seçenekleri inceleyip taslak aç</Btn></div>}
         </Panel>
       )}
       {isDecisionStage && (
