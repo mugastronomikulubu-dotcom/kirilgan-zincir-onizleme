@@ -15,11 +15,23 @@ import TestTab from '@/components/admin/TestTab';
 import PublishTab from '@/components/admin/PublishTab';
 import ReportTab from '@/components/admin/ReportTab';
 import FeedbackTab from '@/components/admin/FeedbackTab';
+import Overview from '@/components/admin/Overview';
 
+// Görev odaklı menü: her ekranın ne işe yaradığı kısa açıklamayla gösterilir. Ekranların işlevleri değişmedi.
 const TABS = [
-  ['genel', 'Genel', ''], ['kurgu', '1 · Kurgu yükle', 'Hazırlık'], ['akis', '2 · Akış ve düzenleme', 'Hazırlık'], ['org', '2a · Alt sektör ve liderlik', 'Hazırlık'], ['ekonomi', '2b · Kaynak ekonomisi', 'Hazırlık'], ['puan', '3 · Puanlama', 'Hazırlık'],
-  ['kontrol', '4 · Kontrol', 'Hazırlık'], ['onizleme', '5 · Önizleme', 'Deneme'], ['prova', '6 · Prova', 'Deneme'], ['yayin', '7 · Onay, yayın ve canlı', 'Uygulama'],
-  ['rapor', '8 · Final raporu', 'Uygulama'], ['geri', '9 · Katılımcı geri bildirimleri', 'Uygulama'], ['kayit', 'Kayıtlar', 'Uygulama'],
+  ['genel', 'Genel bakış', '', 'Durum, katılımcılar, kararlar, istikrar ve sıradaki adım'],
+  ['kurgu', 'Kurgu yükle', 'Hazırlık', 'Senaryo metnini yükleyip aşamalara dönüştürün'],
+  ['akis', 'Akış ve düzenleme', 'Hazırlık', 'Aşamaları, kriz metinlerini ve seçenekleri düzenleyin'],
+  ['org', 'Alt sektör ve liderlik', 'Hazırlık', 'Alt sektörler, lider seçimi ve destek eşiği'],
+  ['ekonomi', 'Kaynak ekonomisi', 'Hazırlık', 'Kaynaklar, faaliyetler ve göstergeler'],
+  ['puan', 'Puanlama', 'Hazırlık', 'Göstergeler ve istikrar ağırlıkları'],
+  ['kontrol', 'Kontrol', 'Hazırlık', 'Eksik ve çelişkili bilgileri düzeltin'],
+  ['onizleme', 'Önizleme', 'Deneme', 'Ekranları katılımcı gözüyle görün'],
+  ['prova', 'Prova', 'Deneme', 'Gerçek veriye dokunmadan deneme oturumu'],
+  ['yayin', 'Onay, yayın ve canlı yönetim', 'Uygulama', 'Onaylayın, yayına alın, aşamaları ve kararları yönetin'],
+  ['rapor', 'Final raporu', 'Değerlendirme', 'Sonuç raporunu oluşturun ve paylaşın'],
+  ['geri', 'Katılımcı geri bildirimleri', 'Değerlendirme', 'Anket yanıtları ve yorumlar'],
+  ['kayit', 'Kayıtlar ve sürümler', 'Değerlendirme', 'Silinemez işlem kaydı ve senaryo sürümleri'],
 ] as const;
 
 function Workspace({ id }: { id: string }) {
@@ -75,12 +87,14 @@ function Workspace({ id }: { id: string }) {
         <Btn disabled={!dirty} onClick={() => save()}>Kaydet</Btn>
         {dirty && <Btn kind="ghost" onClick={() => confirm('Değişiklikler geri alınsın mı?') && load()}>Geri al</Btn>}
       </>}
-      nav={TABS.map(([k, t, g]) => ({ key: k, label: t, group: g, active: tab === k, onClick: () => go(k), badge: k === 'kontrol' ? nErr : 0 }))}
+      nav={TABS.map(([k, t, g, desc]) => ({ key: k, label: t, desc, group: g, active: tab === k, onClick: () => go(k), badge: k === 'kontrol' ? nErr : 0 }))}
     >
         {err && <Notice kind="error">{err}</Notice>}
+        {(() => { const t = TABS.find(([k]) => k === tab); return t && tab !== 'genel' ? <p className="-mt-1 flex items-center gap-2 text-sm text-muted"><span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-brand-600">{t[2]}</span>{t[3]}</p> : null; })()}
         {tab === 'genel' && (
           <>
-            <Card title="Simülasyon bilgileri">
+            <Overview sim={sim} sc={sc} nErr={nErr} go={go} />
+            <Card title="Simülasyon bilgileri ve ayarları">
               <div className="grid gap-3 md:grid-cols-2">
                 <Field label="Ad"><input className={inputCls} value={sim.name} onChange={(e) => setSim({ ...sim, name: e.target.value })} onBlur={() => sb().from('simulations').update({ name: sim.name }).eq('id', id)} /></Field>
                 <Field label="Açıklama"><input className={inputCls} value={sim.description} onChange={(e) => setSim({ ...sim, description: e.target.value })} onBlur={() => sb().from('simulations').update({ description: sim.description }).eq('id', id)} /></Field>

@@ -5,7 +5,7 @@ import { sb } from '@/lib/supabase';
 import { cls } from '../ui';
 import { KzLogo } from '../Brand';
 
-export type NavItem = { key: string; label: string; active?: boolean; href?: string; onClick?: () => void; badge?: number; group?: string };
+export type NavItem = { key: string; label: string; desc?: string; active?: boolean; href?: string; onClick?: () => void; badge?: number; group?: string };
 
 function NavLink({ it, compact }: { it: NavItem; compact?: boolean }) {
   const c = cls(
@@ -15,7 +15,7 @@ function NavLink({ it, compact }: { it: NavItem; compact?: boolean }) {
   );
   const inner = (
     <>
-      <span className="truncate">{it.label}</span>
+      <span className="min-w-0"><span className="block truncate">{it.label}</span>{!compact && it.desc && <span className={cls('block truncate text-[11px] font-normal', it.active ? 'text-white/70' : 'text-muted')} title={it.desc}>{it.desc}</span>}</span>
       {!!it.badge && <span className={cls('rounded-full px-1.5 text-xs font-semibold', it.active ? 'bg-white text-coral-700' : 'bg-coral-600 text-white')}>{it.badge}</span>}
     </>
   );
@@ -35,7 +35,7 @@ export default function AdminShell({ nav, title, titleExtra, actions, back, chil
   return (
     <div className="min-h-screen md:flex">
       {/* Masaüstü sol menü */}
-      <aside className="hidden w-64 flex-none flex-col border-r border-line bg-white md:sticky md:top-0 md:flex md:h-screen">
+      <aside className="hidden w-72 flex-none flex-col border-r border-line bg-white md:sticky md:top-0 md:flex md:h-screen">
         <div className="kz-stripe h-1" />
         <Link href="/yonetici" className="block border-b border-line px-5 py-4" aria-label="Yönetici paneli ana sayfa">
           <KzLogo priority className="h-14" />
