@@ -30,7 +30,7 @@ export default function OrgPage({ slug, expect }: { slug: string; expect: 'alt_s
     // Tek istekte iki durum (009f). İşlev yoksa (göç uygulanmamış veritabanı) eski iki çağrıya döner.
     let o: { data: any; error: any }, p: { data: any; error: any };
     const one = await sb().rpc('get_screen_state', { p_token: token });
-    if (one.error && (one.error.code === 'PGRST202' || /get_screen_state/.test(one.error.message || ''))) {
+    if (one.error && (one.error.code === 'PGRST202' || one.error.code === '42883' || /get_screen_state/.test(one.error.message || ''))) {
       [o, p] = await Promise.all([sb().rpc('get_org_state', { p_token: token }), sb().rpc('get_participant_state', { p_token: token })]);
     } else {
       o = { data: one.data?.org ?? null, error: one.error };

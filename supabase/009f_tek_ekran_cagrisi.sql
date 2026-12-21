@@ -4,7 +4,7 @@
 -- Bu nedenle istek sayısını yarıya indirmek, aynı veriyi tek işlemde döndürmek hedeflenir.
 -- Ayrıca sinyal sıklığı üst sınırı 2 sn'den 3 sn'ye çıkarılır (yenileme dalgalarının sıklığı azalır).
 
-create or replace function public.get_screen_state(p_token text)
+create or replace function public.get_screen_state(p_token uuid)
 returns jsonb
 language plpgsql
 security definer
@@ -21,8 +21,8 @@ begin
   return jsonb_build_object('org', v_org, 'ps', v_ps);
 end $$;
 
-revoke all on function public.get_screen_state(text) from public;
-grant execute on function public.get_screen_state(text) to anon, authenticated;
+revoke all on function public.get_screen_state(uuid) from public;
+grant execute on function public.get_screen_state(uuid) to anon, authenticated;
 
 do $$
 declare d text;
