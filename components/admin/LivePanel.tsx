@@ -90,7 +90,7 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
               </div>
               <div className="mt-0.5 font-display text-2xl font-bold leading-tight sm:text-3xl">{st?.title || 'Başlangıç'}</div>
             </div>
-            {s.stage_status === 'open' && <div className="rounded-xl bg-white px-3 py-1.5"><Countdown key={s.stage_deadline + pub.now} deadline={s.stage_deadline} serverNow={pub.now} pausedSec={s.status === 'paused' ? s.paused_remaining_sec : null} big /></div>}
+            {s.stage_status === 'open' && (s.stage_deadline || s.status === 'paused') && <div className="rounded-xl bg-white px-3 py-1.5"><Countdown key={s.stage_deadline + pub.now} deadline={s.stage_deadline} serverNow={pub.now} pausedSec={s.status === 'paused' ? s.paused_remaining_sec : null} big /></div>}
           </div>
           {sc.stages.length > 0 && <StageProgress index={s.current_stage} count={sc.stages.length} types={stageTypes} tone="dark" className="mt-4" />}
         </div>
