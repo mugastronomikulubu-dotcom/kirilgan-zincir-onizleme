@@ -255,7 +255,7 @@ export function computeEconomy(eco: Economy | undefined, events: EconEvent[], pe
       const ready = ev.period + num(e.delay);
       const cost = e.op === 'new_activity' ? num(e.activity.investment_cost) : num(e.cost);
       investCost += cost;
-      invest.push({ label: e.op === 'new_activity' ? e.activity.label : `${e.activity} kapasitesi ${e.delta > 0 ? '+' : ''}${e.delta}`, source: ev.label || ev.option_key, role: ev.role,
+      invest.push({ label: e.op === 'new_activity' ? e.activity.label : `${eco.activities?.find((x) => x.key === e.activity)?.label || e.activity} kapasitesi ${e.delta > 0 ? '+' : ''}${fmt(e.delta)}`, source: ev.label || ev.option_key, role: ev.role,
         decided_period: ev.period, ready_period: ready, ready: P >= ready, kind: e.op, amount: e.op === 'capacity' ? e.delta : e.activity.output, cost });
     }
   }

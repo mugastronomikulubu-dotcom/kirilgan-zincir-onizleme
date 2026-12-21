@@ -193,8 +193,8 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
                   {dr ? <p className="mt-1 text-xs">Lider taslağı: <b>{dr.approve ? 'Onayla' : 'Reddet'}</b> – aşağıdaki ortak karar taslaklarında oylanıyor.</p>
                     : isLeader && open ? (
                       <div className="mt-2 flex flex-wrap gap-2">
-                        <Btn small kind="ok" disabled={busy} onClick={() => act('joint_draft_create', { p_kind: 'onay', p_option: null, p_approval: a.id, p_approve: true, p_note: draftNote }, 'Onay taslağı oylamaya açıldı')}>Onay taslağı aç</Btn>
-                        <Btn small kind="danger" disabled={busy} onClick={() => act('joint_draft_create', { p_kind: 'onay', p_option: null, p_approval: a.id, p_approve: false, p_note: draftNote }, 'Ret taslağı oylamaya açıldı')}>Ret taslağı aç</Btn>
+                        <Btn small kind="ok" disabled={busy} onClick={() => act('joint_draft_create', { p_kind: 'onay', p_option: null, p_approval: a.id, p_approve: true, p_note: '' }, 'Onay taslağı oylamaya açıldı')}>Onay taslağı aç</Btn>
+                        <Btn small kind="danger" disabled={busy} onClick={() => act('joint_draft_create', { p_kind: 'onay', p_option: null, p_approval: a.id, p_approve: false, p_note: '' }, 'Ret taslağı oylamaya açıldı')}>Ret taslağı aç</Btn>
                       </div>
                     ) : <p className="mt-1 text-xs text-muted">Yanıt, lider taslağı ve alt sektörlerin desteğiyle ortak olarak verilir.</p>}
                 </div>
