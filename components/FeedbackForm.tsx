@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { sb, errText } from '@/lib/supabase';
+import { sb } from '@/lib/supabase';
+import { userErr } from '@/lib/hatalar';
 import { FEEDBACK_QUESTIONS, FEEDBACK_TEXTS } from '@/lib/feedback';
 import { Btn, Notice, cls, inputCls } from './ui';
 
@@ -28,7 +29,7 @@ export default function FeedbackForm({ token, preview }: { token?: string; previ
     setBusy(true); setMsg(null);
     const { error } = await sb().rpc('participant_feedback', { p_token: token, p_ratings: ratings, p_learned: learned, p_comment: comment });
     setBusy(false);
-    if (error) return setMsg({ k: 'error', t: errText(error) });
+    if (error) return setMsg({ k: 'error', t: userErr(error) });
     setSubmitted(true); setEditing(false); setMsg({ k: 'ok', t: 'Teşekkürler! Değerlendirmeniz kaydedildi.' });
   };
 

@@ -102,32 +102,39 @@ function OptionBody({ o, names, eco, affected, prompt }: { o: any; names: Record
 // Eski adla dışa aktarım (başka modüller kullanıyorsa kırılmasın).
 export function OptionDetail({ o, names, eco }: { o: any; names: Record<string, string>; eco?: OrgEcon | null }) { return <OptionBody o={o} names={names} eco={eco} affected={[]} />; }
 
-/* ------------------------------------------------------------ Kaynak kartı */
-function ResourceCard({ r, users, names }: { r: any; users: string[]; names: Record<string, string> }) {
+/* ------------------------------------------------------------ Kaynak satırı */
+/* Kompakt kaynak satırı: tek bakışta durum + krizle ilişkisi; ayrıntı (mevcut/ihtiyaç/fark, tanım) açılır. */
+function ResourceRow({ r, base, users, names, mine }: { r: any; base?: any; users: string[]; names: Record<string, string>; mine: boolean }) {
   const g = RESOURCE_GUIDE[r.key];
-  const gap = r.balance;
-  const short = gap < -0.01;
+  const short = r.balance < -0.01;
   const pct = r.demand > 0 ? Math.round((Math.min(r.supply, r.demand) / r.demand) * 100) : 100;
   const mild = short && pct >= 97;
+  const ch = base && base.supply > 0 ? Math.round(((r.supply - base.supply) / base.supply) * 100) : 0;
+  const rel = short
+    ? <>İhtiyacın <b>%{pct}</b>'i karşılanıyor{users.length > 0 && <>; bu kaynağı kullanan {users.map((u) => names[u]).join(', ')} üretimi yavaşlar</>}.</>
+    : <>İhtiyaç karşılanıyor{ch !== 0 && <>; arz başlangıca göre <b>{ch > 0 ? '+' : ''}%{ch}</b></>}.</>;
   return (
-    <div className={cls('rounded-xl border p-3', short && !mild ? 'border-coral-200 bg-coral-50/40' : short ? 'border-amber-200 bg-amber-50/40' : 'border-line bg-white')}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2"><span className={cls('flex h-8 w-8 items-center justify-center rounded-lg', short ? 'bg-coral-100 text-coral-700' : 'bg-leaf-50 text-leaf-700')}><Icon name={g?.icon || 'katman'} className="h-[18px] w-[18px]" /></span><b className="leading-tight">{r.label}</b></div>
-        {short ? (mild ? <Pill tone="amber" icon="uyari">Küçük açık</Pill> : <Pill tone="red" icon="uyari">Açık</Pill>) : <Pill tone="green" icon="oy">Yeterli</Pill>}
+    <details className={cls('group rounded-xl border bg-white', short && !mild ? 'border-coral-200' : short ? 'border-amber-200' : 'border-line')}>
+      <summary className="flex cursor-pointer list-none items-start gap-3 p-3 [&::-webkit-details-marker]:hidden">
+        <span className={cls('mt-0.5 flex h-8 w-8 flex-none items-center justify-center rounded-lg', short ? 'bg-coral-100 text-coral-700' : 'bg-leaf-50 text-leaf-700')}><Icon name={(g?.icon || 'katman') as IconName} className="h-[18px] w-[18px]" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1"><b className="leading-tight">{r.label}</b>{short ? (mild ? <Pill tone="amber" icon="uyari">Küçük açık</Pill> : <Pill tone="red" icon="uyari">Açık</Pill>) : <Pill tone="green" icon="oy">Yeterli</Pill>}{mine && <span className="text-[11px] font-semibold text-accent-700">aktörünüzün izlediği</span>}</span>
+          <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-100" role="meter" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${r.label}: ihtiyacın yüzde ${pct}'i karşılanıyor`}><span className={cls('block h-full rounded-full', short && !mild ? 'bg-coral-500' : short ? 'bg-amber-500' : 'bg-leaf-500')} style={{ width: `${pct}%` }} /></span>
+          <span className="mt-1 block text-[13px] text-slate-700">{rel}</span>
+        </span>
+        <Icon name="ok" className="mt-1 h-4 w-4 flex-none rotate-90 text-muted transition group-open:-rotate-90" />
+      </summary>
+      <div className="border-t border-line px-3 pb-3 pt-2 text-sm">
+        <div className="grid grid-cols-3 gap-1 text-center">
+          <div><div className="text-[11px] text-muted"><Term k="Arz">Mevcut</Term></div><div className="font-display text-base font-bold tabular-nums">{fmt(r.supply)}</div></div>
+          <div><div className="text-[11px] text-muted"><Term k="Talep">İhtiyaç</Term></div><div className="font-display text-base font-bold tabular-nums">{fmt(r.demand)}</div></div>
+          <div><div className="text-[11px] text-muted"><Term k="Açık">Fark</Term></div><div className={cls('font-display text-base font-bold tabular-nums', short ? 'text-coral-700' : 'text-leaf-700')}>{r.balance > 0 ? '+' : ''}{fmt(r.balance)}</div></div>
+        </div>
+        <div className="mt-1 text-center text-[11px] text-muted">Birim: <Unit u={r.unit} /></div>
+        {g && <p className="mt-2 text-slate-700"><b>Nedir?</b> {g.what} <b>Neden önemli?</b> {g.why}</p>}
+        {users.length > 0 && <div className="mt-2 flex flex-wrap items-center gap-1 text-xs text-muted">Kullanan: {users.map((u) => <span key={u} className="inline-flex items-center gap-1 rounded-full bg-white px-1.5 py-0.5 font-semibold text-ink ring-1 ring-line"><span className={cls('h-2 w-2 rounded-full', ACTOR_BG[u])} />{names[u]}</span>)}</div>}
       </div>
-      <div className="mt-2 grid grid-cols-3 gap-1 text-center">
-        <div><div className="text-[11px] text-muted"><Term k="Arz">Mevcut</Term></div><div className="font-display text-lg font-bold tabular-nums">{fmt(r.supply)}</div></div>
-        <div><div className="text-[11px] text-muted"><Term k="Talep">İhtiyaç</Term></div><div className="font-display text-lg font-bold tabular-nums">{fmt(r.demand)}</div></div>
-        <div><div className="text-[11px] text-muted"><Term k="Açık">Fark</Term></div><div className={cls('font-display text-lg font-bold tabular-nums', short ? 'text-coral-700' : 'text-leaf-700')}>{gap > 0 ? '+' : ''}{fmt(gap)}</div></div>
-      </div>
-      <div className="mt-1 text-center text-[11px] text-muted">Birim: <Unit u={r.unit} /></div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200" role="meter" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`İhtiyacın yüzde ${pct}'i karşılanıyor`}>
-        <div className={cls('kz-grow h-full rounded-full', short && !mild ? 'bg-coral-500' : short ? 'bg-amber-500' : 'bg-leaf-500')} style={{ width: `${pct}%` }} />
-      </div>
-      <p className="mt-1 text-xs text-slate-600">{short ? <>İhtiyacın <b>%{pct}</b>'i karşılanabiliyor.</> : 'İhtiyaç karşılanıyor.'}</p>
-      {g && <p className="mt-2 text-sm text-slate-700"><b>Nedir?</b> {g.what} <b>Neden önemli?</b> {g.why}</p>}
-      {users.length > 0 && <div className="mt-2 flex flex-wrap items-center gap-1 text-xs text-muted">Kullanan: {users.map((u) => <span key={u} className="inline-flex items-center gap-1 rounded-full bg-white px-1.5 py-0.5 font-semibold text-ink ring-1 ring-line"><span className={cls('h-2 w-2 rounded-full', ACTOR_BG[u])} />{names[u]}</span>)}</div>}
-    </div>
+    </details>
   );
 }
 
@@ -289,7 +296,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
       const rej = aps.some((a) => a.status === 'rejected' || a.status === 'expired');
       const pend = aps.some((a) => a.status === 'pending') || myDecision?.status === 'pending_approval';
       t.push({ key: 'onay', label: 'İlgili aktörlerin onayı', state: rej ? 'fail' : pend ? 'current' : 'done',
-        detail: aps.length ? <span className="flex flex-wrap gap-1">{aps.map((a, i) => <Pill key={i} tone={a.status === 'approved' ? 'green' : a.status === 'rejected' ? 'red' : a.status === 'expired' ? 'slate' : 'amber'}>{names[a.role]}: {a.status === 'approved' ? 'onayladı' : a.status === 'rejected' ? 'reddetti' : a.status === 'expired' ? 'süre doldu' : 'bekleniyor'}</Pill>)}</span> : 'Onay bekleniyor.' });
+        detail: aps.length ? <span className="flex flex-wrap gap-1">{aps.map((a, i) => <Pill key={i} tone={a.status === 'approved' ? 'green' : a.status === 'rejected' ? 'red' : a.status === 'expired' ? 'slate' : 'amber'}>{names[a.role]}: {a.status === 'approved' ? 'onayladı' : a.status === 'rejected' ? 'reddetti' : a.status === 'expired' ? 'yanıt süresi doldu' : 'bekleniyor'}{a.status === 'pending' && a.deadline ? <> · <Countdown sm deadline={a.deadline} serverNow={ps?.now} endedLabel="süre doldu" /></> : null}</Pill>)}</span> : 'Onay bekleniyor.' });
     }
     if (myDecision && myDecision.status !== 'pending_approval') {
       const o = myDecision.outcome || '';
@@ -423,12 +430,17 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
           {open && !myDecision && !openDrafts.some((d: any) => d.kind === 'karar') && <div className="mt-3"><Btn block onClick={() => go('secenek')}>Seçenekleri inceleyip taslak aç</Btn></div>}
         </Panel>
       )}
+      {DecisionCard}
+    </>
+  );
+
+  const gorevSide = (
+    <>
       {isDecisionStage && (
         <Panel icon="oy" eyebrow="Karar süreci" title="Ortak karar şu anda nerede?" right={<button type="button" onClick={() => go('karar')} className="text-sm font-semibold text-brand-600 underline underline-offset-2">Ayrıntı</button>}>
           <DecisionTimeline steps={timeline} />
         </Panel>
       )}
-      {DecisionCard}
       <Panel icon={role} eyebrow={isLeader ? 'Lider olarak rolünüz' : 'Rolün'} title={`${names[role]}${!isLeader && org.subsector?.name ? ' · ' + org.subsector.name : ''}`} right={<button type="button" onClick={() => setWelcome(true)} className="rounded-full px-3 py-1.5 text-sm font-semibold text-brand-600 ring-1 ring-brand-200 hover:bg-brand-50">Tanıtımı aç</button>}>
         <p className="text-[15px] text-slate-700">{guide.mission}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">{guide.focus.map((f) => <Pill key={f} tone="blue">{f}</Pill>)}</div>
@@ -463,12 +475,31 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
         </Panel>
       )}
 
+      {eco && (myActs.length > 0 || (!isLeader && org.subsector?.profile)) && (
+        <details className="rounded-card border border-line bg-white p-4 shadow-card">
+          <summary className="cursor-pointer font-display text-lg font-bold">{isLeader ? 'Ana aktörünüzün üretim durumu' : 'Alt sektörünüzün profili ve üretimi'}</summary>
+          {!isLeader && org.subsector?.description && <p className="mt-2 text-sm text-slate-700">{org.subsector.description}</p>}
+          {!isLeader && org.subsector?.profile && (
+            <dl className="mt-2 space-y-1 text-sm">
+              {org.subsector.profile.problems && <div><dt className="text-xs font-semibold text-accent-700">Sorunlar</dt><dd>{org.subsector.profile.problems}</dd></div>}
+              {org.subsector.profile.dependencies && <div><dt className="text-xs font-semibold text-accent-700">Bağımlılıklar</dt><dd>{org.subsector.profile.dependencies}</dd></div>}
+              {org.subsector.profile.notes && <div><dt className="text-xs font-semibold text-accent-700">Notlar</dt><dd>{org.subsector.profile.notes}</dd></div>}
+            </dl>
+          )}
+          {myActs.length > 0 ? <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">{myActs.map((a) => <ActivityRow key={a.key} a={a} eco={eco} />)}</div> : <p className="mt-2 text-sm text-muted">Bu alt sektöre bağlı üretim faaliyeti tanımlanmamış.</p>}
+        </details>
+      )}
+    </>
+  );
+
+  const krizSide = (
+    <>
       {resources.length > 0 && (
-        <Panel icon="damla" eyebrow="Kaynaklar" title="Kaynakların durumu" right={<InfoTip text={<>Her kart bir kaynağın ülkedeki <b>mevcut</b> miktarını, <b>ihtiyacı</b> ve aradaki <b>farkı</b> gösterir. Kırmızı kartlarda açık var: o kaynağı kullanan faaliyetlerin üretimi düşer. Önce açık veren kaynaklar, sonra aktörünüzün izlediği kaynaklar listelenir.</>} />}>
-          <p className="mb-2 text-sm text-slate-600">Önce sizi en çok ilgilendiren kaynaklar gösterilir. Kartlarda <b>mevcut</b> miktar, <b>ihtiyaç</b> ve aradaki <b>fark</b> yazar; kırmızı kart o kaynakta açık olduğunu, yani onu kullanan faaliyetlerin yavaşlayacağını gösterir.</p>
-          <div className="grid gap-2 sm:grid-cols-2">{resources.slice(0, 2).map(({ r, users }) => <ResourceCard key={r.key} r={r} users={users} names={names} />)}</div>
-          {resources.length > 2 && <details className="mt-2"><summary className="cursor-pointer text-sm font-semibold text-brand-600">Diğer {resources.length - 2} kaynağı göster</summary><div className="mt-2 grid gap-2 sm:grid-cols-2">{resources.slice(2).map(({ r, users }) => <ResourceCard key={r.key} r={r} users={users} names={names} />)}</div></details>}
-          <details className="mt-3 text-sm">
+        <Panel icon="damla" eyebrow="Kaynaklar" title="Karar için önemli kaynaklar" right={<InfoTip text={<>Her satır bir kaynağın ülkedeki <b>mevcut</b> miktarının <b>ihtiyacı</b> ne kadar karşıladığını gösterir. Kırmızı: açık var, o kaynağı kullanan faaliyetlerin üretimi düşer. Satıra dokununca rakamlar ve kaynağın tanımı açılır.</>} />}>
+          <p className="mb-2 text-sm text-slate-600">Önce bu krizde açık veren ve aktörünüzün izlediği kaynaklar gösterilir. Seçenekleri değerlendirmeden önce bu satırlara göz atın.</p>
+          <div className="space-y-2">{resources.slice(0, 3).map(({ r, users }) => <ResourceRow key={r.key} r={r} base={eco!.base.resources.find((b) => b.key === r.key)} users={users} names={names} mine={guide.resources.includes(r.key)} />)}</div>
+          {resources.length > 3 && <details className="mt-2"><summary className="cursor-pointer text-sm font-semibold text-brand-600">İzlenen diğer {resources.length - 3} kaynak</summary><div className="mt-2 space-y-2">{resources.slice(3).map(({ r, users }) => <ResourceRow key={r.key} r={r} base={eco!.base.resources.find((b) => b.key === r.key)} users={users} names={names} mine={guide.resources.includes(r.key)} />)}</div></details>}
+          <details className="mt-2 text-sm">
             <summary className="cursor-pointer font-semibold text-brand-600">Bütün kaynakların arz–talep tablosu</summary>
             <div className="mt-2 overflow-x-auto"><table className="w-full min-w-[420px] text-xs"><thead><tr className="text-left text-muted"><th className="py-1">Kaynak</th><th className="text-right">Mevcut</th><th className="text-right">İhtiyaç</th><th className="text-right">Fark</th></tr></thead>
               <tbody>{eco!.now.resources.filter((r) => r.public !== false).map((r) => <tr key={r.key} className="border-t border-line"><td className="py-1">{r.label} <span className="text-muted">({r.unit})</span></td><td className="text-right tabular-nums">{fmt(r.supply)}</td><td className="text-right tabular-nums">{fmt(r.demand)}</td><td className={cls('text-right font-semibold tabular-nums', r.balance < -0.01 ? 'text-coral-700' : 'text-leaf-700')}>{fmt(r.balance)}</td></tr>)}</tbody></table></div>
@@ -488,20 +519,6 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
         </Panel>
       )}
 
-      {eco && (myActs.length > 0 || (!isLeader && org.subsector?.profile)) && (
-        <details className="rounded-card border border-line bg-white p-4 shadow-card">
-          <summary className="cursor-pointer font-display text-lg font-bold">{isLeader ? 'Ana aktörünüzün üretim durumu' : 'Alt sektörünüzün profili ve üretimi'}</summary>
-          {!isLeader && org.subsector?.description && <p className="mt-2 text-sm text-slate-700">{org.subsector.description}</p>}
-          {!isLeader && org.subsector?.profile && (
-            <dl className="mt-2 space-y-1 text-sm">
-              {org.subsector.profile.problems && <div><dt className="text-xs font-semibold text-accent-700">Sorunlar</dt><dd>{org.subsector.profile.problems}</dd></div>}
-              {org.subsector.profile.dependencies && <div><dt className="text-xs font-semibold text-accent-700">Bağımlılıklar</dt><dd>{org.subsector.profile.dependencies}</dd></div>}
-              {org.subsector.profile.notes && <div><dt className="text-xs font-semibold text-accent-700">Notlar</dt><dd>{org.subsector.profile.notes}</dd></div>}
-            </dl>
-          )}
-          {myActs.length > 0 ? <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">{myActs.map((a) => <ActivityRow key={a.key} a={a} eco={eco} />)}</div> : <p className="mt-2 text-sm text-muted">Bu alt sektöre bağlı üretim faaliyeti tanımlanmamış.</p>}
-        </details>
-      )}
     </>
   );
 
@@ -647,7 +664,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
               const dr = openDrafts.find((d: any) => d.kind === 'onay' && d.approval_id === a.id);
               return (
                 <div key={a.id} className="rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2"><span className="inline-flex items-center gap-2"><ActorMark role={a.requester_role} size="sm" /><b>{names[a.requester_role]}: {a.option_title}</b></span>{a.deadline && <Countdown deadline={a.deadline} serverNow={ps?.now} />}</div>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><span className="inline-flex items-center gap-2"><ActorMark role={a.requester_role} size="sm" /><b>{names[a.requester_role]}: {a.option_title}</b></span>{a.deadline && <span className="inline-flex items-center gap-1.5 text-xs text-muted">Yanıt için kalan süre <Countdown deadline={a.deadline} serverNow={ps?.now} endedLabel="Yanıt süresi doldu" /></span>}</div>
                   {a.request_text && <p className="mt-1">{a.request_text}</p>}
                   {dr ? <p className="mt-1 text-xs">Lider taslağı: <b>{dr.approve ? 'Onayla' : 'Reddet'}</b> – aşağıdaki ortak karar taslaklarında oylanıyor.</p>
                     : isLeader && open ? (
@@ -758,12 +775,14 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
   );
 
   const content: Record<string, ReactNode> = { gorev: panelGorev, kriz: panelKriz, secenek: panelSecenek, muzakere: panelMuzakere, karar: panelKarar, ekip: panelEkip };
+  // Masaüstünde (≥1024 px) yalnızca Görevim ve Durum sekmeleri iki sütunlu: sağda hep göz önünde kalması gereken bilgiler.
+  const side: Record<string, ReactNode> = { gorev: gorevSide, kriz: krizSide };
 
   /* ---------------- Yerleşim */
   return (
-    <div className="mx-auto max-w-4xl pb-24 sm:pb-10">
+    <div className="mx-auto max-w-4xl pb-24 sm:pb-10 lg:max-w-6xl">
       <header className="sticky top-0 z-30 -mx-3 border-b border-line bg-white/95 px-3 py-2 backdrop-blur md:py-3">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 lg:max-w-6xl">
           <div className="flex min-w-0 items-center gap-2">
             <KzLogo priority className="h-8 flex-none md:h-9" />
             <ActorTag role={role} name={names[role]} className="max-w-[40vw] truncate sm:max-w-none" />
@@ -816,8 +835,11 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
       )}
 
       <div className="mt-3"><TabBar tabs={tabs} active={tab} onChange={go} /></div>
-      <div id="kz-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} key={tab} className="kz-fade mt-3 space-y-3">
-        {content[tab]}
+      <div id="kz-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} key={tab} className={cls('kz-fade mt-3', side[tab] ? 'grid gap-3 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start' : 'mx-auto max-w-4xl space-y-3')}>
+        {side[tab] ? <>
+          <div className="min-w-0 space-y-3">{content[tab]}</div>
+          <aside className="min-w-0 space-y-3" aria-label="Özet bilgiler">{side[tab]}</aside>
+        </> : content[tab]}
       </div>
 
       {welcome && <Welcome role={role} roleName={names[role]} subsector={org.subsector?.name} leaderName={org.leader?.assigned ? org.leader.name : null} isLeader={isLeader} simName={ps?.simulation_name} responsibilities={ps?.role_responsibilities} need={need} names={names} onClose={closeWelcome} />}

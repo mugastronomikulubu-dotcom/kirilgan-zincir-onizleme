@@ -1,7 +1,8 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { sb, errText, useLiveRefresh } from '@/lib/supabase';
+import { sb, useLiveRefresh } from '@/lib/supabase';
+import { userErr } from '@/lib/hatalar';
 import { orgEcon, type OrgEcon } from '@/lib/orgEcon';
 import OrgView from './OrgView';
 import { Notice } from './ui';
@@ -37,8 +38,8 @@ export default function OrgPage({ slug, expect }: { slug: string; expect: 'alt_s
       p = { data: one.data?.ps ?? null, error: one.data && !one.data.ps ? { message: 'yok' } : null };
     }
     if (o.error) {
-      if (/Oturum bulunamadı|yetki/i.test(o.error.message)) { localStorage.removeItem(KEY + slug); localStorage.removeItem((expect === 'lider' ? 'kz_org_lider_' : 'kz_org_alt_') + slug); setErr(errText(o.error)); setOrg(null); setTimeout(() => router.replace(`/k/${slug}`), 2500); }
-      else setErr(errText(o.error));
+      if (/Oturum bulunamadı|yetki/i.test(o.error.message)) { localStorage.removeItem(KEY + slug); localStorage.removeItem((expect === 'lider' ? 'kz_org_lider_' : 'kz_org_alt_') + slug); setErr(userErr(o.error)); setOrg(null); setTimeout(() => router.replace(`/k/${slug}`), 2500); }
+      else setErr(userErr(o.error));
       return;
     }
     if (o.data.kind !== expect) { router.replace(o.data.kind === 'lider' ? `/lider/${slug}` : `/alan/${slug}`); return; }
@@ -54,7 +55,7 @@ export default function OrgPage({ slug, expect }: { slug: string; expect: 'alt_s
     setBusy(true); setMsg(''); setErr('');
     const { error } = await sb().rpc(rpc, { p_token: token, ...args });
     setBusy(false);
-    if (error) setErr(errText(error)); else { setMsg(ok); setTimeout(() => setMsg(''), 3000); }
+    if (error) setErr(userErr(error)); else { setMsg(ok); setTimeout(() => setMsg(''), 3000); }
     load();
     return !error;
   };

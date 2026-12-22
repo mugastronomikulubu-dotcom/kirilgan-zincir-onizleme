@@ -1,7 +1,8 @@
 'use client';
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { sb, errText } from '@/lib/supabase';
+import { sb } from '@/lib/supabase';
+import { userErr } from '@/lib/hatalar';
 import { ROLES, ROLE_COLORS } from '@/lib/types';
 import { Btn, Notice, cls, inputCls } from '@/components/ui';
 import { KzLogo, PartnerStrip } from '@/components/Brand';
@@ -24,7 +25,7 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
   useEffect(() => {
     (async () => {
       const { data, error } = await sb().rpc('get_join_info', { p_slug: slug });
-      if (error) { setErr(errText(error)); setInfo(null); return; }
+      if (error) { setErr(userErr(error)); setInfo(null); return; }
       setInfo(data);
       const qs = new URLSearchParams(window.location.search);
       const q = qs.get('kod');
@@ -51,7 +52,7 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
     setErr(''); setBusy(true);
     const { data, error } = await sb().rpc('join_session', { p_slug: slug, p_role: role, p_code: code, p_name: name });
     setBusy(false);
-    if (error) return setErr(errText(error));
+    if (error) return setErr(userErr(error));
     localStorage.setItem('kz_token_' + slug, data.token);
     router.replace(`/oyun/${slug}`);
   };
@@ -61,8 +62,8 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
     setErr(''); setBusy(true);
     const { data, error } = await sb().rpc('join_by_code', { p_slug: slug, p_code: ocode, p_name: name });
     setBusy(false);
-    if (error) return setErr(errText(error));
-    if (data?.error) return setErr(String(data.error));
+    if (error) return setErr(userErr(error));
+    if (data?.error) return setErr(userErr(String(data.error), 'join_by_code'));
     if (data.kind === 'grup') { localStorage.setItem('kz_token_' + slug, data.token); router.replace(`/oyun/${slug}`); return; }
     localStorage.setItem(ORG_KEY + slug, data.token);
     // Alt sektör ve lider girişi ayrı da saklanır: aynı telefonda iki ekran arasında geçiş yapılabilir.

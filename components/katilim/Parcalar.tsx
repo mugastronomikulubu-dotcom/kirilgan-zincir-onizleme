@@ -254,7 +254,7 @@ export function Welcome({ role, roleName, subsector, leaderName, isLeader, simNa
     <div key="0" className="kz-fade">
       <div className="mx-auto w-40 sm:w-48"><ChainGraphic labels={false} /></div>
       <h2 id="kz-welcome-title" className="mt-2 text-center font-display text-3xl font-bold leading-tight">Kırılgan Zincir'e hoş geldin</h2>
-      <p className="mx-auto mt-2 max-w-md text-center text-[15px] text-slate-700">Gıdanın tarladan sofraya uzanan yolculuğu beş aktöre bağlı: <b>Üretici, Tedarikçi, Gıda İşletmesi, Kamu ve Tüketici</b>. Bu simülasyonda iklim kaynaklı krizler zinciri zorlayacak; birlikte karar vererek zincirin kopmamasını sağlamaya çalışacaksınız.</p>
+      <p className="mx-auto mt-2 max-w-md text-center text-[15px] text-slate-700">Gıda bu simülasyonun başlangıç noktası; ama zincir enerjiye, suya, tarıma, lojistiğe, ekonomiye ve kamu politikasına uzanıyor. Beş aktör bu zinciri birlikte taşıyor: <b>Üretici, Tedarikçi, Gıda İşletmesi, Kamu ve Tüketici</b>. İklim kaynaklı krizler zinciri zorlayacak; ortak kararlarla zincirin kopmamasını sağlamaya çalışacaksınız.</p>
       <p className="mx-auto mt-2 max-w-md text-center text-sm text-muted">Doğru tek bir cevap yok. Her kararın bir bedeli ve başkalarına etkisi var.</p>
     </div>,
     <div key="1" className="kz-fade">

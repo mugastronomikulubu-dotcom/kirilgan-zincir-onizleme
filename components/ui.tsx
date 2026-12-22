@@ -48,7 +48,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 
 export const inputCls = 'w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base shadow-[inset_0_1px_2px_rgb(0_20_48/0.04)] sm:text-sm focus:border-accent-600 focus:outline-none focus:ring-4 focus:ring-accent-100';
 
-export function Countdown({ deadline, serverNow, pausedSec, big }: { deadline: string | null; serverNow?: string; pausedSec?: number | null; big?: boolean }) {
+export function Countdown({ deadline, serverNow, pausedSec, big, endedLabel, sm }: { deadline: string | null; serverNow?: string; pausedSec?: number | null; big?: boolean; endedLabel?: string; sm?: boolean }) {
   const [offset] = useState(() => (serverNow ? new Date(serverNow).getTime() - Date.now() : 0));
   const [, tick] = useState(0);
   useEffect(() => { const i = setInterval(() => tick((x) => x + 1), 500); return () => clearInterval(i); }, []);
@@ -59,9 +59,10 @@ export function Countdown({ deadline, serverNow, pausedSec, big }: { deadline: s
   const mm = String(Math.floor(sec / 60)).padStart(2, '0');
   const ss = String(sec % 60).padStart(2, '0');
   const low = sec <= 30;
+  if (sec === 0 && endedLabel) return <span className={cls('inline-flex items-center rounded-full bg-coral-50 px-2 py-0.5 font-semibold text-coral-700 ring-1 ring-coral-200', big ? 'text-base' : 'text-xs')} role="status">{endedLabel}</span>;
   return (
-    <span className={cls('inline-flex items-center gap-1 font-display font-bold tabular-nums', big ? 'text-4xl' : 'text-xl', sec === 0 ? 'text-coral-600' : low ? 'text-amber-600' : 'text-ink')} aria-label={`Kalan süre ${mm}:${ss}`}>
-      <svg viewBox="0 0 24 24" className={big ? 'h-8 w-8' : 'h-[18px] w-[18px]'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>{pausedSec != null ? <path d="M8 5.5v13M16 5.5v13" /> : <><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5M10 2.5h4" /></>}</svg>{mm}:{ss}
+    <span className={cls('inline-flex items-center gap-1 font-display font-bold tabular-nums', big ? 'text-4xl' : sm ? 'text-xs' : 'text-xl', sec === 0 ? 'text-coral-600' : low ? 'text-amber-600' : 'text-ink')} aria-label={`Kalan süre ${mm}:${ss}`}>
+      <svg viewBox="0 0 24 24" className={big ? 'h-8 w-8' : sm ? 'h-3 w-3' : 'h-[18px] w-[18px]'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>{pausedSec != null ? <path d="M8 5.5v13M16 5.5v13" /> : <><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5M10 2.5h4" /></>}</svg>{mm}:{ss}
     </span>
   );
 }

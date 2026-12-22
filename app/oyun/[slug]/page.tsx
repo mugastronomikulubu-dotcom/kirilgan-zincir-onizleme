@@ -1,7 +1,8 @@
 'use client';
 import { use, useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { sb, errText, useLiveRefresh } from '@/lib/supabase';
+import { sb, useLiveRefresh } from '@/lib/supabase';
+import { userErr } from '@/lib/hatalar';
 import ParticipantView from '@/components/ParticipantView';
 import FeedbackForm from '@/components/FeedbackForm';
 import { Notice } from '@/components/ui';
@@ -25,7 +26,7 @@ export default function PlayPage({ params }: { params: Promise<{ slug: string }>
     const { data, error } = await sb().rpc('get_participant_state', { p_token: token });
     if (error) {
       if (/Oturum bulunamadı/.test(error.message)) { localStorage.removeItem('kz_token_' + slug); router.replace(`/k/${slug}`); }
-      else setErr(errText(error));
+      else setErr(userErr(error));
       return;
     }
     setErr(''); setState(data);
@@ -38,7 +39,7 @@ export default function PlayPage({ params }: { params: Promise<{ slug: string }>
     setBusy(true); setMsg('');
     const { error } = await fn();
     setBusy(false);
-    if (error) setErr(errText(error)); else { setMsg(ok); setTimeout(() => setMsg(''), 3000); }
+    if (error) setErr(userErr(error)); else { setMsg(ok); setTimeout(() => setMsg(''), 3000); }
     load();
   };
 
