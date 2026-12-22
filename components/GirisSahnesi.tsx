@@ -25,7 +25,7 @@ const AKIS: { d: string; c: string; w: number; dash?: string; hedef: number; ad:
   { d: 'M -10 428 C 60 426, 110 410, 118 352', c: '#1EB4C4', w: 3, hedef: 0, ad: 'su', tx: 40, ty: 414 },
   { d: 'M 60 440 C 180 436, 252 410, 259 348', c: '#E39A2D', w: 2.5, dash: '10 7', hedef: 1, ad: 'enerji', tx: 272, ty: 384 },
   { d: 'M 300 440 C 370 432, 398 412, 400 378', c: '#FFFFFF', w: 2, dash: '2 7', hedef: 2, ad: 'lojistik', tx: 412, ty: 420 },
-  { d: 'M 820 428 C 740 426, 690 410, 682 352', c: '#AFC8DD', w: 2, hedef: 4, ad: 'ekonomi', tx: 700, ty: 392 },
+  { d: 'M 820 428 C 740 426, 690 410, 682 352', c: '#AFC8DD', w: 2, hedef: 4, ad: 'ekonomi', tx: 796, ty: 392, anchor: 'end' },
 ];
 const AKIS_SURE = 3.6; // sn; halka dalgası (kz-halo) ile aynı süre, parçacık vardığında dalga başlar
 
