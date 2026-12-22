@@ -1,4 +1,6 @@
 'use client';
+import { Icon } from '../kimlik';
+import { yeniAsamaYeri } from '@/lib/asamalar';
 import { useState } from 'react';
 import { ROLES, ROLE_LABELS, type Role, type Scenario, type Stage, type Option, type Condition } from '@/lib/types';
 import { newOption } from '@/lib/scenario';
@@ -292,26 +294,29 @@ export function FlowEditor({ sc, mutate, sel, setSel }: { sc: Scenario; mutate: 
   const addStage = () => {
     let n = sc.stages.length + 1; while (sc.stages.some((x) => x.key === `s${n}`)) n++;
     const key = `s${n}`;
-    mutate((s) => { s.stages.push({ key, title: 'Yeni aşama', type: 'decision', public_text: '', private_info: {}, decisions: {}, conditional_texts: [] }); });
-    setSel(sc.stages.length);
+    // Kurgu sonuç bölümüyle bitiyorsa yeni aşama onun önüne girer; sonuç hep en sonda kalır.
+    const yer = yeniAsamaYeri(sc.stages);
+    mutate((s) => { s.stages.splice(yer, 0, { key, title: 'Yeni aşama', type: 'decision', public_text: '', private_info: {}, decisions: {}, conditional_texts: [] }); });
+    setSel(yer);
   };
   return (
-    <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+    <div className="grid grid-cols-1 gap-4 [&>*]:min-w-0 xl:grid-cols-[340px_minmax(0,1fr)]">
       <div className="space-y-2">
         <Card title="Senaryo akışı">
           <ol className="space-y-1">
             {sc.stages.map((st, i) => (
-              <li key={st.key} className={cls('flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm', sel === i ? 'bg-brand-100' : 'hover:bg-slate-50')}>
-                <button className="min-w-0 flex-1 truncate text-left" onClick={() => setSel(i)}><span className="text-slate-400">{i + 1}.</span> {st.title || '(başlıksız)'}</button>
-                <span className="text-xs text-slate-400">{Object.keys(st.decisions || {}).length}</span>
-                <button className="px-1 text-slate-400 hover:text-ink disabled:opacity-20" disabled={i === 0} title="Yukarı" onClick={() => { mutate((s) => { [s.stages[i - 1], s.stages[i]] = [s.stages[i], s.stages[i - 1]]; }); setSel(i - 1); }}>↑</button>
-                <button className="px-1 text-slate-400 hover:text-ink disabled:opacity-20" disabled={i === sc.stages.length - 1} title="Aşağı" onClick={() => { mutate((s) => { [s.stages[i + 1], s.stages[i]] = [s.stages[i], s.stages[i + 1]]; }); setSel(i + 1); }}>↓</button>
-                <button className="px-1 text-slate-400 hover:text-rose-600" title="Sil" onClick={() => { if (confirm(`"${st.title}" aşaması silinsin mi?`)) { mutate((s) => { s.stages.splice(i, 1); }); setSel(Math.max(0, i - 1)); } }}>🗑</button>
+              <li key={st.key} className={cls('flex items-center gap-1 rounded-xl px-2 py-1 text-sm', sel === i ? 'bg-brand-50 ring-1 ring-inset ring-brand-200' : 'hover:bg-slate-50')}>
+                <button type="button" aria-current={sel === i ? 'true' : undefined} className="min-h-[40px] min-w-0 flex-1 text-left leading-snug" onClick={() => setSel(i)}><span className="line-clamp-2"><span className="tabular-nums text-muted">{i + 1}.</span> {st.title || '(başlıksız)'}</span></button>
+                <span className="w-5 text-center text-xs tabular-nums text-muted" title="Bu aşamada karar veren grup sayısı">{Object.keys(st.decisions || {}).length || ''}</span>
+                {([['↑', 'Yukarı taşı', i === 0, () => { mutate((s) => { [s.stages[i - 1], s.stages[i]] = [s.stages[i], s.stages[i - 1]]; }); setSel(i - 1); }],
+                  ['↓', 'Aşağı taşı', i === sc.stages.length - 1, () => { mutate((s) => { [s.stages[i + 1], s.stages[i]] = [s.stages[i], s.stages[i + 1]]; }); setSel(i + 1); }]] as [string, string, boolean, () => void][])
+                  .map(([g, t, kapali, f]) => <button key={t} type="button" aria-label={`${st.title}: ${t}`} title={t} disabled={kapali} onClick={f} className="flex h-8 w-7 flex-none items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:text-ink disabled:opacity-25">{g}</button>)}
+                <button type="button" aria-label={`${st.title}: Sil`} title="Sil" className="flex h-8 w-7 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-coral-50 hover:text-coral-700" onClick={() => { if (confirm(`"${st.title}" aşaması silinsin mi?`)) { mutate((s) => { s.stages.splice(i, 1); }); setSel(Math.max(0, i - 1)); } }}><Icon name="carpi" className="h-4 w-4" /></button>
               </li>
             ))}
           </ol>
           <div className="mt-2"><Btn small kind="ghost" onClick={addStage}>+ Aşama ekle</Btn></div>
-          <p className="mt-2 text-xs text-slate-400">Sağdaki sayı, o aşamada karar veren grup sayısıdır.</p>
+          <p className="mt-2 text-xs text-muted">Aşama sayısı serbesttir. Başlığın yanındaki sayı, o aşamada karar veren grup sayısıdır. Yürüyen oturuma eklemek için kaydedip onaylayın, ardından “İlerleyiş ve aşamalar” ekranından aktarın.</p>
         </Card>
       </div>
       <div>{sc.stages[sel] ? <StageEditor key={sc.stages[sel].key} sc={sc} si={sel} mutate={mutate} /> : <Card><p className="text-slate-500">Aşama yok. Kurgu yükleyin veya aşama ekleyin.</p></Card>}</div>

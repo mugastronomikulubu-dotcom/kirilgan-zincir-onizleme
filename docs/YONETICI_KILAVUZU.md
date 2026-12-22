@@ -1,7 +1,7 @@
 # Yönetici kullanım kılavuzu
 
 Bu kılavuz, konferans simülasyonunu (5 ana aktör, aktör başına 10 katılımcı, sınırsız seyirci) hazırlamayı ve yönetmeyi anlatır.
-Alt sektörsüz eski 7 aşamalı kurgular eskisi gibi çalışır; onlar için yalnızca 1, 4, 5 ve 9. bölümler geçerlidir.
+Alt sektörsüz eski kurgular eskisi gibi çalışır; onlar için yalnızca 1, 4, 5 ve 9. bölümler geçerlidir.
 
 ## Ekranlar ve adresler
 

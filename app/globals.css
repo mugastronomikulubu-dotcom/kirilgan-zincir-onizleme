@@ -63,6 +63,10 @@ body { @apply bg-canvas text-ink antialiased; font-feature-settings: 'cv11', 'ss
 h1, h2, h3, .font-display { font-family: theme('fontFamily.display'); letter-spacing: -0.005em; }
 :focus-visible { outline: 2px solid rgb(var(--accent-500)); outline-offset: 2px; }
 
+/* Aşama göstergesi: açılmamış aşamaların kesik bağlantısı ve kaydırma çubuğu görünmeyen şerit */
+.kz-kesik { background-image: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 8px); }
+.kz-seritsiz { scrollbar-width: none; } .kz-seritsiz::-webkit-scrollbar { display: none; }
+
 /* Kurumsal şerit: logodaki turkuaz → lacivert → mercan geçişi */
 .kz-stripe { background: linear-gradient(90deg, rgb(var(--accent-500)) 0%, rgb(var(--brand-600)) 55%, rgb(var(--coral-500)) 100%); }
 /* Lacivert kurumsal zemin: negatif logoların zeminiyle birebir aynı (#001430), doku yok */
@@ -95,12 +99,13 @@ h1, h2, h3, .font-display { font-family: theme('fontFamily.display'); letter-spa
 /* Açılış illüstrasyonu: türbin, bulut, kamyon, buhar, zincirin çizilmesi, bölüm görünürlüğü */
 @keyframes kz-spin { to { transform: rotate(360deg); } }
 @keyframes kz-drift { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
-@keyframes kz-drive { 0% { transform: translateX(-40px); } 100% { transform: translateX(60px); } }
+/* Kamyon yol boyunca hep ileri gider; yolun başında belirir, sonunda söner. --yol: gideceği mesafe. */
+@keyframes kz-drive { 0% { transform: translateX(0); opacity: 0; } 7%, 92% { opacity: 1; } 100% { transform: translateX(var(--yol, 100px)); opacity: 0; } }
 @keyframes kz-steam { 0% { transform: translateY(6px); opacity: 0; } 50% { opacity: .5; } 100% { transform: translateY(-14px); opacity: 0; } }
 @keyframes kz-draw { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } }
 .kz-spin { animation: kz-spin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
 .kz-drift { animation: kz-drift 18s ease-in-out infinite alternate; }
-.kz-drive { animation: kz-drive 9s ease-in-out infinite alternate; }
+.kz-drive { animation: kz-drive 15s linear infinite; }
 .kz-steam { animation: kz-steam 3.5s ease-out infinite; }
 .kz-draw { stroke-dasharray: 700; animation: kz-draw 1.6s cubic-bezier(.2,.7,.2,1) both; }
 .kz-crack { animation: kz-crack 5s ease-in-out infinite; }

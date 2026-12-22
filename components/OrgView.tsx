@@ -18,7 +18,8 @@ import { describeEffect, fmt, type ActivityState } from '@/lib/economy';
 import type { OrgEcon } from '@/lib/orgEcon';
 import { outcomeText } from './ParticipantView';
 import { KzLogo } from './Brand';
-import { ActorMark, ActorTag, Icon, StageProgress, SupportMeter, ACTOR_BG, ACTOR_TEXT, type IconName } from './kimlik';
+import { ActorMark, ActorTag, Icon, SupportMeter, ACTOR_BG, ACTOR_TEXT, type IconName } from './kimlik';
+import { StageProgress } from './AsamaIzi';
 import { ACTOR_GUIDE, RESOURCE_GUIDE, INDICATOR_GUIDE, MSG_GUIDE, GLOSSARY } from '@/lib/aktorler';
 import { DecisionTimeline, InfoTip, MessageItem, MsgKindChip, Panel, Pill, StepTrack, TabBar, TaskHero, Term, Unit, Welcome, TONE, type Step, type Tab, type TLStep, type TaskTone } from './katilim/Parcalar';
 
@@ -242,7 +243,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
     if (org.assessment && !org.assessment.answers && !isLeader) return { icon: 'lider', title: 'Liderlik değerlendirmesini yanıtlayın', text: 'Birkaç kısa soru. Aşağıda, bu ekranda yanıtlayabilirsiniz.', why: 'Ana aktörünüzün lideri bu yanıtlara göre belirlenecek.', next: 'Yönetici lideri atayınca adı ekranınızda görünür.' };
     if (!stage) return { icon: 'saat', tone: 'wait', title: 'Simülasyonun başlamasını bekleyin', text: 'Yönetici ilk aşamayı açtığında ekranınız kendiliğinden güncellenir; sayfayı yenilemenize gerek yok.', why: 'Herkes aynı anda başlar.', next: 'Önce kısa bir başlangıç bilgilendirmesi gelecek.', cta: 'Rolümü tanıyayım', tab: '__rol' };
     if (stage.type === 'intro') return { icon: 'bayrak', title: 'Başlangıç bilgilendirmesini okuyun', text: 'Ülkenin ve gıda zincirinin bugünkü durumu. Bu aşamada karar alınmaz.', why: 'Krizlerde neyin değiştiğini anlamak için başlangıç noktasını bilmelisiniz.', next: 'Yönetici ilk krizi açınca görevleriniz burada belirecek.', cta: 'Durumu incele', tab: 'kriz' };
-    if (stage.type === 'final') return { icon: 'hedef', tone: 'done', title: 'Sonuçları inceleyin', text: 'Kriz aşamaları tamamlandı. Kararlarınızın ülkeye etkisini görün.', cta: 'Sonuçlara bak', tab: 'karar' };
+    if (stage.type === 'final') return { icon: 'hedef', tone: 'done', title: 'Sonuçları inceleyin', text: 'Sonuç bölümü açıldı. Kararlarınızın ülkeye etkisini görün.', cta: 'Sonuçlara bak', tab: 'karar' };
     if (!isDecisionStage) return { icon: 'bilgi', tone: 'wait', title: 'Bu aşamada ana aktörünüzün kararı yok', text: 'Krizi okuyun ve müzakereyi izleyin; diğer aktörlere görüş yazabilirsiniz.', cta: 'Krizi incele', tab: 'kriz' };
     if (myDecision) {
       const [ot] = outcomeText(myDecision);

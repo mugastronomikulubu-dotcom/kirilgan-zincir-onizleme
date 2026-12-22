@@ -41,7 +41,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
     <label className="block text-sm">
       <span className="mb-1 block font-medium text-slate-700">{label}</span>
       {children}
-      {hint && <span className="mt-0.5 block text-xs text-slate-500">{hint}</span>}
+      {hint && <span className="mt-0.5 block text-xs text-slate-500 [overflow-wrap:anywhere]">{hint}</span>}
     </label>
   );
 }
@@ -156,14 +156,4 @@ export function Paragraphs({ text, className }: { text?: string | null; classNam
   return <div className={cls('space-y-2 whitespace-pre-line', className)}>{text}</div>;
 }
 
-/** Aşama etiketi: başlangıç ve final ayrı adlandırılır, kriz aşamaları kendi içinde numaralanır. */
-export function stageLabel(index: number, count: number, types?: string[] | null): string {
-  if (index < 0) return 'Başlamak üzere';
-  if (!types || types.length !== count) return `Aşama ${index + 1} / ${count}`;
-  const t = types[index];
-  if (t === 'intro') return 'Başlangıç: genel bilgilendirme';
-  if (t === 'final') return 'Final: sonuçların değerlendirilmesi';
-  const crisis = types.map((x, i) => [x, i] as const).filter(([x]) => x !== 'intro' && x !== 'final');
-  const k = crisis.findIndex(([, i]) => i === index);
-  return `Kriz aşaması ${k + 1} / ${crisis.length}`;
-}
+export { stageLabel } from '@/lib/asamalar';

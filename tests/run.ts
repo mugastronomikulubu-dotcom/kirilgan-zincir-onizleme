@@ -5,6 +5,7 @@ import { importScenarioJson, importScenarioObject } from '../lib/scenarioImport'
 import { readFileSync } from 'fs';
 import { ekonomiTestleri } from './ekonomi';
 import { orgRaporTestleri } from './orgRapor';
+import { asamaTestleri } from './asamalar';
 
 let fail = 0;
 const ok = (c: any, m: string) => { if (c) console.log('✓', m); else { console.log('✗', m); fail++; } };
@@ -121,5 +122,6 @@ ok(!badEff.scenario || badEff.errors.length > 0, 'koşullu gelişmede hatalı ef
 
 ekonomiTestleri(ok);
 orgRaporTestleri(ok);
+asamaTestleri(ok, dsc);
 
 if (fail) { console.log(`\n${fail} test başarısız`); process.exit(1); } else console.log('\nTüm testler geçti');

@@ -1,12 +1,12 @@
 'use client';
 import { Countdown, Gauge, Indicators, Paragraphs, Sparkline, stabilitySeries, stageLabel } from './ui';
 import { KzLogo, PartnerStrip } from './Brand';
+import { StageProgress } from './AsamaIzi';
 
 // Ortak simülasyon (projeksiyon) ekranı: açık zemin, uzaktan okunur büyük yazı, tek KZ logosu başlıkta,
 // paydaş şeridi alt bilgide.
 export default function PublicDisplay({ s, joinUrl, qr }: { s: any; joinUrl?: string; qr?: string }) {
   const series = stabilitySeries(s.history, s.indicators, s.indicator_weights || {});
-  const progress = s.stage_count ? ((s.stage_index + 1) / s.stage_count) * 100 : 0;
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <header className="border-b border-line bg-white">
@@ -21,9 +21,7 @@ export default function PublicDisplay({ s, joinUrl, qr }: { s: any; joinUrl?: st
             </div>
           </div>
         </div>
-        <div className="h-2 bg-brand-50" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-2 bg-accent-600 transition-all duration-700" style={{ width: `${progress}%` }} />
-        </div>
+        {s.stage_count > 0 && <div className="border-t border-line px-6 pb-3 pt-2 lg:px-10"><StageProgress index={s.stage_index} count={s.stage_count} types={s.stage_types} /></div>}
       </header>
 
       <div className="grid flex-1 grid-cols-1 gap-6 p-6 lg:grid-cols-5 lg:p-10">

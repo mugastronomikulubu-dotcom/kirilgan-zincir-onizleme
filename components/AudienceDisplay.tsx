@@ -4,7 +4,8 @@
 import { useMemo } from 'react';
 import { Countdown, Delta, Gauge, Sparkline, cls, stabilitySeries, stageLabel } from './ui';
 import { KzLogo, PartnerStrip } from './Brand';
-import { ActorMark, Icon, StageProgress } from './kimlik';
+import { ActorMark, Icon } from './kimlik';
+import { StageProgress } from './AsamaIzi';
 import { ROLES, ROLE_COLORS, ROLE_LABELS } from '@/lib/types';
 import { fmt, type ResourceState } from '@/lib/economy';
 import { orgEcon, GROUP_LABELS, type OrgEcon } from '@/lib/orgEcon';
@@ -43,7 +44,6 @@ export default function AudienceDisplay({ s, org, econ }: { s: any; org: any; ec
   // Sunucuda hesaplanan ekonomi varsa o gösterilir; yoksa (eski sürüm uç nokta) aynı motorla burada hesaplanır.
   const eco = useMemo(() => (econ ?? (org ? orgEcon(org) : null)), [econ, org]);
   const series = s ? stabilitySeries(s.history || [], s.indicators || [], s.indicator_weights || {}) : [];
-  const progress = s?.stage_count ? ((s.stage_index + 1) / s.stage_count) * 100 : 0;
   const stageKey = s?.stage?.key ?? null;
   const curStageKey = stageKey || (org?.stage_econ || []).slice(-1)[0]?.key;
   // Giriş ve final bölümünde karar yoktur: son karar aşamasının kararları "Son kararlar" olarak gösterilir.

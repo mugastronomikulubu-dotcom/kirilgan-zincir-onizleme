@@ -250,7 +250,7 @@ def gov(affected, consulted, mode, note):
 
 stages = []
 stages.append(dict(key='s0', title='Başlangıç: Hibrit Türkiye 2023', type='intro',
-  public_text='Türkiye 2023 verilerinden hareketle kurulmuş hibrit bir ülkedesiniz. Elektrik üretiminin üçte birinden fazlası kömürden, doğal gazın neredeyse tamamı ithalattan gelir; suyun dörtte üçü tarımda kullanılır. Beş kriz dönemi boyunca her ana aktör önce alt sektörleriyle öneri hazırlayacak, ardından liderin koordinasyonunda ortak kararını iletecek. Kararlar enerji, su, gıda, ekonomi ve çevre göstergelerini zincirleme etkiler.'))
+  public_text='Türkiye 2023 verilerinden hareketle kurulmuş hibrit bir ülkedesiniz. Elektrik üretiminin üçte birinden fazlası kömürden, doğal gazın neredeyse tamamı ithalattan gelir; suyun dörtte üçü tarımda kullanılır. Krizler boyunca her ana aktör önce alt sektörleriyle öneri hazırlayacak, ardından liderin koordinasyonunda ortak kararını iletecek. Kararlar enerji, su, gıda, ekonomi ve çevre göstergelerini zincirleme etkiler.'))
 
 # 1. Elektrik arz açığı
 s1 = dict(key='k1', title='1. Kriz: Elektrik arz açığı', type='decision', duration_sec=900,

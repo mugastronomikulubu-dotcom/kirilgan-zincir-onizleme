@@ -1,5 +1,4 @@
-// Kırılgan Zincir görsel kimlik bileşenleri: ikonlar, aktör rozetleri, aşama ilerlemesi,
-// zincir grafiği, durum kartları. Tüm ekranlar (açılış, katılımcı, lider, seyirci, yönetici) bunları paylaşır.
+// Kırılgan Zincir görsel kimlik bileşenleri: ikonlar, aktör rozetleri, zincir grafiği, durum kartları. Tüm ekranlar (açılış, katılımcı, lider, seyirci, yönetici) bunları paylaşır.
 // Animasyonlar yalnızca CSS (stroke-dashoffset/opacity) ile yapılır ve "hareketi azalt" tercihinde kapanır.
 import type { ReactNode } from 'react';
 import type { Role } from '@/lib/types';
@@ -58,6 +57,9 @@ export function Icon({ name, className, title }: { name: IconName | Role | strin
   );
 }
 
+/** Aynı ikonların ham çizgileri: başka bir SVG sahnesinin içinde kullanmak için (24×24 alan). */
+export function IkonCizgi({ name }: { name: string }) { return <>{P[name]}</>; }
+
 /* ------------------------------------------------------------------ Aktörler */
 export const ACTOR_BG: Record<string, string> = {
   uretici: 'bg-actor-uretici', tedarikci: 'bg-actor-tedarikci', isletme: 'bg-actor-isletme', kamu: 'bg-actor-kamu', tuketici: 'bg-actor-tuketici',
@@ -81,48 +83,6 @@ export function ActorTag({ role, name, className }: { role: string; name: string
     <span className={cx('inline-flex items-center gap-1.5 rounded-full py-0.5 pl-0.5 pr-2.5 text-sm font-semibold text-white', ACTOR_BG[role] || 'bg-brand-600', className)}>
       <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/20"><Icon name={role} className="h-4 w-4" /></span>{name}
     </span>
-  );
-}
-
-/* ------------------------------------------------------------------ Aşama ilerlemesi */
-export function stageShort(i: number, types?: string[] | null, count?: number): string {
-  if (!types || types.length !== count) return String(i + 1);
-  const t = types[i];
-  if (t === 'intro') return 'Başlangıç';
-  if (t === 'final') return 'Final';
-  const k = types.slice(0, i + 1).filter((x) => x !== 'intro' && x !== 'final').length;
-  return `Kriz ${k}`;
-}
-
-/** Yedi aşamanın tamamında aynı ilerleme göstergesi: tamamlanan, etkin ve bekleyen aşamalar. */
-export function StageProgress({ index, count, types, tone = 'light', labels = true, className }: {
-  index: number; count: number; types?: string[] | null; tone?: 'light' | 'dark'; labels?: boolean; className?: string;
-}) {
-  if (!count) return null;
-  const dark = tone === 'dark';
-  return (
-    <ol className={cx('flex w-full items-start', className)} aria-label={`Aşama ${index + 1} / ${count}`}>
-      {Array.from({ length: count }).map((_, i) => {
-        const done = i < index, cur = i === index;
-        const crisis = types && types.length === count && types[i] !== 'intro' && types[i] !== 'final';
-        return (
-          <li key={i} className="flex min-w-0 flex-1 flex-col items-center" aria-current={cur ? 'step' : undefined}>
-            <div className="flex w-full items-center">
-              <span className={cx('h-0.5 flex-1', i === 0 ? 'opacity-0' : done || cur ? (dark ? 'bg-accent-500' : 'bg-accent-600') : dark ? 'bg-white/20' : 'bg-line')} />
-              <span className={cx('flex flex-none items-center justify-center rounded-full font-display font-bold transition',
-                cur ? 'h-7 w-7 text-sm ring-4' : 'h-5 w-5 text-[10px]',
-                cur ? (dark ? 'bg-white text-brand-700 ring-accent-500/50' : 'bg-brand-600 text-white ring-accent-100')
-                  : done ? (dark ? 'bg-accent-500 text-brand-800' : 'bg-accent-600 text-white')
-                  : dark ? 'bg-white/15 text-white/70' : 'bg-white text-muted ring-1 ring-line')}>
-                {done ? <Icon name="oy" className="h-3 w-3" /> : crisis ? types!.slice(0, i + 1).filter((x) => x !== 'intro' && x !== 'final').length : i === 0 ? <Icon name="bayrak" className="h-3 w-3" /> : <Icon name="hedef" className="h-3 w-3" />}
-              </span>
-              <span className={cx('h-0.5 flex-1', i === count - 1 ? 'opacity-0' : done ? (dark ? 'bg-accent-500' : 'bg-accent-600') : dark ? 'bg-white/20' : 'bg-line')} />
-            </div>
-            {labels && <span className={cx('mt-1 truncate px-0.5 text-center text-[10px] leading-tight sm:text-xs', cur ? (dark ? 'font-semibold text-white' : 'font-semibold text-ink') : dark ? 'text-white/60' : 'text-muted')}>{stageShort(i, types, count)}</span>}
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 

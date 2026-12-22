@@ -220,10 +220,10 @@ export function TabBar({ tabs, active, onChange }: { tabs: Tab[]; active: string
     return (
       <button key={t.key} type="button" role="tab" aria-selected={on} aria-controls="kz-panel" id={`tab-${t.key}${mobile ? '-m' : ''}`} onClick={() => onChange(t.key)}
         className={cls('kz-press relative flex items-center justify-center font-semibold transition',
-          mobile ? 'min-h-[56px] flex-1 flex-col gap-0.5 text-[11px]' : 'gap-2 rounded-full px-4 py-2 text-sm',
+          mobile ? 'min-h-[56px] flex-1 flex-col gap-0.5 text-[11px]' : 'gap-2.5 rounded-full px-4 py-2 text-sm',
           on ? (mobile ? 'text-brand-600' : 'bg-brand-600 text-white shadow-sm') : mobile ? 'text-muted' : 'text-slate-600 hover:bg-brand-50')}>
         <span className="relative"><Icon name={t.icon} className={mobile ? 'h-6 w-6' : 'h-4 w-4'} />
-          {t.badge ? <span className={cls('absolute -right-2 -top-1.5 flex min-w-[18px] items-center justify-center rounded-full bg-coral-600 text-[10px] font-bold leading-none text-white ring-2 ring-white', t.badge === 'dot' ? 'h-2.5 w-2.5 min-w-0 -right-0.5 -top-0.5' : 'h-[18px] px-1')}>{t.badge === 'dot' ? '' : t.badge}</span> : null}
+          {t.badge ? <span className={cls('absolute -right-2 -top-1.5 flex items-center justify-center rounded-full bg-coral-600 text-[10px] font-bold leading-none text-white ring-2 ring-white', t.badge === 'dot' ? 'h-2.5 w-2.5 -right-0.5 -top-0.5' : 'h-[18px] min-w-[18px] px-1')}>{t.badge === 'dot' ? '' : t.badge}</span> : null}
         </span>
         <span>{t.label}</span>
         {mobile && on && <span aria-hidden className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-accent-500" />}
@@ -273,8 +273,8 @@ export function Welcome({ role, roleName, subsector, leaderName, isLeader, simNa
     </div>,
     <div key="2" className="kz-fade">
       <div className="text-xs font-bold uppercase tracking-[.14em] text-accent-700">Simülasyon nasıl ilerler?</div>
-      <h2 id="kz-welcome-title" className="font-display text-3xl font-bold leading-tight">7 aşama, her krizde aynı adımlar</h2>
-      <p className="mt-1 text-sm text-slate-700">Başlangıç bilgilendirmesinin ardından 5 kriz ve bir sonuç bölümü gelir. Yönetici aşamaları açar; ekranın kendiliğinden güncellenir. Her krizde:</p>
+      <h2 id="kz-welcome-title" className="font-display text-3xl font-bold leading-tight">Her krizde aynı adımlar</h2>
+      <p className="mt-1 text-sm text-slate-700">Kısa bir başlangıç bilgilendirmesinin ardından krizler sırayla gelir. Kaç kriz yaşanacağı baştan belli değildir: yönetici gidişata göre yeni aşama ekleyebilir ve simülasyonu yalnızca o sonlandırır. Aşama değişince ekranın kendiliğinden güncellenir. Her krizde:</p>
       <ol className="mt-3 space-y-2">{flow.map(([t, d], i) => (
         <li key={i} className="flex gap-3"><span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">{i + 1}</span><div><b className="text-ink">{t}</b><p className="text-sm text-slate-600">{d}</p></div></li>
       ))}</ol>

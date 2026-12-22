@@ -104,7 +104,7 @@ export default function PublishTab({ sim, dirty, onChanged, view = 'all' }: { si
         {sim.status === 'published' && (
           <div className="flex flex-wrap items-center gap-2">
             <Badge color="green">Yayında</Badge>
-            {!sim.approved_at && <><Notice kind="warn">Yayından sonra senaryoda değişiklik yapıldı. Yürüyen canlı oturum eski (onaylı) hâlle devam eder; yeni hâli kullanmak için önce onaylayın, sonra yeni canlı oturum başlatın.</Notice>{errors.length > 0 && <Notice kind="error">{errors.length} hata giderilmeden değişiklikler onaylanamaz. “Kontrol” sekmesine bakın.</Notice>}<Btn small kind="ok" disabled={dirty || errors.length > 0} onClick={approve}>Son değişiklikleri onayla</Btn></>}
+            {!sim.approved_at && <><Notice kind="warn">Yayından sonra senaryoda değişiklik yapıldı. Yürüyen canlı oturum eski (onaylı) hâlle devam eder; yeni hâli kullanmak için önce onaylayın. Ardından yeni aşamaları “İlerleyiş ve aşamalar” ekranından yürüyen oturuma aktarabilir ya da yeni canlı oturum başlatabilirsiniz.</Notice>{errors.length > 0 && <Notice kind="error">{errors.length} hata giderilmeden değişiklikler onaylanamaz. “Kontrol” sekmesine bakın.</Notice>}<Btn small kind="ok" disabled={dirty || errors.length > 0} onClick={approve}>Son değişiklikleri onayla</Btn></>}
             <Btn small kind="ghost" disabled={!sim.approved_at} onClick={publish}>Yeni canlı oturum başlat (sıfırla)</Btn>
             <Btn small kind="ghost" onClick={unpublish}>Yayından kaldır</Btn>
           </div>

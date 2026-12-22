@@ -6,7 +6,9 @@ import { sb, errText, useLiveRefresh } from '@/lib/supabase';
 import { ROLES, roleName, type SessionRow } from '@/lib/types';
 import { outcomeText } from '../ParticipantView';
 import { Badge, Btn, Card, Countdown, Delta, Gauge, Indicators, Notice, cls, inputCls, stageLabel } from '../ui';
-import { ActorMark, Icon, StageProgress, StatCard } from '../kimlik';
+import { ActorMark, Icon, StatCard } from '../kimlik';
+import { StageProgress } from '../AsamaIzi';
+import AsamaAktar from './AsamaAktar';
 
 const apprColor: Record<string, any> = { pending: 'amber', approved: 'green', rejected: 'red', expired: 'red', cancelled: 'slate' };
 const apprText: Record<string, string> = { pending: 'Bekliyor', approved: 'Onaylandı', rejected: 'Reddedildi', expired: 'Süre doldu', cancelled: 'İptal' };
@@ -137,20 +139,35 @@ export default function LivePanel({ sessionId, testMode, view = 'all' }: { sessi
           </div>
           {sc.stages.length > 0 && <StageProgress index={s.current_stage} count={sc.stages.length} types={stageTypes} tone="dark" className="mt-4" />}
         </div>
-        <div className="flex flex-wrap gap-2 p-4 sm:px-5">
-          {s.status === 'ready' && <Btn disabled={busy || !sc.stages.length} onClick={() => ctl('open_stage', 0)}><Icon name="oynat" className="h-4 w-4" />Simülasyonu başlat (1. aşama)</Btn>}
-          {s.status !== 'ready' && s.status !== 'finished' && <>
-            <Btn disabled={busy || s.current_stage + 1 >= sc.stages.length} onClick={() => confirm('Bu aşama kapatılıp sonraki aşama açılsın mı?') && ctl('next')}><Icon name="ok" className="h-4 w-4" />Sonraki aşama</Btn>
-            {s.stage_status === 'open' ? <Btn kind="ghost" disabled={busy} onClick={() => ctl('close_stage')}>Aşamayı kapat</Btn> : <Btn kind="ghost" disabled={busy} onClick={() => ctl('reopen_stage', 120)}>Aşamayı yeniden aç (2 dk)</Btn>}
-            {s.status === 'running' ? <Btn kind="ghost" disabled={busy} onClick={() => ctl('pause')}><Icon name="duraklat" className="h-4 w-4" />Duraklat</Btn> : <Btn kind="ok" disabled={busy} onClick={() => ctl('resume')}><Icon name="oynat" className="h-4 w-4" />Devam et</Btn>}
-            <Btn kind="ghost" disabled={busy || s.stage_status !== 'open'} onClick={() => ctl('extend', 60)}>+1 dk</Btn>
-            <Btn kind="ghost" disabled={busy || s.stage_status !== 'open'} onClick={() => ctl('extend', 300)}>+5 dk</Btn>
-            <select aria-label="Aşamaya git" className="min-h-[46px] min-w-0 max-w-full rounded-xl border border-line bg-white px-2 text-sm" value="" onChange={(e) => e.target.value && confirm('Seçilen aşamaya geçilsin mi?') && ctl('open_stage', Number(e.target.value))}>
-              <option value="">Aşamaya git…</option>{sc.stages.map((x: any, i: number) => <option key={x.key} value={i}>{i + 1}. {x.title}</option>)}
-            </select>
-            <Btn kind="danger" disabled={busy} onClick={() => confirm('Simülasyon sonlandırılsın mı? Bu işlemden sonra karar alınamaz.') && ctl('finish')}>Sonlandır</Btn>
-          </>}
+        {/* Üç küme: akış (belirgin), süre (günlük), sonlandırma (ayrı ve uyarı renginde) */}
+        <div className="p-4 sm:px-5">
+          {s.status === 'ready' && <Btn disabled={busy || !sc.stages.length} onClick={() => ctl('open_stage', 0)}><Icon name="oynat" className="h-4 w-4" />Simülasyonu başlat</Btn>}
+          {s.status === 'finished' && <p className="text-sm text-slate-600">Bu oturum yönetici tarafından sonlandırıldı.</p>}
+          {s.status !== 'ready' && s.status !== 'finished' && <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-end lg:gap-x-6">
+            <div role="group" aria-label="Aşama akışı" className="min-w-0">
+              <div className="mb-1.5 text-xs font-semibold text-muted">Aşama</div>
+              <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
+                <Btn disabled={busy || s.current_stage + 1 >= sc.stages.length} onClick={() => confirm('Bu aşama kapatılıp sonraki aşama açılsın mı?') && ctl('next')}><Icon name="ok" className="h-4 w-4" />Sonraki aşama</Btn>
+                {s.stage_status === 'open' ? <Btn kind="ghost" disabled={busy} onClick={() => ctl('close_stage')}>Aşamayı kapat</Btn> : <Btn kind="ghost" disabled={busy} onClick={() => ctl('reopen_stage', 120)}>Yeniden aç (2 dk)</Btn>}
+                <select aria-label="Aşamaya git" className="min-h-[46px] w-full min-w-0 rounded-xl border border-line bg-white px-2 text-base sm:w-40 sm:text-sm" value="" onChange={(e) => e.target.value && confirm('Seçilen aşamaya geçilsin mi?') && ctl('open_stage', Number(e.target.value))}>
+                  <option value="">Aşamaya git…</option>{sc.stages.map((x: any, i: number) => <option key={x.key} value={i}>{i + 1}. {x.title}</option>)}
+                </select>
+              </div>
+            </div>
+            <div role="group" aria-label="Süre">
+              <div className="mb-1.5 text-xs font-semibold text-muted">Süre</div>
+              <div className="grid grid-cols-[1.6fr_1fr_1fr] gap-2 sm:flex">
+                {s.status === 'running' ? <Btn kind="ghost" disabled={busy} onClick={() => ctl('pause')}><Icon name="duraklat" className="h-4 w-4" />Duraklat</Btn> : <Btn kind="ok" disabled={busy} onClick={() => ctl('resume')}><Icon name="oynat" className="h-4 w-4" />Devam et</Btn>}
+                <Btn kind="ghost" disabled={busy || s.stage_status !== 'open'} onClick={() => ctl('extend', 60)}>+1 dk</Btn>
+                <Btn kind="ghost" disabled={busy || s.stage_status !== 'open'} onClick={() => ctl('extend', 300)}>+5 dk</Btn>
+              </div>
+            </div>
+            <div className="border-t border-line pt-4 lg:ml-auto lg:border-t-0 lg:pt-0">
+              <Btn kind="danger" disabled={busy} onClick={() => confirm('Simülasyon sonlandırılsın mı? Bu işlemden sonra karar alınamaz.') && ctl('finish')}>Simülasyonu sonlandır</Btn>
+            </div>
+          </div>}
         </div>
+        <AsamaAktar s={s} onDone={load} />
       </section>
 
       <div className="grid grid-cols-2 [&>*]:min-w-0 gap-3 lg:grid-cols-4">
@@ -227,9 +244,7 @@ export default function LivePanel({ sessionId, testMode, view = 'all' }: { sessi
         {view === 'all' && <PuanDegisim />}
       </div>}
       {view === 'gosterge' && <PuanDegisim />}
-      {false && <div>
-      </div>}
-
+      
       {show('gosterge') && <div className="grid grid-cols-1 [&>*]:min-w-0 gap-4 lg:grid-cols-3">
         <Card title="Ülke istikrarı"><Gauge value={scores.stability} initial={pub.initial_stability} /><div className="mt-3"><Indicators indicators={scores.indicators} /></div></Card>
         <Card title="Grup katkı puanları">

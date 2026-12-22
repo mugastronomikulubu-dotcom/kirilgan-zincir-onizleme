@@ -2,7 +2,8 @@
 import { useState, type ReactNode } from 'react';
 import { Badge, Btn, Countdown, Gauge, Indicators, Notice, Paragraphs, cls, stageLabel } from './ui';
 import { ROLE_COLORS, ROLE_LABELS, type Role } from '@/lib/types';
-import { ActorTag, StageProgress } from './kimlik';
+import { ActorTag } from './kimlik';
+import { StageProgress } from './AsamaIzi';
 import { KzLogo } from './Brand';
 
 const apprStatus: Record<string, [string, any]> = {
@@ -93,7 +94,7 @@ export default function ParticipantView({ state, onSubmit, onRespond, busy, prev
             <div className="truncate text-xs text-muted">{state.simulation_name}</div>
             <div className="flex items-center gap-2">
               <ActorTag role={role} name={state.role_name} />
-              {state.stage_index >= 0 && <span className="text-sm text-muted">{stageLabel(state.stage_index, state.stage_count, state.stage_types).replace(': genel bilgilendirme', '').replace(': sonuçların değerlendirilmesi', '')}</span>}
+              {state.stage_index >= 0 && <span className="text-sm text-muted">{stageLabel(state.stage_index, state.stage_count, state.stage_types).replace(': genel bilgilendirme', '').replace(': kararların değerlendirilmesi', '')}</span>}
             </div>
             </div>
           </div>
@@ -216,7 +217,7 @@ export default function ParticipantView({ state, onSubmit, onRespond, busy, prev
       )}
 
       {st && !state.decision && state.status !== 'finished' && (
-        <Notice>{st.type === 'intro' ? 'Bu bir bilgilendirme bölümüdür; henüz karar alınmayacak. Metni okuyun, rolünüzü ve krizi grubunuzla konuşun.' : st.type === 'final' ? 'Kriz aşamaları tamamlandı. Sonuçları ortak ekrandan birlikte değerlendiriyoruz.' : 'Bu aşamada grubunuzun karar vermesi gerekmiyor. Tartışmaya katılın ve diğer grupları dinleyin.'}</Notice>
+        <Notice>{st.type === 'intro' ? 'Bu bir bilgilendirme bölümüdür; henüz karar alınmayacak. Metni okuyun, rolünüzü ve krizi grubunuzla konuşun.' : st.type === 'final' ? 'Sonuç bölümündesiniz. Kararların etkisini ortak ekrandan birlikte değerlendiriyoruz.' : 'Bu aşamada grubunuzun karar vermesi gerekmiyor. Tartışmaya katılın ve diğer grupları dinleyin.'}</Notice>
       )}
       {st && state.decision && !canDecide && !my && state.stage_status === 'closed' && <Notice kind="warn">Bu aşamanın karar süresi kapandı.</Notice>}
 

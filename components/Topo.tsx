@@ -1,6 +1,8 @@
-// Kurumsal arka plan dokuları (yalnızca SVG, sabit; animasyonsuz):
+import { IkonCizgi } from './kimlik';
+
+// Kurumsal arka plan dokuları (yalnızca SVG):
 // - Topo: toprak ve suyu çağrıştıran ince eş yükselti çizgileri
-// - Network: beş aktörü ve bağlı sistemleri gösteren sade ağ diyagramı
+// - Network: beş aktörü ve bağlı sistemleri gösteren hareketli ağ diyagramı
 // Rastgelelik yok: çizgiler deterministik olarak üretilir (sunucu ve istemci aynı çıktıyı verir).
 
 function contour(cx: number, cy: number, r: number, k: number, amp: number) {
@@ -74,9 +76,9 @@ export function Network({ className }: { className?: string }) {
         return (
           <g key={n.r} className="kz-halka-in" style={{ animationDelay: `${0.2 + i * 0.12}s` }}>
             <circle cx={x} cy={y} r="22" fill="none" stroke={n.c} strokeWidth="3" className="kz-halo" style={{ animationDelay: `${1 + i * 0.7}s` }} />
-            <circle cx={x} cy={y} r="22" fill={n.c} stroke="#001430" strokeWidth="4" />
-            <circle cx={x} cy={y} r="8" fill="#fff" />
-            <text x={x} y={y + (y >= C - 5 ? 42 : -32)} textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff" fontFamily="Barlow Semi Condensed, sans-serif">{n.l}</text>
+            <circle cx={x} cy={y} r="25" fill={n.c} stroke="#001430" strokeWidth="4" />
+            <g transform={`translate(${x - 13.2} ${y - 13.2}) scale(1.1)`} stroke="#fff" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><IkonCizgi name={n.r} /></g>
+            <text x={x} y={y + (y >= C - 5 ? 46 : -35)} textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff" fontFamily="Barlow Semi Condensed, sans-serif">{n.l}</text>
           </g>
         );
       })}

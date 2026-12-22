@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { sb, errText, useLiveRefresh } from '@/lib/supabase';
 import { ROLES, roleName, type Scenario, type SimulationRow } from '@/lib/types';
 import { Btn, Delta, Notice, cls, stageLabel } from '../ui';
-import { ActorMark, ACTOR_BG, Icon, StageProgress, StatCard, type IconName } from '../kimlik';
+import { ActorMark, ACTOR_BG, Icon, StatCard, type IconName } from '../kimlik';
+import { StageProgress } from '../AsamaIzi';
 
 type Step = { key: string; label: string; desc: string; done: boolean; tab: string; icon: IconName };
 
