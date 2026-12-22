@@ -93,7 +93,7 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
     <header className="border-b border-line bg-white">
       <div className="mx-auto flex max-w-md items-center justify-center px-5 py-3"><KzLogo priority className="h-12" /></div>
     </header>
-    <section className="kz-band text-white">
+    <section className="kz-band kz-topo text-white">
       <div className="mx-auto flex max-w-md items-center gap-4 px-5 py-5">
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-accent-200">Simülasyona katılım</div>

@@ -38,7 +38,7 @@ export default function Overview({ sim, sc, nErr, go }: { sim: SimulationRow; sc
     { key: 'kontrol', label: 'Kontrol temiz', desc: nErr ? `${nErr} hata düzeltilmeli` : 'Hata yok', done: sc.stages.length > 0 && nErr === 0, tab: 'kontrol', icon: 'kalkan' },
     { key: 'onay', label: 'Yönetici onayı', desc: sim.approved_at ? new Date(sim.approved_at).toLocaleDateString('tr-TR') : 'Onaylanmadı', done: !!sim.approved_at || sim.status === 'published', tab: 'yayin', icon: 'oy' },
     { key: 'yayin', label: 'Yayında', desc: sim.status === 'published' ? 'Katılım bağlantısı açık' : 'Yayında değil', done: sim.status === 'published', tab: 'yayin', icon: 'qr' },
-    { key: 'canli', label: 'Canlı oturum', desc: d?.s ? (d.s.status === 'running' ? 'Sürüyor' : d.s.status === 'finished' ? 'Tamamlandı' : 'Başlamaya hazır') : 'Yok', done: !!d?.s && d.s.status !== 'ready', tab: 'yayin', icon: 'oynat' },
+    { key: 'canli', label: 'Canlı oturum', desc: d?.s ? (d.s.status === 'running' ? 'Sürüyor' : d.s.status === 'finished' ? 'Tamamlandı' : 'Başlamaya hazır') : 'Yok', done: !!d?.s && d.s.status !== 'ready', tab: d?.s ? 'ilerleyis' : 'yayin', icon: 'oynat' },
   ];
 
   const s = d?.s;
@@ -56,15 +56,14 @@ export default function Overview({ sim, sc, nErr, go }: { sim: SimulationRow; sc
   return (
     <div className="space-y-4">
       {err && <Notice kind="error">{err}</Notice>}
-      <section className="kz-band relative overflow-hidden rounded-card p-5 text-white md:p-6">
-        <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none absolute -right-14 -top-14 h-64 w-64 opacity-10"><circle cx="100" cy="100" r="80" fill="none" stroke="#1EB4C4" strokeWidth="14" /><circle cx="150" cy="150" r="46" fill="none" stroke="#FC4843" strokeWidth="10" /></svg>
+      <section className="kz-band kz-topo relative overflow-hidden rounded-card p-5 text-white md:p-6">
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="text-[11px] font-semibold uppercase tracking-[.14em] text-accent-200">Genel bakış</div>
             <h2 className="font-display text-2xl font-bold leading-tight md:text-3xl">{!s ? 'Canlı oturum yok' : s.status === 'running' ? (s.current_stage >= 0 ? sc.stages[s.current_stage]?.title : 'Oturum başladı') : s.status === 'finished' ? 'Oturum tamamlandı' : 'Oturum başlamaya hazır'}</h2>
             <p className="mt-1 text-sm text-white/75">{!s ? 'Yayın ekranından canlı oturum başlatabilirsiniz.' : s.current_stage >= 0 ? `${stageLabel(s.current_stage, sc.stages.length, stageTypes)} · ${s.stage_status === 'open' ? 'aşama açık' : 'aşama kapalı'}${s.status === 'paused' ? ' · duraklatıldı' : ''}` : 'Katılımcılar kodla katılabilir; henüz aşama açılmadı.'}</p>
           </div>
-          <Btn kind="light" onClick={() => go('yayin')}><Icon name="oynat" className="h-4 w-4" />Canlı yönetime git</Btn>
+          <Btn kind="light" onClick={() => go(s ? 'ilerleyis' : 'yayin')}><Icon name="oynat" className="h-4 w-4" />{s ? 'Aşama kontrolüne git' : 'Yayın ekranına git'}</Btn>
         </div>
         {s && s.current_stage >= 0 && <StageProgress index={s.current_stage} count={sc.stages.length} types={stageTypes} tone="dark" className="relative mt-4" />}
       </section>

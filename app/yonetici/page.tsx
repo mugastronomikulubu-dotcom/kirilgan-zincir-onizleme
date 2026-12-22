@@ -31,7 +31,7 @@ function Dashboard() {
   return (
     <AdminShell title="Simülasyonlar" nav={[{ key: 'sim', label: 'Simülasyonlar', href: '/yonetici', active: true }]}>
       {err && <Notice kind="error">{err}</Notice>}
-      <section className="kz-band flex items-center justify-between gap-4 overflow-hidden rounded-card px-5 py-5 text-white">
+      <section className="kz-band kz-topo flex items-center justify-between gap-4 overflow-hidden rounded-card px-5 py-5 text-white">
         <div className="min-w-0">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-accent-200">Kontrol merkezi</div>
           <h2 className="font-display text-2xl font-bold leading-tight sm:text-3xl">Kırılgan Zincir simülasyonları</h2>

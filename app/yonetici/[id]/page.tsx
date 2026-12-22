@@ -16,23 +16,38 @@ import PublishTab from '@/components/admin/PublishTab';
 import ReportTab from '@/components/admin/ReportTab';
 import FeedbackTab from '@/components/admin/FeedbackTab';
 import Overview from '@/components/admin/Overview';
+import { LiveSection, LiveStatusBar, useLiveSummary } from '@/components/admin/LiveSection';
 
-// Görev odaklı menü: her ekranın ne işe yaradığı kısa açıklamayla gösterilir. Ekranların işlevleri değişmedi.
+// İşlev odaklı menü: canlı yönetim bölümleri aynı bileşenlerin ilgili kısımlarını gösterir; işlevler değişmedi.
 const TABS = [
-  ['genel', 'Genel bakış', '', 'Durum, katılımcılar, kararlar, istikrar ve sıradaki adım'],
+  ['genel', 'Genel durum', '', 'Simülasyon özeti, katılımcılar, kararlar ve istikrar'],
+  ['ilerleyis', 'İlerleyiş ve aşamalar', 'Canlı yönetim', 'Aşamayı başlat, kapat, süre ekle, duraklat, sonlandır'],
+  ['katilim', 'Katılımcılar ve aktörler', 'Canlı yönetim', 'QR, grup kodları ve katılımcı listesi'],
+  ['altsektor', 'Alt sektörler, liderler, temsilciler', 'Canlı yönetim', 'Kodlar, liderlik değerlendirmesi, lider atama'],
+  ['kararlar', 'Öneriler ve kararlar', 'Canlı yönetim', 'Bu aşamanın kararları, taslaklar, öneriler, geçmiş'],
+  ['onay', 'Onay ve oylama', 'Canlı yönetim', 'Aktörler arası onaylar ve taslak oylamaları'],
+  ['gosterge', 'Göstergeler ve kaynaklar', 'Canlı yönetim', 'İstikrar, puan değişimleri, kaynak ekonomisi'],
+  ['ayarlar', 'Simülasyon bilgileri', 'Hazırlık', 'Ad, açıklama, başlangıç metni ve roller'],
   ['kurgu', 'Kurgu yükle', 'Hazırlık', 'Senaryo metnini yükleyip aşamalara dönüştürün'],
-  ['akis', 'Akış ve düzenleme', 'Hazırlık', 'Aşamaları, kriz metinlerini ve seçenekleri düzenleyin'],
-  ['org', 'Alt sektör ve liderlik', 'Hazırlık', 'Alt sektörler, lider seçimi ve destek eşiği'],
+  ['akis', 'Kriz aşamaları ve akış', 'Hazırlık', 'Aşamaları, kriz metinlerini ve seçenekleri düzenleyin'],
+  ['org', 'Alt sektör ve liderlik kuralları', 'Hazırlık', 'Alt sektörler, lider seçimi ve destek eşiği'],
   ['ekonomi', 'Kaynak ekonomisi', 'Hazırlık', 'Kaynaklar, faaliyetler ve göstergeler'],
   ['puan', 'Puanlama', 'Hazırlık', 'Göstergeler ve istikrar ağırlıkları'],
   ['kontrol', 'Kontrol', 'Hazırlık', 'Eksik ve çelişkili bilgileri düzeltin'],
   ['onizleme', 'Önizleme', 'Deneme', 'Ekranları katılımcı gözüyle görün'],
   ['prova', 'Prova', 'Deneme', 'Gerçek veriye dokunmadan deneme oturumu'],
-  ['yayin', 'Onay, yayın ve canlı yönetim', 'Uygulama', 'Onaylayın, yayına alın, aşamaları ve kararları yönetin'],
-  ['rapor', 'Final raporu', 'Değerlendirme', 'Sonuç raporunu oluşturun ve paylaşın'],
-  ['geri', 'Katılımcı geri bildirimleri', 'Değerlendirme', 'Anket yanıtları ve yorumlar'],
-  ['kayit', 'Kayıtlar ve sürümler', 'Değerlendirme', 'Silinemez işlem kaydı ve senaryo sürümleri'],
+  ['yayin', 'Onay ve yayın', 'Yayın', 'Onaylayın, yayına alın, yeni canlı oturum başlatın'],
+  ['rapor', 'Final raporu', 'Sonuç ve değerlendirme', 'Sonuç raporunu oluşturun ve paylaşın'],
+  ['geri', 'Katılımcı geri bildirimleri', 'Sonuç ve değerlendirme', 'Anket yanıtları ve yorumlar'],
+  ['kayit', 'Kayıtlar ve sürümler', 'Sonuç ve değerlendirme', 'Silinemez işlem kaydı ve senaryo sürümleri'],
 ] as const;
+const LIVE_INTRO: Record<string, string> = {
+  ilerleyis: 'Aşamaları buradan yönetin. Geri dönüşü zor işlemler (sonraki aşama, aşamaya git, sonlandır) onay ister; süre ekleme ve duraklatma doğrudan uygulanır.',
+  kararlar: 'Bu aşamada her ana aktörün kararı, alt sektör önerileri, ortak karar taslakları ve bütün karar geçmişi. Gerekirse bir grup adına karar gönderebilir ya da kararın kilidini gerekçeyle açabilirsiniz.',
+  onay: 'Bir aktörün kararı başka bir aktörün onayını gerektirdiğinde talep burada görünür. Normalde ilgili aktör ortak taslakla yanıtlar; süre dolan talepler otomatik olarak sonuçlanır.',
+  gosterge: 'Ülke istikrarı, göstergelerdeki değişimler, grup katkı puanları ve kaynak ekonomisi. Puan düzeltmesi gerekçe ister ve kayda geçer.',
+  altsektor: 'Rol seçerek o ana aktörün alt sektörlerini, kodlarını, liderlik değerlendirmesini ve liderini yönetin. Temsil ilişkisi: katılımcısı olmayan alt sektörün oyunu başka bir alt sektör verir.',
+};
 
 function Workspace({ id }: { id: string }) {
   const router = useRouter();
@@ -71,6 +86,7 @@ function Workspace({ id }: { id: string }) {
     setSaved('Kaydedildi'); setTimeout(() => setSaved(''), 2500);
   };
 
+  const sum = useLiveSummary(id, sc);
   if (!sim || !sc) return <div className="p-6 text-muted">{err ? <Notice kind="error">{err}</Notice> : 'Yükleniyor…'}</div>;
   const issues = [...validateScenario(sc), ...(sc.issues || []).filter((i) => !i.resolved).map((i) => ({ ...i, source: 'analiz' }))];
   const nErr = issues.filter((i) => i.severity === 'hata').length;
@@ -87,13 +103,18 @@ function Workspace({ id }: { id: string }) {
         <Btn disabled={!dirty} onClick={() => save()}>Kaydet</Btn>
         {dirty && <Btn kind="ghost" onClick={() => confirm('Değişiklikler geri alınsın mı?') && load()}>Geri al</Btn>}
       </>}
-      nav={TABS.map(([k, t, g, desc]) => ({ key: k, label: t, desc, group: g, active: tab === k, onClick: () => go(k), badge: k === 'kontrol' ? nErr : 0 }))}
+      nav={TABS.map(([k, t, g, desc]) => ({ key: k, label: t, desc, group: g, active: tab === k, onClick: () => go(k), badge: k === 'kontrol' ? nErr : k === 'onay' ? (sum?.pendingApprovals || 0) : k === 'kararlar' && sum?.status === 'running' && sum.stage_status === 'open' ? Math.max(0, sum.deciding - sum.decided) : 0 }))}
     >
         {err && <Notice kind="error">{err}</Notice>}
+        {tab !== 'ilerleyis' && <LiveStatusBar sum={sum} sc={sc} go={go} />}
         {(() => { const t = TABS.find(([k]) => k === tab); return t && tab !== 'genel' ? <p className="-mt-1 flex items-center gap-2 text-sm text-muted"><span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-brand-600">{t[2]}</span>{t[3]}</p> : null; })()}
         {tab === 'genel' && (
           <>
             <Overview sim={sim} sc={sc} nErr={nErr} go={go} />
+          </>
+        )}
+        {tab === 'ayarlar' && (
+          <>
             <Card title="Simülasyon bilgileri ve ayarları">
               <div className="grid gap-3 md:grid-cols-2">
                 <Field label="Ad"><input className={inputCls} value={sim.name} onChange={(e) => setSim({ ...sim, name: e.target.value })} onBlur={() => sb().from('simulations').update({ name: sim.name }).eq('id', id)} /></Field>
@@ -142,7 +163,9 @@ function Workspace({ id }: { id: string }) {
         )}
         {tab === 'onizleme' && <PreviewTab sc={sc} simName={sim.name} />}
         {tab === 'prova' && <TestTab sim={sim} dirty={dirty} />}
-        {tab === 'yayin' && <PublishTab sim={sim} dirty={dirty} onChanged={load} />}
+        {tab === 'yayin' && <PublishTab sim={sim} dirty={dirty} onChanged={load} view="yayin" />}
+        {tab === 'katilim' && <PublishTab sim={sim} dirty={dirty} onChanged={load} view="katilim" />}
+        {(['ilerleyis', 'kararlar', 'onay', 'gosterge', 'altsektor'] as const).includes(tab as any) && <LiveSection sum={sum} go={go} intro={LIVE_INTRO[tab]} view={tab === 'ilerleyis' ? 'kontrol' : tab === 'altsektor' ? 'org' : (tab as any)} />}
         {tab === 'rapor' && <ReportTab sim={sim} />}
         {tab === 'geri' && <FeedbackTab sim={sim} />}
         {tab === 'kayit' && <LogTab simId={id} onRestore={async (s) => { await save(normalizeScenario(s), 'Önceki sürüm geri yüklendi'); }} />}

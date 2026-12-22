@@ -7,7 +7,7 @@ import { validateScenario } from '@/lib/scenario';
 import LivePanel from './LivePanel';
 import { Badge, Btn, Card, Notice, cls, inputCls } from '../ui';
 
-export default function PublishTab({ sim, dirty, onChanged }: { sim: SimulationRow; dirty: boolean; onChanged: () => void }) {
+export default function PublishTab({ sim, dirty, onChanged, view = 'all' }: { sim: SimulationRow; dirty: boolean; onChanged: () => void; view?: 'all' | 'yayin' | 'katilim' }) {
   const [live, setLive] = useState<any>(undefined);
   const [groups, setGroups] = useState<any[]>([]);
   const [parts, setParts] = useState<any[]>([]);
@@ -83,7 +83,7 @@ export default function PublishTab({ sim, dirty, onChanged }: { sim: SimulationR
   return (
     <div className="space-y-4">
       {err && <Notice kind="error">{err}</Notice>}
-      <Card title="Yayın durumu">
+      {view !== 'katilim' && <Card title="Yayın durumu">
         <ol className="mb-4 flex flex-wrap gap-2">
           {statusSteps.map((x, i) => <li key={x.k} className={cls('rounded-full px-3 py-1 text-sm', i <= idx ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500')}>{i + 1}. {x.t}</li>)}
         </ol>
@@ -109,9 +109,10 @@ export default function PublishTab({ sim, dirty, onChanged }: { sim: SimulationR
             <Btn small kind="ghost" onClick={unpublish}>Yayından kaldır</Btn>
           </div>
         )}
-      </Card>
+      </Card>}
 
-      {sim.status === 'published' && live && (
+      {view === 'katilim' && !(sim.status === 'published' && live) && <Notice>Katılımcı kodları ve QR, simülasyon yayına alınıp canlı oturum başlatılınca burada görünür. “Onay ve yayın” ekranından başlatabilirsiniz.</Notice>}
+      {view !== 'yayin' && sim.status === 'published' && live && (
         <>
           <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
             <Card title="Tek QR kod">
@@ -155,8 +156,8 @@ export default function PublishTab({ sim, dirty, onChanged }: { sim: SimulationR
               </div>
             </Card>
           </div>
-          <h2 className="pt-2 text-lg font-semibold">Canlı takip ekranı</h2>
-          <LivePanel sessionId={live.id} />
+          {view === 'all' && <><h2 className="pt-2 text-lg font-semibold">Canlı takip ekranı</h2>
+          <LivePanel sessionId={live.id} /></>}
         </>
       )}
     </div>

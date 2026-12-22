@@ -11,7 +11,7 @@ import { fmt } from '@/lib/economy';
 
 const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]);
 
-export default function OrgLivePanel({ sessionId, sc }: { sessionId: string; sc: Scenario }) {
+export default function OrgLivePanel({ sessionId, sc, view = 'all' }: { sessionId: string; sc: Scenario; view?: 'all' | 'org' | 'taslak' }) {
   const [slug, setSlug] = useState<string | undefined>();
   const [d, setD] = useState<any>(null);
   const [err, setErr] = useState('');
@@ -79,8 +79,9 @@ export default function OrgLivePanel({ sessionId, sc }: { sessionId: string; sc:
   const optTitle = (stage: string, k: string) => sc.stages.find((x) => x.key === stage)?.decisions?.[role]?.options.find((o) => o.key === k)?.title || k;
 
   return (
-    <Card title="Alt sektör ve liderlik (canlı)" right={<div className="flex flex-wrap gap-1">{ROLES.map((r) => <Btn key={r} small kind={r === role ? 'primary' : 'light'} onClick={() => setRole(r)}>{roleName(sc, r)}</Btn>)}</div>}>
+    <Card title={view === 'taslak' ? 'Ortak karar taslakları ve alt sektör önerileri' : 'Alt sektörler, liderler ve temsilciler (canlı)'} right={<div className="flex flex-wrap gap-1">{ROLES.map((r) => <Btn key={r} small kind={r === role ? 'primary' : 'light'} onClick={() => setRole(r)}>{roleName(sc, r)}</Btn>)}</div>}>
       {err && <div className="mb-2"><Notice kind="error">{err}</Notice></div>}
+      {view !== 'taslak' && <>
       {d.s.mode !== 'live' && <div className="mb-2"><Notice>Prova oturumu: alt sektör ve lider kodlarıyla giriş yalnızca yayındaki (canlı) oturumda çalışır. Provada kararları yukarıdaki yönetici araçlarıyla gruplar adına verebilirsiniz.</Notice></div>}
       <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
         <Badge color={activeN >= cap ? 'red' : 'blue'}>Aktif katılımcı {activeN} / {cap}</Badge>
@@ -187,7 +188,9 @@ export default function OrgLivePanel({ sessionId, sc }: { sessionId: string; sc:
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 [&>*]:min-w-0 xl:grid-cols-2">
+      </>}
+      {view !== 'org' && <>
+      <div className={view === 'taslak' ? 'grid grid-cols-1 gap-4 [&>*]:min-w-0 xl:grid-cols-2' : 'mt-4 grid grid-cols-1 gap-4 [&>*]:min-w-0 xl:grid-cols-2'}>
         <div>
           <h4 className="mb-1 font-semibold">Ortak karar taslakları</h4>
           {drafts.length === 0 ? <p className="text-sm text-slate-500">Taslak yok.</p> : (
@@ -221,6 +224,7 @@ export default function OrgLivePanel({ sessionId, sc }: { sessionId: string; sc:
           )}
         </div>
       </div>
+      </>}
       <p className="mt-3 text-xs text-slate-500">Seyirci ekranı: <a className="underline" href={slug ? `/seyirci/${slug}` : '#'} target="_blank">/seyirci/{slug}</a>. Seyirci ekranında katılımcı adı ve kod gösterilmez; öneriler yalnızca “seyirciye göster” işaretlenirse görünür.</p>
     </Card>
   );

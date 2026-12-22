@@ -11,7 +11,9 @@ import { ActorMark, Icon, StageProgress, StatCard } from '../kimlik';
 const apprColor: Record<string, any> = { pending: 'amber', approved: 'green', rejected: 'red', expired: 'red', cancelled: 'slate' };
 const apprText: Record<string, string> = { pending: 'Bekliyor', approved: 'Onaylandı', rejected: 'Reddedildi', expired: 'Süre doldu', cancelled: 'İptal' };
 
-export default function LivePanel({ sessionId, testMode }: { sessionId: string; testMode?: boolean }) {
+export type LiveView = 'all' | 'kontrol' | 'kararlar' | 'onay' | 'gosterge' | 'org';
+export default function LivePanel({ sessionId, testMode, view = 'all' }: { sessionId: string; testMode?: boolean; view?: LiveView }) {
+  const show = (...v: LiveView[]) => view === 'all' || v.includes(view);
   const [d, setD] = useState<any>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -71,6 +73,46 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
   const ranking = ROLES.map((r) => ({ r, t: scores.groups[r]?.total ?? 0 })).sort((a, b) => b.t - a.t);
   const stageTypes: string[] = sc.stages.map((x: any) => x.type || 'decision');
 
+  const PuanDegisim = () => (
+    <Card title="Puan değişimleri (bu aşama)">
+          <div className="max-h-[420px] space-y-1.5 overflow-y-auto">
+            {stageEv.length === 0 && <p className="text-sm text-slate-500">Bu aşamada henüz değişim yok.</p>}
+            {stageEv.map((e: any) => (
+              <div key={e.seq} className="flex items-start justify-between gap-2 border-b pb-1.5 text-sm">
+                <div className="min-w-0">
+                  <div className="font-medium">{indLabel(e.metric)}</div>
+                  <div className="truncate text-xs text-slate-500" title={e.reason}>{e.role ? roleName(sc, e.role) + ' · ' : ''}{e.reason}</div>
+                </div>
+                <div className="flex-none text-right tabular-nums"><span className="text-slate-500">{Number(e.before_val)} → </span><b>{Number(e.after_val)}</b> <Delta v={Number(e.delta)} /></div>
+              </div>
+            ))}
+          </div>
+        </Card>
+  );
+  const OnayListesi = () => (
+    <Card title="Aktörler arası onay talepleri">
+      {ap.length === 0 ? <p className="text-sm text-slate-500">Bu oturumda henüz onay talebi yok.</p> : (
+        <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm">
+          <thead><tr className="text-left text-slate-500"><th className="py-1">Aşama</th><th>Talep eden → onaylayacak</th><th>Seçenek</th><th>Durum</th><th>Süre</th><th></th></tr></thead>
+          <tbody>{[...ap].reverse().map((a: any) => {
+            const dd = dec.find((x: any) => x.id === a.decision_id);
+            return (
+              <tr key={a.id} className="border-t align-top">
+                <td className="py-1.5">{sc.stages.find((y: any) => y.key === dd?.stage_key)?.title || '—'}</td>
+                <td>{dd ? roleName(sc, dd.role) : '—'} → <b>{roleName(sc, a.approver_role)}</b></td>
+                <td>{dd ? optTitle(dd.stage_key, dd.role, dd.option_key) : '—'}</td>
+                <td><Badge color={apprColor[a.status]}>{apprText[a.status]}</Badge></td>
+                <td className="whitespace-nowrap text-xs text-slate-500">{a.deadline ? new Date(a.deadline).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '—'}</td>
+                <td className="whitespace-nowrap">{a.status === 'pending' && <span className="flex gap-1"><Btn small kind="ok" disabled={busy} onClick={() => run(() => sb().rpc('admin_respond_approval', { p_approval: a.id, p_approve: true }))}>Onayla</Btn><Btn small kind="danger" disabled={busy} onClick={() => run(() => sb().rpc('admin_respond_approval', { p_approval: a.id, p_approve: false }))}>Reddet</Btn></span>}</td>
+              </tr>
+            );
+          })}</tbody>
+        </table></div>
+      )}
+      <p className="mt-2 text-xs text-slate-500">Onay talepleri normalde ilgili aktörün lideri ve alt sektörleri tarafından ortak taslakla yanıtlanır. Yönetici yanıtı, katılımcı yanıt veremediğinde kullanılmalıdır.</p>
+    </Card>
+  );
+
   return (
     <div className="space-y-4">
       {testMode && <Notice kind="info">🧪 Prova modu: bu oturumun verileri gerçek etkinlikten tamamen ayrıdır. Grupların yerine karar verebilir, onay/ret deneyebilirsiniz.</Notice>}
@@ -78,8 +120,9 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
       {timeUp && <Notice kind="warn"><div className="flex flex-wrap items-center gap-2">⏰ <b>Karar süresi doldu.</b> {deciding.length - done.length} grup karar göndermedi.
         <Btn small kind="ghost" onClick={() => ctl('extend', 60)}>+1 dk ek süre</Btn><Btn small kind="ghost" onClick={() => ctl('extend', 180)}>+3 dk</Btn><Btn small onClick={() => ctl('close_stage')}>Aşamayı kapat</Btn></div></Notice>}
 
+      {show('kontrol') && <>
       <section className="overflow-hidden rounded-card border border-line bg-white shadow-card">
-        <div className="kz-band px-4 py-4 text-white sm:px-5">
+        <div className="kz-band kz-topo px-4 py-4 text-white sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 text-sm text-white/75">
@@ -136,7 +179,8 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
         </div>
       )}
 
-      <div className="grid grid-cols-1 [&>*]:min-w-0 gap-4 lg:grid-cols-2">
+      </>}
+      {show('kararlar') && <div className="grid grid-cols-1 [&>*]:min-w-0 gap-4 lg:grid-cols-2">
         <Card title="Alınan kararlar (bu aşama)">
           {!st ? <p className="text-sm text-slate-500">Aşama açılmadı.</p> : !deciding.length ? <p className="text-sm text-slate-500">Bu aşamada karar yok.</p> : (
             <div className="space-y-2">
@@ -180,24 +224,13 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
             </div>
           )}
         </Card>
+        {view === 'all' && <PuanDegisim />}
+      </div>}
+      {view === 'gosterge' && <PuanDegisim />}
+      {false && <div>
+      </div>}
 
-        <Card title="Puan değişimleri">
-          <div className="max-h-[420px] space-y-1.5 overflow-y-auto">
-            {stageEv.length === 0 && <p className="text-sm text-slate-500">Bu aşamada henüz değişim yok.</p>}
-            {stageEv.map((e: any) => (
-              <div key={e.seq} className="flex items-start justify-between gap-2 border-b pb-1.5 text-sm">
-                <div className="min-w-0">
-                  <div className="font-medium">{indLabel(e.metric)}</div>
-                  <div className="truncate text-xs text-slate-500" title={e.reason}>{e.role ? roleName(sc, e.role) + ' · ' : ''}{e.reason}</div>
-                </div>
-                <div className="flex-none text-right tabular-nums"><span className="text-slate-500">{Number(e.before_val)} → </span><b>{Number(e.after_val)}</b> <Delta v={Number(e.delta)} /></div>
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 [&>*]:min-w-0 gap-4 lg:grid-cols-3">
+      {show('gosterge') && <div className="grid grid-cols-1 [&>*]:min-w-0 gap-4 lg:grid-cols-3">
         <Card title="Ülke istikrarı"><Gauge value={scores.stability} initial={pub.initial_stability} /><div className="mt-3"><Indicators indicators={scores.indicators} /></div></Card>
         <Card title="Grup katkı puanları">
           <table className="w-full text-sm"><tbody>
@@ -219,14 +252,17 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
             <Btn small disabled={!adj.metric || !adj.delta || !adj.reason.trim() || busy} onClick={() => run(() => sb().rpc('admin_adjust_score', { p_session: sessionId, p_kind: adj.kind, p_role: adj.kind === 'group' ? adj.role : null, p_metric: adj.metric, p_delta: adj.delta, p_reason: adj.reason })).then(() => setAdj({ ...adj, delta: 0, reason: '' }))}>Uygula</Btn>
           </div>
         </Card>
-      </div>
+      </div>}
 
-      {sc.organization?.enabled && <OrgLivePanel sessionId={sessionId} sc={sc} />}
-      {sc.economy && <EconLiveCard sessionId={sessionId} />}
+      {show('org') && sc.organization?.enabled && <OrgLivePanel sessionId={sessionId} sc={sc} view={view === 'org' ? 'org' : 'all'} />}
+      {view === 'kararlar' && sc.organization?.enabled && <OrgLivePanel sessionId={sessionId} sc={sc} view="taslak" />}
+      {show('gosterge') && sc.economy && <EconLiveCard sessionId={sessionId} />}
+      {view === 'onay' && <OnayListesi />}
+      {view === 'onay' && sc.organization?.enabled && <OrgLivePanel sessionId={sessionId} sc={sc} view="taslak" />}
 
-      <FeedbackControl sessionId={sessionId} compact />
+      {view === 'all' && <FeedbackControl sessionId={sessionId} compact />}
 
-      <Card title="Tüm karar geçmişi">
+      {show('kararlar') && <Card title="Tüm karar geçmişi">
         {/* Telefon: her karar bir kart olarak; geniş ekran: tablo (aynı veri) */}
         <ul className="space-y-2 sm:hidden">
           {[...dec].reverse().map((x: any) => (
@@ -251,7 +287,7 @@ export default function LivePanel({ sessionId, testMode }: { sessionId: string; 
               </tr>))}</tbody>
           </table>
         </div>
-      </Card>
+      </Card>}
     </div>
   );
 }

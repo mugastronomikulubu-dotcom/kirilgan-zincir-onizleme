@@ -146,7 +146,6 @@ export default function Home() {
       {/* İşleyiş */}
       <section id="isleyis" className="mx-auto w-full max-w-6xl scroll-mt-6 px-4 py-16">
         <div className="relative overflow-hidden rounded-3xl bg-[#001430] p-6 text-white sm:p-10">
-          <Topo className="absolute inset-0 h-full w-full" opacity={0.1} />
           <div className="relative flex flex-wrap items-end justify-between gap-4">
             <div><div className="text-[12px] font-semibold uppercase tracking-[.16em] text-accent-200">İşleyiş</div><h2 className="mt-1 font-display text-4xl font-bold leading-tight">Krizden ortak karara</h2></div>
             <KzLogo variant="yatay" on="dark" className="hidden h-12 sm:block" />

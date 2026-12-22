@@ -780,8 +780,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
       </header>
 
       {isLeader ? (
-        <section className="kz-band relative -mx-3 overflow-hidden px-4 pb-4 pt-4 text-white sm:mx-0 sm:mt-3 sm:rounded-card sm:px-6">
-          <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 opacity-10"><circle cx="100" cy="100" r="80" fill="none" stroke="#1EB4C4" strokeWidth="14" /><circle cx="150" cy="150" r="46" fill="none" stroke="#FC4843" strokeWidth="10" /></svg>
+        <section className="kz-band kz-topo relative -mx-3 overflow-hidden px-4 pb-4 pt-4 text-white sm:mx-0 sm:mt-3 sm:rounded-card sm:px-6">
           <div className="relative">
             <div className="text-[11px] font-semibold uppercase tracking-[.14em] text-accent-200">{ps?.simulation_name}</div>
             <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">{names[role]} lider ekranı</h1>

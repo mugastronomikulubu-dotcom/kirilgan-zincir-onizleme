@@ -66,6 +66,8 @@ h1, h2, h3, .font-display { font-family: theme('fontFamily.display'); letter-spa
 /* Kurumsal şerit: logodaki turkuaz → lacivert → mercan geçişi */
 .kz-stripe { background: linear-gradient(90deg, rgb(var(--accent-500)) 0%, rgb(var(--brand-600)) 55%, rgb(var(--coral-500)) 100%); }
 /* Lacivert kurumsal zemin: negatif logoların zeminiyle birebir aynı (#001430), doku yok */
+/* İnce eş yükselti çizgileri: yalnızca logo bulunmayan koyu bantlarda kullanılır (negatif logo kutusu düz #001430 ister). */
+.kz-topo { background-image: url('/marka/topo.svg'); background-size: cover; background-position: center; }
 .kz-band { background-color: rgb(var(--brand-700)); }
 
 /* Zincir animasyonları: yalnızca transform/opacity/stroke-dashoffset (ucuz) */

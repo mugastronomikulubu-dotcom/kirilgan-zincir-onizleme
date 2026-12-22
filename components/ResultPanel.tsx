@@ -22,8 +22,7 @@ export default function ResultPanel({ s, org, names }: { s: any; org: any; names
   const R = 54, C = 2 * Math.PI * R;
   return (
     <section className="kz-fade space-y-5" aria-label="Simülasyon sonucu" data-testid="sonuc-paneli">
-      <div className="kz-band relative overflow-hidden rounded-[2rem] p-6 text-white lg:p-10">
-        <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none absolute -right-20 -top-20 h-96 w-96 opacity-10"><circle cx="100" cy="100" r="80" fill="none" stroke="#1EB4C4" strokeWidth="14" /><circle cx="150" cy="150" r="46" fill="none" stroke="#FC4843" strokeWidth="10" /></svg>
+      <div className="kz-band kz-topo relative overflow-hidden rounded-[2rem] p-6 text-white lg:p-10">
         <div className="relative grid items-center gap-8 lg:grid-cols-[auto_1fr_auto]">
           <div className="relative mx-auto h-56 w-56">
             <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
