@@ -156,7 +156,7 @@ export default function OrgLivePanel({ sessionId, sc, view = 'all' }: { sessionI
               return (
                 <li key={x.id} className={cls('rounded-lg border p-2', !x.enabled && 'bg-slate-50 opacity-70')}>
                   <div className="flex flex-wrap items-center gap-2">
-                    <b className="min-w-0 flex-1">{x.name}</b>
+                    <b className="basis-full leading-snug">{x.name}</b>
                     <span className="font-mono text-xs">{shownCode[x.id] ? x.code : '••••••'}</span>
                     <Btn small kind="light" onClick={() => setShownCode({ ...shownCode, [x.id]: !shownCode[x.id] })}>{shownCode[x.id] ? 'Gizle' : 'Göster'}</Btn>
                     <Btn small kind="light" disabled={!x.enabled} onClick={() => showQr(x.name, x.code)}>QR</Btn>
