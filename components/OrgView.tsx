@@ -792,7 +792,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
           <div className="flex min-w-0 items-center gap-2">
             <KzLogo priority className="h-8 flex-none md:h-9" />
             <ActorTag role={role} name={names[role]} className="max-w-[40vw] truncate sm:max-w-none" />
-            {isLeader && <span className="inline-flex flex-none items-center gap-1 rounded-full bg-coral-600 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white"><Icon name="lider" className="h-3.5 w-3.5" />Lider</span>}
+            {isLeader && <span className="inline-flex flex-none items-center gap-1 rounded-full bg-coral-600 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white"><Icon name="lider" className="h-3.5 w-3.5" /><span className="max-[379px]:sr-only">Lider</span></span>}
           </div>
           <div className="flex flex-none items-center gap-2">
             <button type="button" onClick={() => setWelcome(true)} className="hidden rounded-full px-3 py-1.5 text-sm font-semibold text-brand-600 ring-1 ring-brand-200 hover:bg-brand-50 sm:inline-flex">Rolüm</button>

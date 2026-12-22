@@ -49,7 +49,7 @@ export default function Home() {
     <main className="flex min-h-screen flex-col bg-canvas">
       {/* Açılış alanı */}
       <section className="relative isolate overflow-hidden bg-[#001430] text-white">
-        <Topo className="absolute inset-x-0 top-0 -z-10 h-[860px] w-full" />
+        <Topo className="absolute inset-x-0 top-0 -z-10 h-[1000px] w-full [mask-image:linear-gradient(#000_55%,transparent)]" />
 
         <header className="mx-auto max-w-6xl px-4 pt-4">
           <nav className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3 py-2 shadow-lift sm:px-5" aria-label="Ana menü">

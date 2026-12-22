@@ -178,7 +178,7 @@ export default function LivePanel({ sessionId, testMode, view = 'all' }: { sessi
       </div>
 
       {st && deciding.length > 0 && (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {ROLES.map((r) => {
             const active = curDec(r).find((x: any) => x.status !== 'void' && x.status !== 'rejected_revote');
             const needs = !!st.decisions?.[r];

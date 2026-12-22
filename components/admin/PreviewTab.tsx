@@ -48,9 +48,9 @@ export default function PreviewTab({ sc, simName }: { sc: Scenario; simName: str
     <div className="space-y-4">
       <Card>
         <div className="flex flex-wrap items-center gap-2">
-          <select className="rounded-lg border px-2 py-1.5 text-sm" value={si} onChange={(e) => setSi(Number(e.target.value))}>
+          <select aria-label="Önizlenecek aşama" className="min-h-[40px] min-w-0 max-w-full rounded-lg border px-2 py-1.5 text-sm" value={si} onChange={(e) => setSi(Number(e.target.value))}>
             <option value={-1}>Katılım sonrası bekleme ekranı</option>
-            {sc.stages.map((s, i) => <option key={s.key} value={i}>{i + 1}. {s.title}{s.type === 'intro' ? ' (başlangıç)' : s.type === 'final' ? ' (final)' : ''}</option>)}
+            {sc.stages.map((s, i) => <option key={s.key} value={i}>{i + 1}. {s.title}{s.type === 'intro' ? ' (başlangıç)' : s.type === 'final' ? ' (sonuç)' : ''}</option>)}
             <option value={-2}>Simülasyon sonu: değerlendirme formu</option>
           </select>
           <div className="flex rounded-lg border p-0.5 text-sm">
