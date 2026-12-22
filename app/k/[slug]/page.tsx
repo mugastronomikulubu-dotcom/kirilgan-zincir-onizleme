@@ -1,5 +1,5 @@
 'use client';
-import { use, useEffect, useState } from 'react';
+import { use, useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { sb } from '@/lib/supabase';
 import { userErr } from '@/lib/hatalar';
@@ -74,21 +74,23 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
   };
 
   if (info === undefined) return <main className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-muted"><ChainGraphic className="h-28 w-28" labels={false} /><span className="text-sm">Yükleniyor…</span></main>;
-  if (!info) return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
-      <KzLogo priority className="mx-auto h-16" />
-      <Notice kind="warn">Bu bağlantı için şu anda yayında bir simülasyon yok. Lütfen yöneticiye danışın.</Notice>
+  // Bilgi durumları (yayında simülasyon yok / simülasyon bitti) giriş ekranıyla aynı lacivert sahnede gösterilir.
+  const durum = (baslik: string | null, metin: ReactNode, kind: 'warn' | 'info') => (
+    <main className="flex min-h-screen flex-col bg-brand-700 text-white">
+      <div className="kz-stripe h-1" />
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col px-5 py-8 sm:py-12">
+        <KzLogo priority on="dark" className="h-12 w-auto self-start sm:h-14" />
+        <GirisSahnesi etiket={false} className="mx-auto mt-8 w-full max-w-md opacity-80" />
+        {baslik && <h1 className="mt-6 font-display text-3xl font-bold leading-tight">{baslik}</h1>}
+        <div className="mt-4 rounded-[20px] bg-white p-5 text-ink shadow-lift"><Notice kind={kind}>{metin}</Notice></div>
+      </div>
+      <footer className="border-t border-line bg-white px-5 py-5"><PartnerStrip maxWidth={380} className="mx-auto" /></footer>
     </main>
   );
+  if (!info) return durum(null, 'Bu bağlantı için şu anda yayında bir simülasyon yok. Bağlantıyı ya da QR kodunu kontrol edin; sorun sürerse görevliye başvurun.', 'warn');
   // Bitmiş oturum: yeni katılım alınmaz. Daha önce katılmış kişi (kayıtlı anahtarı geçerliyse) yukarıda
   // kendi ekranına yönlendirilir ve rapor ile geri bildirime erişmeye devam eder.
-  if (info.finished) return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
-      <KzLogo priority className="mx-auto h-16" />
-      <h1 className="text-center text-xl font-bold">{info.simulation_name}</h1>
-      <Notice kind="info">Bu simülasyon sona erdi; yeni katılım alınmıyor. Simülasyona bu cihazdan katıldıysanız sonuçlar ve değerlendirme formu için sayfa sizi otomatik olarak kendi ekranınıza yönlendirir.</Notice>
-    </main>
-  );
+  if (info.finished) return durum(info.simulation_name, 'Bu simülasyon sona erdi; yeni katılım alınmıyor. Simülasyona bu cihazdan katıldıysanız sonuçlar ve değerlendirme formu için sayfa sizi otomatik olarak kendi ekranınıza yönlendirir.', 'info');
 
   const grupForm = (
     <div className="space-y-4">
