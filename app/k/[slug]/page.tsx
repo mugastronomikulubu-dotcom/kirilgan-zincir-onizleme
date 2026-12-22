@@ -8,7 +8,6 @@ import { Btn, Notice, cls, inputCls } from '@/components/ui';
 import { KzLogo, PartnerStrip } from '@/components/Brand';
 import { ActorMark, ChainGraphic, Icon } from '@/components/kimlik';
 import { GirisSahnesi } from '@/components/GirisSahnesi';
-import { CanliZincir } from '@/components/CanliZincir';
 import { TANIM } from '@/lib/metinler';
 
 const ORG_KEY = 'kz_org_token_';
@@ -157,43 +156,32 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
   );
 
   return (
-    <main className="relative isolate flex min-h-screen flex-col bg-[#001430] text-white">
+    <main className="flex min-h-screen flex-col bg-canvas">
       <div className="kz-stripe h-1" />
-      <div className="relative isolate flex flex-1 flex-col">
-      {/* Canlı zincir sahnesi: masaüstünde tüm sayfanın arkasında, mobilde üst bölümde */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[86svh] lg:inset-0 lg:h-auto">
-        <div className="kz-topo absolute inset-0 opacity-50" style={{ WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, transparent 110px, #000 260px)', maskImage: 'linear-gradient(to bottom, transparent 0, transparent 110px, #000 260px)' }} />
-        <CanliZincir className="absolute inset-0 h-full w-full" ayar={{ zincirY: 0.74, x0: 0.12, x1: 0.5 }} mobilAyar={{ zincirY: 0.575, x0: 0.17, x1: 0.83 }} />
-        <div className="absolute inset-x-0 top-0 h-[46%] bg-gradient-to-b from-[#001430] via-[#001430]/85 to-transparent lg:w-[62%]" />
-      </div>
-
-      <div className="relative mx-auto flex w-full max-w-[1320px] flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-12 lg:px-10 xl:px-14">
-        {/* Sahne metni */}
-        <section className="flex min-h-[60svh] flex-col px-5 pt-5 sm:px-10 sm:pt-8 lg:min-h-0 lg:px-0 lg:pb-10">
-          {/* Negatif logo yalnızca düz #001430 yüzeyde: doku ve perde logonun altına girmez. */}
+      <div className="relative flex-1 bg-brand-700 text-white lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(400px,460px)]">
+        {/* Doku logonun altına girmez: negatif logo dosyası saydam değil, düz #001430 yüzey ister. */}
+        <div aria-hidden className="kz-topo pointer-events-none absolute inset-0 opacity-60" style={{ WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, transparent 110px, #000 240px)', maskImage: 'linear-gradient(to bottom, transparent 0, transparent 110px, #000 240px)' }} />
+        {/* Sahne */}
+        <section className="relative flex flex-col px-5 pb-28 pt-5 sm:px-10 sm:pt-8 lg:min-h-[calc(100vh-4px)] lg:pb-10 lg:pl-14 lg:pr-8 xl:pl-20">
           <div className="kz-rise self-start"><KzLogo priority on="dark" className="h-12 w-auto sm:h-14" /></div>
-          <div className="mt-8 max-w-2xl lg:mt-16">
-            <p className="kz-rise inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[.06] px-3.5 py-1 text-[13px] font-semibold text-accent-200 backdrop-blur" style={{ animationDelay: '.08s' }}>
-              <span className="relative flex h-2 w-2"><span className="kz-ping absolute inset-0 rounded-full bg-leaf-500" style={{ animationDuration: '2.4s' }} /><span className="relative h-2 w-2 rounded-full bg-leaf-500" /></span>
-              {TANIM[0].toLocaleUpperCase('tr-TR') + TANIM.slice(1)}
-            </p>
-            <h1 className="kz-rise mt-4 font-display text-[clamp(2.4rem,5.6vw,4.6rem)] font-bold leading-[.98]" style={{ animationDelay: '.16s' }}>{info.simulation_name}</h1>
-            <p className="kz-rise mt-4 max-w-xl text-[16px] leading-relaxed text-white/80 sm:text-[17px]" style={{ animationDelay: '.26s' }}>Katılım kartınızdaki kodla girin. Ekranınız ana aktörünüze ve alt sektörünüze göre açılır; her krizde ne yapmanız gerektiği orada yazar.</p>
+          <div className="mt-8 max-w-2xl lg:mt-14">
+            <p className="kz-rise text-sm font-semibold text-accent-200" style={{ animationDelay: '.08s' }}>{TANIM[0].toLocaleUpperCase('tr-TR') + TANIM.slice(1)}</p>
+            <h1 className="kz-rise mt-2 font-display text-[34px] font-bold leading-[1.05] sm:text-5xl xl:text-[56px]" style={{ animationDelay: '.16s' }}>{info.simulation_name}</h1>
+            <p className="kz-rise mt-3 max-w-xl text-[15px] leading-relaxed text-white/75 sm:text-base" style={{ animationDelay: '.26s' }}>Katılım kartınızdaki kodla girin. Ekranınız ana aktörünüze ve alt sektörünüze göre açılır; her krizde ne yapmanız gerektiği orada yazar.</p>
           </div>
+          <GirisSahnesi olcek={2} className="mx-auto mt-6 w-full sm:hidden" />
+          <GirisSahnesi className="mx-auto mt-10 hidden w-full max-w-[760px] sm:block lg:mt-auto" />
         </section>
-
-        {/* Giriş kartı: sahnenin üzerinde yüzer */}
-        <section aria-labelledby="giris-baslik" className="relative z-10 px-3 pb-8 sm:px-10 lg:flex lg:flex-col lg:justify-center lg:px-0 lg:py-10">
-          <div className="kz-rise mx-auto w-full max-w-md rounded-[32px] bg-white p-6 text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,.55)] ring-1 ring-white/10 sm:p-8 lg:max-w-none" style={{ animationDelay: '.35s' }}>
+        {/* Giriş paneli */}
+        <section aria-labelledby="giris-baslik" className="relative -mt-20 px-3 pb-6 sm:px-10 lg:m-0 lg:flex lg:flex-col lg:justify-center lg:bg-white lg:px-10 lg:py-10 lg:text-ink">
+          <div className="kz-rise mx-auto w-full max-w-md rounded-[20px] bg-white p-5 text-ink shadow-lift ring-1 ring-black/5 sm:p-7 lg:rounded-none lg:p-0 lg:shadow-none lg:ring-0" style={{ animationDelay: '.35s' }}>
             <div className="flex items-center gap-3">
-              {/* Önceki sürümdeki hareketli zincir amblemi (nabız, akış, kırılgan halka) */}
+              {/* Önceki sürümdeki hareketli zincir amblemi (nabız, akış, kırılgan halka) panel başlığına geri geldi. */}
               <ChainGraphic labels={false} className="h-[72px] w-[72px] flex-none sm:h-20 sm:w-20" />
-              <div>
-                <h2 id="giris-baslik" className="font-display text-[30px] font-bold leading-tight">Simülasyona katılın</h2>
-                <p className="text-sm text-muted">{mode === 'kod' ? 'Alt sektör ya da lider kodunuzla girin.' : 'Grup kartı dağıtıldıysa rolünüzü seçip grup kodunuzu yazın.'}</p>
-              </div>
+              <h2 id="giris-baslik" className="font-display text-[28px] font-bold leading-tight">Simülasyona katılın</h2>
             </div>
-            <div className="mt-6">{mode === 'kod' ? kodForm : grupForm}</div>
+            <p className="mt-1 text-sm text-muted">{mode === 'kod' ? 'Alt sektör ya da lider kodunuzla girin.' : 'Grup kartı dağıtıldıysa rolünüzü seçip grup kodunuzu yazın.'}</p>
+            <div className="mt-5">{mode === 'kod' ? kodForm : grupForm}</div>
             <div className="mt-5 border-t border-line pt-4 text-sm">
               <button type="button" onClick={() => { setMode(mode === 'kod' ? 'grup' : 'kod'); setErr(''); }} className="font-semibold text-brand-600 underline underline-offset-4 hover:text-brand-700">
                 {mode === 'kod' ? 'Kartınızda grup kodu mu var? Rol ve grup koduyla katılın' : 'Alt sektör ya da lider koduyla katılın'}
@@ -203,8 +191,7 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
           </div>
         </section>
       </div>
-      </div>
-      <footer className="relative border-t border-line bg-white px-5 py-5"><PartnerStrip maxWidth={380} className="mx-auto" /></footer>
+      <footer className="border-t border-line bg-white px-5 py-5"><PartnerStrip maxWidth={380} className="mx-auto" /></footer>
     </main>
   );
 }

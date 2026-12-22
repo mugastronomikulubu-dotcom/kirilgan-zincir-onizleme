@@ -151,16 +151,3 @@ h1, h2, h3, .font-display { font-family: theme('fontFamily.display'); letter-spa
   .kz-halo { opacity: 0; }
   .kz-smil { display: none; }
 }
-
-/* ---- Açılış: kaydırınca belirme, süre çizgisi, yavaş yüzen yüzeyler ---- */
-.kz-belir { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); }
-.kz-belir-on { opacity: 1; transform: none; }
-@keyframes kz-dol { from { width: 0; } to { width: 100%; } }
-@keyframes kz-suzul { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-.kz-suzul { animation: kz-suzul 6s ease-in-out infinite; }
-@keyframes kz-kaydir { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.kz-kaydir { animation: kz-kaydir 40s linear infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .kz-belir { opacity: 1; transform: none; transition: none; }
-  .kz-suzul, .kz-kaydir { animation: none !important; }
-}
