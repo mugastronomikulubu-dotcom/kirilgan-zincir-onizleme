@@ -119,7 +119,7 @@ function ResourceRow({ r, base, users, names, mine }: { r: any; base?: any; user
         <span className={cls('mt-0.5 flex h-8 w-8 flex-none items-center justify-center rounded-lg', short ? 'bg-coral-100 text-coral-700' : 'bg-leaf-50 text-leaf-700')}><Icon name={(g?.icon || 'katman') as IconName} className="h-[18px] w-[18px]" /></span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1"><b className="leading-tight">{r.label}</b>{short ? (mild ? <Pill tone="amber" icon="uyari">Küçük açık</Pill> : <Pill tone="red" icon="uyari">Açık</Pill>) : <Pill tone="green" icon="oy">Yeterli</Pill>}{mine && <span className="text-[11px] font-semibold text-accent-700">aktörünüzün izlediği</span>}</span>
-          <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-100" role="meter" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${r.label}: ihtiyacın yüzde ${pct}'i karşılanıyor`}><span className={cls('block h-full rounded-full', short && !mild ? 'bg-coral-500' : short ? 'bg-amber-500' : 'bg-leaf-500')} style={{ width: `${pct}%` }} /></span>
+          <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-100" role="meter" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${r.label}: ihtiyacın yüzde ${pct}'i karşılanıyor`}><span className={cls('kz-grow block h-full rounded-full', short && !mild ? 'bg-coral-500' : short ? 'bg-amber-500' : 'bg-leaf-500')} style={{ width: `${pct}%` }} /></span>
           <span className="mt-1 block text-[13px] text-slate-700">{rel}</span>
         </span>
         <Icon name="ok" className="mt-1 h-4 w-4 flex-none rotate-90 text-muted transition group-open:-rotate-90" />

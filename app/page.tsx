@@ -4,6 +4,7 @@ import { KzLogo, PartnerStrip } from '@/components/Brand';
 import { Icon, ActorMark, type IconName } from '@/components/kimlik';
 import EventCodeForm from '@/components/EventCodeForm';
 import { Topo, Network } from '@/components/Topo';
+import Landscape from '@/components/Landscape';
 
 // Açılış sayfası. Logo kuralı: renkli logo yalnızca beyaz zeminde, negatif logo yalnızca #001430 zeminde.
 // Kapsam: çıkış noktası gıda sistemi; ancak simülasyon enerji, su, tarım, lojistik, ekonomi, kamu politikası ve
@@ -48,27 +49,33 @@ export default function Home() {
               <a href="#kapsam" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 md:inline-flex">Kapsam</a>
               <a href="#aktorler" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 md:inline-flex">Aktörler</a>
               <a href="#isleyis" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 md:inline-flex">İşleyiş</a>
-              <Link href="/yonetici" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"><Icon name="kalkan" className="h-4 w-4" />Yönetici</Link>
+              <Link href="/yonetici" className="kz-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"><Icon name="kalkan" className="h-4 w-4" />Yönetici</Link>
             </div>
           </nav>
         </header>
 
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-5 pb-10 pt-12 md:pb-14 md:pt-16 lg:grid-cols-[1.15fr_1fr]">
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold uppercase tracking-[.18em] text-accent-200">Kırılgan Zincir</p>
-            <h1 className="mt-4 font-display text-[clamp(2.4rem,6.4vw,4.6rem)] font-bold leading-[1.02] tracking-tight">
+            <p className="kz-rise text-[13px] font-semibold uppercase tracking-[.18em] text-accent-200">Kırılgan Zincir</p>
+            <h1 style={{ animationDelay: '.08s' }} className="kz-rise mt-4 font-display text-[clamp(2.4rem,6.4vw,4.6rem)] font-bold leading-[1.02] tracking-tight">
               {SLOGAN ?? 'Gıda, iklim ve ortak karar simülasyonu'}
             </h1>
-            <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-white/80">
+            <p className="kz-rise mt-5 max-w-xl text-[17px] leading-relaxed text-white/80" style={{ animationDelay: '.16s' }}>
               <b className="text-white">Kırılgan Zincir</b>, iklim kaynaklı krizlerde gıda sistemini ayakta tutan bağlantıları görünür kılan bir ortak karar simülasyonudur. Enerji, su, tarım, lojistik, ekonomi ve kamu politikaları aynı zincirin halkalarıdır; beş aktör beş kriz boyunca birlikte karar verir ve her kararın zincirleme etkisini anında görür.
             </p>
-            <ul className="mt-5 flex flex-wrap gap-2" aria-label="Simülasyonun ele aldığı alanlar">{['Gıda', 'Enerji', 'Su', 'Tarım', 'Lojistik', 'Ekonomi', 'Toplum'].map((t) => <li key={t} className="rounded-full border border-white/20 px-3 py-1 text-xs font-semibold text-white/80">{t}</li>)}</ul>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a href="#katil" className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-accent-500 px-6 font-semibold text-brand-800 hover:bg-accent-200"><Icon name="qr" />Katılımcı girişi</a>
-              <Link href="/yonetici" className="inline-flex min-h-[52px] items-center gap-2 rounded-xl px-6 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10"><Icon name="kalkan" />Yönetici girişi</Link>
+            <ul className="kz-rise mt-5 flex flex-wrap gap-2" style={{ animationDelay: '.22s' }} aria-label="Simülasyonun ele aldığı alanlar">{['Gıda', 'Enerji', 'Su', 'Tarım', 'Lojistik', 'Ekonomi', 'Toplum'].map((t) => <li key={t} className="rounded-full border border-white/20 px-3 py-1 text-xs font-semibold text-white/80">{t}</li>)}</ul>
+            <div className="kz-rise mt-7 flex flex-wrap gap-3" style={{ animationDelay: '.28s' }}>
+              <a href="#katil" className="kz-press inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-accent-500 px-6 font-semibold text-brand-800 hover:bg-accent-200"><Icon name="qr" />Katılımcı girişi</a>
+              <Link href="/yonetici" className="kz-press inline-flex min-h-[52px] items-center gap-2 rounded-xl px-6 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10"><Icon name="kalkan" />Yönetici girişi</Link>
             </div>
           </div>
           <div className="mx-auto w-full max-w-[440px]"><Network className="h-auto w-full" /></div>
+        </div>
+
+        {/* Önceki sürümdeki hareketli zincir manzarası (rüzgâr türbinleri, nehir akışı, kamyon, buhar, düğümler) geri geldi */}
+        <div className="relative h-[240px] w-full overflow-hidden sm:h-[340px] lg:h-[440px]" aria-hidden={false}>
+          <Landscape className="absolute inset-0 h-full w-full" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#001430] to-transparent" />
         </div>
 
         {/* Aşama şeridi */}

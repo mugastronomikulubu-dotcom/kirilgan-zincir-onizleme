@@ -124,10 +124,20 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
 
   const kodForm = (
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (ocode.trim().length >= 5 && !busy) joinByCode(); }}>
-      <ol className="grid grid-cols-3 gap-2 text-[13px] leading-snug text-slate-600" aria-label="Katılım adımları">
-        {['Kartınızdaki kodu yazın', 'Adınızı ekleyin', 'Ekranınız açılır'].map((t, i) => (
-          <li key={t} className="flex flex-col gap-1.5 border-t-2 border-brand-600 pt-2 first:border-accent-500 last:border-line"><span className="font-display text-lg font-bold leading-none text-brand-600">{i + 1}</span>{t}</li>
-        ))}
+      <ol className="grid grid-cols-3 gap-2 text-[13px] leading-snug" aria-label="Katılım adımları">
+        {['Kartınızdaki kodu yazın', 'Adınızı ekleyin', 'Ekranınız açılır'].map((t, i) => {
+          // Yazdıkça ilerleyen adım göstergesi: tamamlanan adımın çizgisi dolar, sıradaki adım vurgulanır.
+          const adim = ocode.trim().length < 5 ? 0 : name.trim() ? 2 : 1;
+          const durum = i < adim ? 'bitti' : i === adim ? 'sirada' : 'bekliyor';
+          return (
+            <li key={t} aria-current={durum === 'sirada' ? 'step' : undefined} className={cls('relative flex flex-col gap-1.5 pt-2.5 transition-colors duration-500', durum === 'bekliyor' ? 'text-slate-400' : 'text-slate-700')}>
+              <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] overflow-hidden rounded-full bg-line">
+                <span className={cls('block h-full origin-left rounded-full transition-transform duration-700 ease-out', durum === 'bitti' ? 'scale-x-100 bg-leaf-500' : durum === 'sirada' ? 'scale-x-100 bg-accent-500' : 'scale-x-0 bg-accent-500')} />
+              </span>
+              <span className={cls('font-display text-lg font-bold leading-none transition-colors duration-500', durum === 'bitti' ? 'text-leaf-600' : durum === 'sirada' ? 'text-brand-600' : 'text-slate-400')}>{durum === 'bitti' ? '✓' : i + 1}</span>{t}
+            </li>
+          );
+        })}
       </ol>
       <div>
         <label htmlFor="giris-kodu" className="mb-1 block text-sm font-semibold text-ink">Giriş kodu</label>
@@ -153,19 +163,23 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
         <div aria-hidden className="kz-topo pointer-events-none absolute inset-0 opacity-60" style={{ WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, transparent 110px, #000 240px)', maskImage: 'linear-gradient(to bottom, transparent 0, transparent 110px, #000 240px)' }} />
         {/* Sahne */}
         <section className="relative flex flex-col px-5 pb-28 pt-5 sm:px-10 sm:pt-8 lg:min-h-[calc(100vh-4px)] lg:pb-10 lg:pl-14 lg:pr-8 xl:pl-20">
-          <KzLogo priority on="dark" className="h-12 w-auto self-start sm:h-14" />
+          <div className="kz-rise self-start"><KzLogo priority on="dark" className="h-12 w-auto sm:h-14" /></div>
           <div className="mt-8 max-w-2xl lg:mt-14">
-            <p className="text-sm font-semibold text-accent-200">{TANIM[0].toLocaleUpperCase('tr-TR') + TANIM.slice(1)}</p>
-            <h1 className="mt-2 font-display text-[34px] font-bold leading-[1.05] sm:text-5xl xl:text-[56px]">{info.simulation_name}</h1>
-            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/75 sm:text-base">Katılım kartınızdaki kodla girin. Ekranınız ana aktörünüze ve alt sektörünüze göre açılır; her krizde ne yapmanız gerektiği orada yazar.</p>
+            <p className="kz-rise text-sm font-semibold text-accent-200" style={{ animationDelay: '.08s' }}>{TANIM[0].toLocaleUpperCase('tr-TR') + TANIM.slice(1)}</p>
+            <h1 className="kz-rise mt-2 font-display text-[34px] font-bold leading-[1.05] sm:text-5xl xl:text-[56px]" style={{ animationDelay: '.16s' }}>{info.simulation_name}</h1>
+            <p className="kz-rise mt-3 max-w-xl text-[15px] leading-relaxed text-white/75 sm:text-base" style={{ animationDelay: '.26s' }}>Katılım kartınızdaki kodla girin. Ekranınız ana aktörünüze ve alt sektörünüze göre açılır; her krizde ne yapmanız gerektiği orada yazar.</p>
           </div>
           <GirisSahnesi olcek={2} className="mx-auto mt-6 w-full sm:hidden" />
           <GirisSahnesi className="mx-auto mt-10 hidden w-full max-w-[760px] sm:block lg:mt-auto" />
         </section>
         {/* Giriş paneli */}
         <section aria-labelledby="giris-baslik" className="relative -mt-20 px-3 pb-6 sm:px-10 lg:m-0 lg:flex lg:flex-col lg:justify-center lg:bg-white lg:px-10 lg:py-10 lg:text-ink">
-          <div className="mx-auto w-full max-w-md rounded-[20px] bg-white p-5 text-ink shadow-lift ring-1 ring-black/5 sm:p-7 lg:rounded-none lg:p-0 lg:shadow-none lg:ring-0">
-            <h2 id="giris-baslik" className="font-display text-[28px] font-bold leading-tight">Simülasyona katılın</h2>
+          <div className="kz-rise mx-auto w-full max-w-md rounded-[20px] bg-white p-5 text-ink shadow-lift ring-1 ring-black/5 sm:p-7 lg:rounded-none lg:p-0 lg:shadow-none lg:ring-0" style={{ animationDelay: '.35s' }}>
+            <div className="flex items-center gap-3">
+              {/* Önceki sürümdeki hareketli zincir amblemi (nabız, akış, kırılgan halka) panel başlığına geri geldi. */}
+              <ChainGraphic labels={false} className="h-[72px] w-[72px] flex-none sm:h-20 sm:w-20" />
+              <h2 id="giris-baslik" className="font-display text-[28px] font-bold leading-tight">Simülasyona katılın</h2>
+            </div>
             <p className="mt-1 text-sm text-muted">{mode === 'kod' ? 'Alt sektör ya da lider kodunuzla girin.' : 'Grup kartı dağıtıldıysa rolünüzü seçip grup kodunuzu yazın.'}</p>
             <div className="mt-5">{mode === 'kod' ? kodForm : grupForm}</div>
             <div className="mt-5 border-t border-line pt-4 text-sm">

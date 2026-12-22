@@ -122,7 +122,32 @@ h1, h2, h3, .font-display { font-family: theme('fontFamily.display'); letter-spa
   section { break-inside: avoid; }
 }
 
-/* Katılım ekranı: kırılgan halkadaki çatlak çizgisi yavaşça akar (dikkat çekmek için tek hareket). */
+/* ---- Zincir sahnesi (katılım ekranı ve açılış): giriş hareketleri + sürekli, yumuşak döngüler ----
+   SVG içinde transform alan her öğe transform-box: fill-box ile kendi merkezinden döner/ölçeklenir.
+   Hepsi "hareketi azalt" tercihinde durur; SMIL parçacıkları bileşen tarafından hiç çizilmez. */
 @keyframes kz-catlak { to { stroke-dashoffset: -64; } }
+@keyframes kz-ciz { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes kz-halka-in { 0% { opacity: 0; transform: translateY(18px) scale(.82); } 60% { opacity: 1; transform: translateY(-3px) scale(1.04); } 100% { opacity: 1; transform: none; } }
+@keyframes kz-sway { 0% { transform: translateY(-4px); } 100% { transform: translateY(6px); } }
+@keyframes kz-gerilme { 0%, 100% { transform: rotate(-1.4deg) scaleX(1); } 50% { transform: rotate(1.2deg) scaleX(1.025); } }
+@keyframes kz-halo { 0% { opacity: 0; transform: scale(.94); } 20% { opacity: .55; } 100% { opacity: 0; transform: scale(1.28); } }
+@keyframes kz-akis { to { stroke-dashoffset: -60; } }
+@keyframes kz-nefes { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@keyframes kz-yuksel { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes kz-isik { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 .kz-catlak { animation: kz-catlak 6s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .kz-catlak { animation: none; } }
+.kz-ciz { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kz-ciz 1.4s cubic-bezier(.65,0,.35,1) forwards; }
+.kz-halka-in { transform-box: fill-box; transform-origin: center; animation: kz-halka-in .9s cubic-bezier(.2,.8,.2,1) both; }
+.kz-sway { animation: kz-sway 7s ease-in-out infinite alternate; }
+.kz-gerilme { transform-box: fill-box; transform-origin: center; animation: kz-gerilme 4.2s ease-in-out infinite; }
+.kz-halo { transform-box: fill-box; transform-origin: center; animation: kz-halo 3.6s cubic-bezier(.2,.6,.3,1) infinite; }
+.kz-akis { animation: kz-akis 2.2s linear infinite; }
+.kz-nefes { transform-box: fill-box; transform-origin: center; animation: kz-nefes 5s ease-in-out infinite; }
+.kz-yuksel { animation: kz-yuksel .8s cubic-bezier(.2,.8,.2,1) both; }
+.kz-isik { animation: kz-isik 4.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .kz-catlak, .kz-ciz, .kz-halka-in, .kz-sway, .kz-gerilme, .kz-halo, .kz-akis, .kz-nefes, .kz-yuksel, .kz-isik { animation: none !important; }
+  .kz-ciz { stroke-dashoffset: 0; }
+  .kz-halo { opacity: 0; }
+  .kz-smil { display: none; }
+}

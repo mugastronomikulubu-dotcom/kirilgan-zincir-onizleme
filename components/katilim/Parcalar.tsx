@@ -61,12 +61,14 @@ export function StepTrack({ steps, onPick, className }: { steps: Step[]; onPick?
         const done = s.state === 'done', cur = s.state === 'current' || s.state === 'wait';
         return (
           <li key={s.key} className="relative flex min-w-0 flex-1 flex-col items-center text-center">
-            {i > 0 && <span aria-hidden className={cls('absolute right-1/2 top-[15px] h-0.5 w-full', done || cur ? 'bg-leaf-500' : 'bg-line')} />}
+            {i > 0 && <span aria-hidden className="absolute right-1/2 top-[15px] h-0.5 w-full bg-line"><span className={cls('block h-full', done || cur ? 'kz-grow bg-leaf-500' : 'bg-transparent')} style={{ animationDelay: `${i * 0.12}s` }} /></span>}
             <button type="button" disabled={!onPick} onClick={() => onPick?.(s.key)} aria-current={cur ? 'step' : undefined}
               className={cls('relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition',
                 done ? 'bg-leaf-500 text-white' : cur ? 'bg-brand-600 text-white ring-4 ring-accent-100' : 'border-2 border-line bg-white text-muted',
                 onPick && 'kz-press')}>
-                            <span className="relative">{done ? <Icon name="oy" className="h-4 w-4" /> : s.state === 'wait' ? <Icon name="saat" className="h-4 w-4" /> : i + 1}</span>
+              {/* önceki sürümdeki nabız geri geldi; daha yumuşak ve yavaş, yalnızca sıradaki adımda */}
+              {cur && s.state === 'current' && <span aria-hidden className="kz-ping absolute inset-0 rounded-full bg-accent-500/70" style={{ animationDuration: '2.2s' }} />}
+              <span className="relative">{done ? <Icon name="oy" className="h-4 w-4" /> : s.state === 'wait' ? <Icon name="saat" className="h-4 w-4" /> : i + 1}</span>
             </button>
             <span className={cls('mt-1.5 px-0.5 text-[11px] font-semibold leading-tight sm:text-xs', cur ? 'text-ink' : done ? 'text-leaf-700' : 'text-muted')}>{s.label}</span>
             {s.optional && <span className="text-[10px] text-muted">isteğe bağlı</span>}

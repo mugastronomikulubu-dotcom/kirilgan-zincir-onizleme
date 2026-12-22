@@ -44,25 +44,36 @@ export function Network({ className }: { className?: string }) {
   const p = (a: number, r: number) => [C + Math.cos((a * Math.PI) / 180) * r, C + Math.sin((a * Math.PI) / 180) * r];
   return (
     <svg viewBox="-40 -10 600 540" className={className} role="img" aria-label="Beş aktör (Üretici, Tedarikçi, Gıda İşletmesi, Tüketici, Kamu) bir zincirle birbirine bağlı; çevrelerinde enerji, su, tarım, lojistik, ekonomi ve toplum sistemleri. Tedarikçi ile işletme arasındaki halka kırılgan.">
-      <circle cx={C} cy={C} r={R2} fill="none" stroke="rgba(255,255,255,.14)" strokeDasharray="2 6" />
+      {/* dış sistem çemberi ağır ağır döner; alan noktaları sırayla parlar */}
+      <circle cx={C} cy={C} r={R2} fill="none" stroke="rgba(255,255,255,.14)" strokeDasharray="2 6" className="kz-spin" style={{ animationDuration: '90s' }} />
       {DOMAINS.map((d, i) => {
         const a = -60 + i * 60; const [x, y] = p(a, R2);
-        return <g key={d}><circle cx={x} cy={y} r="4" fill="#1EB4C4" /><text x={x} y={y + (y > C ? 22 : -12)} textAnchor="middle" fontSize="13" fontWeight="600" fill="rgba(255,255,255,.72)" letterSpacing="1.2" fontFamily="Inter, sans-serif">{d.toLocaleUpperCase('tr-TR')}</text></g>;
+        return <g key={d} className="kz-yuksel" style={{ animationDelay: `${0.6 + i * 0.1}s` }}><circle cx={x} cy={y} r="4" fill="#1EB4C4" className="kz-isik" style={{ animationDelay: `${-i * 0.8}s` }} /><text x={x} y={y + (y > C ? 22 : -12)} textAnchor="middle" fontSize="13" fontWeight="600" fill="rgba(255,255,255,.72)" letterSpacing="1.2" fontFamily="Inter, sans-serif">{d.toLocaleUpperCase('tr-TR')}</text></g>;
       })}
       {NODES.map((n, i) => {
         const m = NODES[(i + 1) % NODES.length];
         const [x1, y1] = p(n.a, R), [x2, y2] = p(m.a, R);
         const fragile = n.r === 'tedarikci';
-        return <line key={n.r} x1={x1} y1={y1} x2={x2} y2={y2} stroke={fragile ? '#FC4843' : 'rgba(255,255,255,.55)'} strokeWidth={fragile ? 2.5 : 1.5} strokeDasharray={fragile ? '6 6' : undefined} />;
+        // halkalar çizilerek belirir; sağlam halkalarda akış, kırılgan halkada titreşen çatlak
+        return (
+          <g key={n.r}>
+            <line x1={x1} y1={y1} x2={x2} y2={y2} pathLength={1} className={fragile ? undefined : 'kz-ciz'} style={{ animationDelay: `${0.3 + i * 0.12}s` }} stroke={fragile ? '#FC4843' : 'rgba(255,255,255,.55)'} strokeWidth={fragile ? 2.5 : 1.5} />
+            {fragile ? <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#FC4843" strokeWidth="3" strokeDasharray="6 6" className="kz-crack" />
+              : <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1EB4C4" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 14" className="kz-flow" style={{ animationDelay: `${-i * 0.5}s` }} />}
+          </g>
+        );
       })}
-      {NODES.map((n) => { const [x1, y1] = p(n.a, R); return <line key={'s' + n.r} x1={x1} y1={y1} x2={C} y2={C} stroke="rgba(255,255,255,.14)" strokeWidth="1" />; })}
+      {/* her aktörden ortak karara akan katkı */}
+      {NODES.map((n, i) => { const [x1, y1] = p(n.a, R); return <g key={'s' + n.r}><line x1={x1} y1={y1} x2={C} y2={C} stroke="rgba(255,255,255,.14)" strokeWidth="1" /><line x1={x1} y1={y1} x2={C} y2={C} stroke="rgba(150,220,228,.55)" strokeWidth="1.5" strokeDasharray="3 9" className="kz-flow" style={{ animationDuration: '3.2s', animationDelay: `${-i * 0.6}s` }} /></g>; })}
+      <circle cx={C} cy={C} r="54" fill="none" stroke="#1EB4C4" strokeWidth="2" className="kz-halo" style={{ animationDuration: '3.2s' }} />
       <circle cx={C} cy={C} r="54" fill="#083359" stroke="rgba(30,180,196,.6)" />
       <text x={C} y={C - 4} textAnchor="middle" fontSize="15" fontWeight="700" fill="#fff" fontFamily="Barlow Semi Condensed, sans-serif" letterSpacing="1">ORTAK</text>
       <text x={C} y={C + 15} textAnchor="middle" fontSize="15" fontWeight="700" fill="#fff" fontFamily="Barlow Semi Condensed, sans-serif" letterSpacing="1">KARAR</text>
-      {NODES.map((n) => {
+      {NODES.map((n, i) => {
         const [x, y] = p(n.a, R);
         return (
-          <g key={n.r}>
+          <g key={n.r} className="kz-halka-in" style={{ animationDelay: `${0.2 + i * 0.12}s` }}>
+            <circle cx={x} cy={y} r="22" fill="none" stroke={n.c} strokeWidth="3" className="kz-halo" style={{ animationDelay: `${1 + i * 0.7}s` }} />
             <circle cx={x} cy={y} r="22" fill={n.c} stroke="#001430" strokeWidth="4" />
             <circle cx={x} cy={y} r="8" fill="#fff" />
             <text x={x} y={y + (y >= C - 5 ? 42 : -32)} textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff" fontFamily="Barlow Semi Condensed, sans-serif">{n.l}</text>
