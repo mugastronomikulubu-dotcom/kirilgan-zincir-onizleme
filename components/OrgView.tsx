@@ -394,11 +394,16 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
     </Panel>
   );
 
+  // Damga, karar sonucunu ayırt eder: onayda / ret / alternatif ya da varsayılan / karar.
+  const stamp: [string, string] = !myDecision ? ['', ''] : myDecision.status === 'pending_approval' ? ['Onayda', 'border-amber-500 text-amber-600']
+    : (myDecision.outcome || '').startsWith('fallback') ? ['Alternatif', 'border-amber-500 text-amber-700']
+    : myDecision.outcome === 'timeout_default' ? ['Varsayılan', 'border-amber-500 text-amber-700']
+    : /reject/.test(myDecision.outcome || myDecision.status || '') ? ['Ret', 'border-coral-600 text-coral-600'] : ['Karar', 'border-leaf-600 text-leaf-600'];
   const DecisionCard = myDecision && (
     <Panel icon="kalkan" eyebrow="Ana aktörünüzün kararı" title={myDecision.title || optTitle(myDecision.option_key)} right={<Badge color={outcomeText(myDecision)[1]}>{outcomeText(myDecision)[0]}</Badge>} className="relative overflow-hidden">
       <span aria-hidden className={cls('kz-stamp pointer-events-none absolute bottom-3 right-4 rounded-lg border-[3px] px-3 py-1 font-display text-lg font-black uppercase tracking-wider opacity-80',
-        myDecision.status === 'pending_approval' ? 'border-amber-500 text-amber-600' : /reject/.test(myDecision.outcome || myDecision.status || '') ? 'border-coral-600 text-coral-600' : 'border-leaf-600 text-leaf-600')}>
-        {myDecision.status === 'pending_approval' ? 'Onayda' : /reject/.test(myDecision.outcome || myDecision.status || '') ? 'Ret' : 'Karar'}
+        stamp[1])}>
+        {stamp[0]}
       </span>
       {sentDrafts.filter((d: any) => d.kind === 'karar').map((d: any) => <p key={d.id} className="pr-24 text-sm text-muted">Ortak karar: <b className="text-ink">{d.support_count}</b> alt sektör desteği (eşik {d.required_count}) · {d.sent_via === 'yonetici_ortak' ? 'yönetici iletti' : 'lider iletti'}</p>)}
     </Panel>
