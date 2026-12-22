@@ -20,7 +20,7 @@ import { outcomeText } from './ParticipantView';
 import { KzLogo } from './Brand';
 import { ActorMark, ActorTag, Icon, StageProgress, SupportMeter, ACTOR_BG, ACTOR_TEXT, type IconName } from './kimlik';
 import { ACTOR_GUIDE, RESOURCE_GUIDE, INDICATOR_GUIDE, MSG_GUIDE, GLOSSARY } from '@/lib/aktorler';
-import { DecisionTimeline, InfoTip, MessageItem, MsgKindChip, Panel, Pill, StepTrack, TabBar, TaskHero, Term, Unit, Welcome, type Step, type Tab, type TLStep } from './katilim/Parcalar';
+import { DecisionTimeline, InfoTip, MessageItem, MsgKindChip, Panel, Pill, StepTrack, TabBar, TaskHero, Term, Unit, Welcome, TONE, type Step, type Tab, type TLStep, type TaskTone } from './katilim/Parcalar';
 
 type Act = (rpc: string, args: Record<string, any>, ok: string) => Promise<boolean>;
 
@@ -35,11 +35,35 @@ const prefersReduced = () => typeof window !== 'undefined' && window.matchMedia?
 function lsGet(k: string) { try { return localStorage.getItem(k); } catch { return null; } }
 function lsSet(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* özel tarama */ } }
 
+
+/** Model etkisinin katılımcıya yönelik sade anlatımı (yalnızca metin; hesaplamayı etkilemez). */
+function plainEffect(e: any, eco?: any): { text: string; dir: 'up' | 'down' | 'none' } {
+  const al = (k: string) => (eco?.activities.find((a: any) => a.key === k)?.label || k).toLocaleLowerCase('tr-TR');
+  const r = (k: string) => eco?.resources.find((x: any) => x.key === k);
+  const rl = (k: string) => (r(k)?.label || k).toLocaleLowerCase('tr-TR');
+  const u = (k: string) => r(k)?.unit || '';
+  const when = `${e.delay ? ` (${e.delay} dönem sonra` : ''}${e.duration ? `${e.delay ? ', ' : ' ('}${e.duration} dönem sürer` : ''}${e.delay || e.duration ? ')' : ''}`;
+  const sgn = (v: number) => (v > 0 ? 'up' : v < 0 ? 'down' : 'none') as 'up' | 'down' | 'none';
+  const ad = (v: number) => (v > 0 ? 'artar' : 'azalır');
+  const n = (v: number) => fmt(Math.abs(Number(v) || 0));
+  switch (e.op) {
+    case 'capacity': return { dir: sgn(e.delta), text: `${al(e.activity)} kapasitesi ${n(e.delta)} birim ${ad(e.delta)}${when}` };
+    case 'level': return { dir: sgn(e.pct), text: `${al(e.activity)} üretimi %${n(e.pct)} ${ad(e.pct)}${when}` };
+    case 'efficiency': return { dir: 'up', text: `${al(e.activity)} aynı işi %${n(e.pct)} daha az ${rl(e.input)} ile yapar${when}` };
+    case 'import': return { dir: sgn(e.amount), text: `${rl(e.resource)} ithalatı ${n(e.amount)} ${u(e.resource)} ${ad(e.amount)}${when}` };
+    case 'export': return { dir: sgn(e.amount), text: `${rl(e.resource)} ihracatı ${n(e.amount)} ${u(e.resource)} ${ad(e.amount)}${when}` };
+    case 'demand': { const v = e.pct ? Number(e.pct) : Number(e.amount); return { dir: sgn(-v), text: `${rl(e.resource)} ihtiyacı${e.sector ? ` (${e.sector})` : ''} ${e.pct ? `%${n(e.pct)}` : `${n(e.amount)} ${u(e.resource)}`} ${ad(v)}${when}` }; }
+    case 'storage': return { dir: 'up', text: `depodan ${n(e.amount)} ${u(e.resource)} ${rl(e.resource)} kullanılır${when}` };
+    case 'indicator': return { dir: sgn(e.delta), text: `${eco?.indicators.find((i: any) => i.key === e.key)?.label || e.key} ${n(e.delta)} ${ad(e.delta)}${when}` };
+    case 'new_activity': return { dir: 'up', text: `yeni faaliyet devreye girer: ${e.activity?.label || ''}${when}` };
+  }
+  return { dir: 'none', text: describeEffect(e, eco) };
+}
 /* ------------------------------------------------------------ Seçenek ayrıntısı */
 function OptionBody({ o, names, eco, affected, prompt }: { o: any; names: Record<string, string>; eco?: OrgEcon | null; affected: string[]; prompt?: string }) {
   const d = o.details || {};
   const has = (v: any) => v !== undefined && v !== null && String(v).trim() !== '';
-  const econ: string[] = Array.isArray(o.econ) ? o.econ.map((e: any) => describeEffect(e, eco?.eco) + (e.note ? ` – ${e.note}` : '')) : [];
+  const econ = Array.isArray(o.econ) ? o.econ.map((e: any) => { const p = plainEffect(e, eco?.eco); return { ...p, text: p.text.charAt(0).toLocaleUpperCase('tr-TR') + p.text.slice(1) + (e.note ? ` (${e.note})` : '') }; }) : [];
   const resRows: [string, any][] = ([['Enerji ve su', d.energy_water], ['Üretim kapasitesi', d.capacity_effect], ['Kaynak ihtiyacı', d.resource_need], ['Çevre', d.environment]] as [string, any][]).filter(([, v]) => has(v));
   const approvers: string[] = o.needs_approval_from || [];
   const Block = ({ icon, title, tone, children }: { icon: IconName; title: string; tone?: string; children: ReactNode }) => (
@@ -64,7 +88,7 @@ function OptionBody({ o, names, eco, affected, prompt }: { o: any; names: Record
       <Block icon="damla" title="Kaynaklara etkisi" tone="bg-accent-50">
         {(has(d.cost) || has(d.duration_periods)) && <p className="mb-1 flex flex-wrap gap-1.5">{has(d.cost) && <Pill tone="blue">Maliyet {fmt(Number(d.cost))} <span className="font-normal">(sim. birimi)</span></Pill>}{has(d.duration_periods) && <Pill tone="blue">{Number(d.duration_periods) > 0 ? `${d.duration_periods} dönemde devreye girer` : 'Hemen etkili'}</Pill>}</p>}
         {resRows.length > 0 && <dl className="space-y-0.5 text-sm">{resRows.map(([k, v]) => <div key={k}><dt className="inline font-semibold">{k}: </dt><dd className="inline">{String(v)}</dd></div>)}</dl>}
-        {econ.length > 0 && <><div className="mt-1.5 text-xs font-semibold text-accent-800">Simülasyon modelindeki etkisi</div><ul className="list-disc pl-5 text-sm">{econ.map((t, i) => <li key={i}>{t}</li>)}</ul></>}
+        {econ.length > 0 && <><div className="mt-1.5 text-xs font-semibold text-accent-800">Bu karar seçilirse simülasyonda ne değişir?</div><ul className="mt-0.5 space-y-0.5 text-sm">{econ.map((t: any, i: number) => <li key={i} className="flex gap-1.5"><span aria-hidden className={cls('font-bold', t.dir === 'up' ? 'text-leaf-700' : t.dir === 'down' ? 'text-coral-700' : 'text-muted')}>{t.dir === 'up' ? '▲' : t.dir === 'down' ? '▼' : '•'}</span><span>{t.text}</span></li>)}</ul><p className="mt-1 text-[11px] text-muted">▲ / ▼ değerin yönünü gösterir; iyi ya da kötü olduğu bağlama göre değişir.</p></>}
         {!resRows.length && !econ.length && !has(d.cost) && <span className="text-muted">Belirtilmemiş.</span>}
       </Block>
       <Block icon="zincir" title="Diğer aktörlere etkisi" tone="bg-brand-50">
@@ -147,6 +171,9 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
   const [ans, setAns] = useState<Record<string, any>>(org.assessment?.answers || {});
   const [welcome, setWelcome] = useState(false);
   const [seen, setSeen] = useState(false);
+  const rulesKey = `kz_kural_${sess}_${isLeader ? 'l' : 'a'}`;
+  const [seenRules, setSeenRules] = useState(false);
+  useEffect(() => { setSeenRules(!!lsGet(rulesKey)); }, [rulesKey]);
   const welcomeKey = `kz_hg_${sess}_${isLeader ? 'lider' : org.subsector?.id || 'alt'}`;
   const seenKey = `kz_gor_${sess}_${isLeader ? 'l' : 'a'}_${stageKey}`;
   useEffect(() => { if (ps && !lsGet(welcomeKey)) setWelcome(true); }, [ps, welcomeKey]);
@@ -202,7 +229,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
   }, [eco, guide]);
 
   /* ---------------- Şimdi yapmanız gereken */
-  type Task = { icon: IconName; title: string; text?: ReactNode; why?: ReactNode; next?: ReactNode; cta?: string; tab?: string; tone?: 'brand' | 'wait' | 'done' | 'alert' };
+  type Task = { icon: IconName; title: string; text?: ReactNode; why?: ReactNode; next?: ReactNode; cta?: string; tab?: string; tone?: TaskTone };
   const task: Task = (() => {
     if (org.session.status === 'finished') return { icon: 'hedef', tone: 'done', title: 'Simülasyon tamamlandı', text: 'Kararların sonucunu ve ülke göstergelerini inceleyebilirsiniz.', tab: 'karar', cta: 'Sonuçlara bak' };
     if (org.assessment && !org.assessment.answers && !isLeader) return { icon: 'lider', title: 'Liderlik değerlendirmesini yanıtlayın', text: 'Birkaç kısa soru. Aşağıda, bu ekranda yanıtlayabilirsiniz.', why: 'Ana aktörünüzün lideri bu yanıtlara göre belirlenecek.', next: 'Yönetici lideri atayınca adı ekranınızda görünür.' };
@@ -214,9 +241,9 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
       const [ot] = outcomeText(myDecision);
       const pend = myDecision.status === 'pending_approval';
       const o = myDecision.outcome || '';
-      if (!pend && (o === 'rejected' || myDecision.status === 'rejected_revote')) return { icon: 'carpi', tone: 'alert', title: myDecision.status === 'rejected_revote' ? 'Karar reddedildi: yeniden karar verilecek' : 'Karar reddedildi', text: <><b>{myDecision.title || optTitle(myDecision.option_key)}</b> · {ot}</>, why: 'Kararın etkilediği ana aktör onay vermedi ya da süre içinde yanıtlamadı.', next: myDecision.status === 'rejected_revote' ? 'Lideriniz yeni bir taslak açacak; Görevim ekranında oy vermeniz istenecek.' : 'Bu krizde bu karar uygulanmadı. Yönetici sonraki krizi açınca yeni görevleriniz burada belirir.', cta: 'Nedenini gör', tab: 'karar' };
-      if (!pend && (o.startsWith('fallback') || o === 'timeout_default')) return { icon: 'uyari', tone: 'wait', title: 'Alternatif karar uygulandı', text: <><b>{myDecision.title || optTitle(myDecision.option_key)}</b> · {ot}</>, why: o === 'timeout_default' ? 'Süre dolduğu için kurgudaki varsayılan karar uygulandı.' : 'İlgili aktör onaylamadığı için kurgudaki alternatif uygulandı.', next: 'Yönetici sonraki krizi açınca yeni görevleriniz burada belirir.', cta: 'Karar sürecini gör', tab: 'karar' };
-      return { icon: pend ? 'saat' : 'kalkan', tone: pend ? 'wait' : 'done', title: pend ? 'Karar diğer aktörlerin onayını bekliyor' : 'Ortak karar iletildi', text: <><b>{myDecision.title || optTitle(myDecision.option_key)}</b> · {ot}</>, why: pend ? 'Seçilen karar başka bir ana aktörü doğrudan etkilediği için onun onayı gerekiyor.' : 'Ana aktörünüzün bu krizdeki kararı kesinleşti.', next: 'Diğer aktörlerin kararları ve göstergeler güncellenir; yönetici sonraki krizi açar.', cta: 'Karar sürecini gör', tab: 'karar' };
+      if (!pend && (o === 'rejected' || myDecision.status === 'rejected_revote')) return { icon: 'carpi', tone: 'fail', title: myDecision.status === 'rejected_revote' ? 'Karar reddedildi: yeniden karar verilecek' : 'Karar reddedildi', text: <><b>{myDecision.title || optTitle(myDecision.option_key)}</b> · {ot}</>, why: 'Kararın etkilediği ana aktör onay vermedi ya da süre içinde yanıtlamadı.', next: myDecision.status === 'rejected_revote' ? 'Lideriniz yeni bir taslak açacak; Görevim ekranında oy vermeniz istenecek.' : 'Bu krizde bu karar uygulanmadı. Yönetici sonraki krizi açınca yeni görevleriniz burada belirir.', cta: 'Nedenini gör', tab: 'karar' };
+      if (!pend && (o.startsWith('fallback') || o === 'timeout_default')) return { icon: 'uyari', tone: 'alt', title: 'Alternatif karar uygulandı', text: <><b>{myDecision.title || optTitle(myDecision.option_key)}</b> · {ot}</>, why: o === 'timeout_default' ? 'Süre dolduğu için kurgudaki varsayılan karar uygulandı.' : 'İlgili aktör onaylamadığı için kurgudaki alternatif uygulandı.', next: 'Yönetici sonraki krizi açınca yeni görevleriniz burada belirir.', cta: 'Karar sürecini gör', tab: 'karar' };
+      return { icon: pend ? 'kilit' : 'kalkan', tone: pend ? 'approval' : 'done', title: pend ? 'Karar diğer aktörlerin onayını bekliyor' : 'Ortak karar iletildi', text: <><b>{myDecision.title || optTitle(myDecision.option_key)}</b> · {ot}</>, why: pend ? 'Seçilen karar başka bir ana aktörü doğrudan etkilediği için onun onayı gerekiyor.' : 'Ana aktörünüzün bu krizdeki kararı kesinleşti.', next: 'Diğer aktörlerin kararları ve göstergeler güncellenir; yönetici sonraki krizi açar.', cta: 'Karar sürecini gör', tab: 'karar' };
     }
     if (!open) return { icon: 'saat', tone: 'wait', title: 'Aşama kapandı', text: 'Bu aşamada yeni öneri ve oy alınmıyor. Yöneticinin sonraki adımı açmasını bekleyin.', cta: 'Karar durumunu gör', tab: 'karar' };
     if (isLeader) {
@@ -290,6 +317,54 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
 
   /* ---------------- Ortak bloklar */
   const stageEyebrow = ps && ps.stage_index >= 0 ? stageLabel(ps.stage_index, ps.stage_count, ps.stage_types).split(':')[0] : '';
+  /** Bu aşamanın amacı: "Şu anda simülasyonun hangi aşamasındayım, bu aşamanın amacı ne?" */
+  const stagePurpose: ReactNode = !stage ? 'Simülasyon henüz başlamadı. Bu sırada rolünüzü tanıyın.'
+    : stage.type === 'intro' ? 'Ülkenin ve zincirin başlangıç durumunu tanımak. Bu aşamada karar alınmaz.'
+    : stage.type === 'final' ? 'Alınan kararların ülkeye etkisini birlikte değerlendirmek.'
+    : !isDecisionStage ? `Bu krizde ${names[role]} karar vermiyor; diğer aktörlerin kararlarını izleyin ve görüş bildirin.`
+    : <>{names[role]} olarak bu krize ortak bir yanıt vermek{org.prompt ? <>: <i>“{org.prompt}”</i></> : '.'}</>;
+  const approvalOpts = opts.filter((o) => (o.needs_approval_from || []).length > 0);
+  const StatusStrip = (
+    <div className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-[1.2fr_1fr]">
+      <div className={cls('rounded-xl p-3', isLeader ? 'bg-white/10' : 'bg-canvas')}>
+        <div className={cls('text-[11px] font-semibold uppercase tracking-wider', isLeader ? 'text-accent-200' : 'text-muted')}>{stage ? `Şu anki aşama · ${stageEyebrow}` : 'Şu anki aşama'}</div>
+        <div className={cls('font-semibold leading-snug', isLeader ? 'text-white' : 'text-ink')}>{stage?.title || 'Başlamadı'}</div>
+        <div className={cls('mt-0.5 leading-snug', isLeader ? 'text-white/80' : 'text-slate-600')}><b>Amaç:</b> {stagePurpose}</div>
+      </div>
+      <button type="button" onClick={() => go('gorev')} className={cls('kz-press rounded-xl p-3 text-left', isLeader ? 'bg-white/10 hover:bg-white/15' : 'bg-canvas hover:bg-brand-50')}>
+        <div className={cls('text-[11px] font-semibold uppercase tracking-wider', isLeader ? 'text-accent-200' : 'text-muted')}>Benden beklenen</div>
+        <span className={cls('mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider', TONE[task.tone || 'brand'].chip)}>{TONE[task.tone || 'brand'].label}</span>
+        <div className={cls('mt-1 font-semibold leading-snug', isLeader ? 'text-white' : 'text-ink')}>{task.title}</div>
+      </button>
+    </div>
+  );
+  /** "Kararımı kime iletirim, onay gerekir mi, karar ne zaman tamamlanır, sonraki aşamaya nasıl geçerim?" */
+  const RulesPanel = isDecisionStage && (
+    <details className="group rounded-card border border-line bg-white shadow-card" open={!myDecision && !seenRules} onToggle={(e) => { if (!(e.target as HTMLDetailsElement).open) { lsSet(rulesKey, '1'); } }}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 sm:p-5">
+        <span className="flex items-center gap-2.5"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-50 text-accent-700"><Icon name="kalkan" /></span><span><span className="block text-[11px] font-semibold uppercase tracking-[.12em] text-accent-700">Kurallar</span><span className="font-display text-xl font-bold leading-tight text-ink">Bu krizde karar nasıl tamamlanır?</span></span></span>
+        <Icon name="ok" className="h-5 w-5 flex-none text-muted transition group-open:rotate-90" />
+      </summary>
+      <ol className="space-y-2.5 px-4 pb-4 text-[15px] sm:px-5 sm:pb-5">
+        {(isLeader ? [
+          <>Alt sektörleriniz seçeneklerden birini gerekçesiyle <b>önerir</b>; görüş ve itirazlarını yazar.</>,
+          <>Siz bir seçenekle <b>ortak karar taslağı</b> açarsınız. Tek başınıza karar veremezsiniz.</>,
+          <>Taslak, <b>{need?.eligible ?? '–'}</b> alt sektörden en az <b>{need?.required ?? '–'}</b> tanesi desteklerse <b>iletilebilir</b>. Kararı simülasyona siz iletirsiniz.</>,
+          approvalOpts.length ? <>Bazı seçenekler <b>başka aktörün onayını</b> gerektirir ({approvalOpts.map((o) => `${o.title}: ${(o.needs_approval_from || []).map((r: string) => names[r]).join(', ')}`).join(' · ')}). Onay gelmezse ya da süresinde yanıtlanmazsa karar reddedilir; kurguda tanımlıysa alternatif uygulanır.</> : <>Bu krizdeki seçenekler başka aktörün onayını <b>gerektirmez</b>.</>,
+          <>Başka aktörlerden size <b>onay talebi</b> gelirse, onay ya da ret taslağı açıp aynı destek kuralıyla yanıtlarsınız.</>,
+          <>Karar simülasyona <b>uygulandığında</b> tamamlanmış sayılır. Süre dolarsa kurgudaki varsayılan karar uygulanabilir.</>,
+          <>Sonraki aşamayı <b>yönetici</b> açar; ekranınız kendiliğinden güncellenir.</>,
+        ] : [
+          <>Seçeneklerden birini gerekçesiyle <b>önerirsiniz</b>; isterseniz görüş, itiraz ya da talep yazarsınız.</>,
+          <>Kararı siz doğrudan iletmezsiniz: öneriniz ve oyunuz <b>liderinize</b> ({org.leader?.assigned ? org.leader.name : 'henüz atanmadı'}) ulaşır. Lider bir <b>ortak karar taslağı</b> açar.</>,
+          <>Taslak, <b>{need?.eligible ?? '–'}</b> alt sektörden en az <b>{need?.required ?? '–'}</b> tanesi desteklerse lider kararı <b>iletir</b>. Alt sektörünüzün oyu bu sayıya dahildir.</>,
+          approvalOpts.length ? <>Bazı seçenekler <b>başka aktörün onayını</b> gerektirir ({approvalOpts.map((o) => `${o.title}: ${(o.needs_approval_from || []).map((r: string) => names[r]).join(', ')}`).join(' · ')}). Onay gelmezse ya da süresinde yanıtlanmazsa karar reddedilir; kurguda tanımlıysa alternatif uygulanır.</> : <>Bu krizdeki seçenekler başka aktörün onayını <b>gerektirmez</b>.</>,
+          <>Karar simülasyona <b>uygulandığında</b> tamamlanmış sayılır ve Karar sekmesinde “Karar kabul edildi” olarak görünür. Süre dolarsa kurgudaki varsayılan karar uygulanabilir.</>,
+          <>Sonraki aşamayı <b>yönetici</b> açar; ekranınız kendiliğinden güncellenir, sayfayı yenilemenize gerek yok.</>,
+        ]).map((t, i) => <li key={i} className="flex gap-3"><span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">{i + 1}</span><span className="text-slate-700">{t}</span></li>)}
+      </ol>
+    </details>
+  );
 
   const AssessmentForm = org.assessment && (
     <Panel id="degerlendirme" icon="lider" eyebrow="Liderlik" title="Liderlik değerlendirmesi" right={org.assessment.answers ? <Pill tone="green" icon="oy">Yanıtlandı</Pill> : <Pill tone="amber">Yanıt bekleniyor</Pill>}>
@@ -326,12 +401,13 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
   const panelGorev = (
     <>
       {org.session.status === 'paused' && <Notice kind="warn">Simülasyon yönetici tarafından duraklatıldı. Süre durdu; devam edince kaldığınız yerden sürer.</Notice>}
-      <TaskHero icon={task.icon} eyebrow={task.tone === 'wait' || task.tone === 'done' ? 'Şu anki durum' : undefined} title={task.title} text={task.text} why={task.why} next={task.next} tone={task.tone} cta={task.cta} onCta={onTaskCta} />
+      <TaskHero icon={task.icon} eyebrow={task.tone && !['brand', 'alert'].includes(task.tone) ? 'Şu anki durum' : undefined} title={task.title} text={task.text} why={task.why} next={task.next} tone={task.tone} cta={task.cta} onCta={onTaskCta} />
       {isDecisionStage && (
         <Panel icon="zincir" eyebrow={stageEyebrow} title="Bu krizdeki adımların" right={<InfoTip text="Her krizde aynı sırayla ilerlersiniz. Bir adıma dokunarak ilgili bölüme gidebilirsiniz. Müzakere isteğe bağlıdır ama önerilir." />}>
           <StepTrack steps={steps} onPick={pickStep} />
         </Panel>
       )}
+      {RulesPanel}
       {!isLeader && org.assessment && AssessmentForm}
       {isLeader && isDecisionStage && (
         <Panel icon="katman" eyebrow="Karar masası" title="Alt sektörler ne öneriyor?" right={<Pill tone="blue">{activeProps.length} öneri</Pill>}>
@@ -389,7 +465,9 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
 
       {resources.length > 0 && (
         <Panel icon="damla" eyebrow="Kaynaklar" title="Kaynakların durumu" right={<InfoTip text={<>Her kart bir kaynağın ülkedeki <b>mevcut</b> miktarını, <b>ihtiyacı</b> ve aradaki <b>farkı</b> gösterir. Kırmızı kartlarda açık var: o kaynağı kullanan faaliyetlerin üretimi düşer. Önce açık veren kaynaklar, sonra aktörünüzün izlediği kaynaklar listelenir.</>} />}>
-          <div className="grid gap-2 sm:grid-cols-2">{resources.map(({ r, users }) => <ResourceCard key={r.key} r={r} users={users} names={names} />)}</div>
+          <p className="mb-2 text-sm text-slate-600">Önce sizi en çok ilgilendiren kaynaklar gösterilir. Kartlarda <b>mevcut</b> miktar, <b>ihtiyaç</b> ve aradaki <b>fark</b> yazar; kırmızı kart o kaynakta açık olduğunu, yani onu kullanan faaliyetlerin yavaşlayacağını gösterir.</p>
+          <div className="grid gap-2 sm:grid-cols-2">{resources.slice(0, 2).map(({ r, users }) => <ResourceCard key={r.key} r={r} users={users} names={names} />)}</div>
+          {resources.length > 2 && <details className="mt-2"><summary className="cursor-pointer text-sm font-semibold text-brand-600">Diğer {resources.length - 2} kaynağı göster</summary><div className="mt-2 grid gap-2 sm:grid-cols-2">{resources.slice(2).map(({ r, users }) => <ResourceCard key={r.key} r={r} users={users} names={names} />)}</div></details>}
           <details className="mt-3 text-sm">
             <summary className="cursor-pointer font-semibold text-brand-600">Bütün kaynakların arz–talep tablosu</summary>
             <div className="mt-2 overflow-x-auto"><table className="w-full min-w-[420px] text-xs"><thead><tr className="text-left text-muted"><th className="py-1">Kaynak</th><th className="text-right">Mevcut</th><th className="text-right">İhtiyaç</th><th className="text-right">Fark</th></tr></thead>
@@ -709,6 +787,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
             <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">{names[role]} lider ekranı</h1>
             <p className="mt-0.5 max-w-2xl text-sm text-white/80">Önerileri toplayın, ortak karar taslağı açın ve alt sektörlerin en az <b className="text-white">{need?.required ?? '–'}</b> / {need?.eligible ?? '–'} desteğiyle iletin. <b className="text-white">Tek başınıza karar veremezsiniz.</b></p>
             {ps && ps.stage_count > 0 && <StageProgress index={ps.stage_index} count={ps.stage_count} types={ps.stage_types} tone="dark" className="mt-3" />}
+            {StatusStrip}
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {([['mesaj', 'Alt sektör önerisi', activeProps.length, 'secenek'], ['oy', 'Oylamadaki taslak', openDrafts.length, 'karar'], ['zil', 'Onay talebi', approvals.length, 'karar'], ['kullanicilar', 'Gelen mesaj', incoming.length, 'muzakere']] as [IconName, string, number, string][]).map(([ic, l, v, t]) => (
                 <button key={l} type="button" onClick={() => go(t)} className="kz-press rounded-xl bg-white/10 p-2.5 text-left hover:bg-white/15">
@@ -733,6 +812,7 @@ export default function OrgView({ ps, org, eco, act, busy }: { ps: any; org: any
             <button type="button" onClick={() => setWelcome(true)} className="flex-none rounded-full px-3 py-1.5 text-xs font-semibold text-brand-600 ring-1 ring-brand-200 sm:hidden">Rolüm</button>
           </div>
           {ps && ps.stage_count > 0 && <StageProgress index={ps.stage_index} count={ps.stage_count} types={ps.stage_types} className="mt-3" />}
+          {StatusStrip}
         </section>
       )}
 

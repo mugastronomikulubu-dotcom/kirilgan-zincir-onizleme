@@ -66,8 +66,7 @@ export function StepTrack({ steps, onPick, className }: { steps: Step[]; onPick?
               className={cls('relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition',
                 done ? 'bg-leaf-500 text-white' : cur ? 'bg-brand-600 text-white ring-4 ring-accent-100' : 'border-2 border-line bg-white text-muted',
                 onPick && 'kz-press')}>
-              {cur && s.state === 'current' && <span aria-hidden className="kz-ping absolute inset-0 rounded-full bg-accent-500" />}
-              <span className="relative">{done ? <Icon name="oy" className="h-4 w-4" /> : s.state === 'wait' ? <Icon name="saat" className="h-4 w-4" /> : i + 1}</span>
+                            <span className="relative">{done ? <Icon name="oy" className="h-4 w-4" /> : s.state === 'wait' ? <Icon name="saat" className="h-4 w-4" /> : i + 1}</span>
             </button>
             <span className={cls('mt-1.5 px-0.5 text-[11px] font-semibold leading-tight sm:text-xs', cur ? 'text-ink' : done ? 'text-leaf-700' : 'text-muted')}>{s.label}</span>
             {s.optional && <span className="text-[10px] text-muted">isteğe bağlı</span>}
@@ -80,37 +79,50 @@ export function StepTrack({ steps, onPick, className }: { steps: Step[]; onPick?
 }
 
 /* ------------------------------------------------------------ Görev kartı */
+export type TaskTone = 'brand' | 'wait' | 'approval' | 'done' | 'alert' | 'fail' | 'alt';
+/** Durum türleri birbirinden ayrılır: işlem gerekiyor, bekleniyor, onay bekleniyor, tamamlandı, acil işlem, olumsuz sonuç. */
+export const TONE: Record<TaskTone, { label: string; rail: string; chip: string; tile: string; icon: IconName }> = {
+  brand: { label: 'İşlem gerekiyor', rail: 'bg-brand-600', chip: 'bg-brand-600 text-white', tile: 'bg-brand-50 text-brand-600', icon: 'ok' },
+  alert: { label: 'Sıra sizde', rail: 'bg-accent-600', chip: 'bg-accent-600 text-white', tile: 'bg-accent-50 text-accent-700', icon: 'zil' },
+  wait: { label: 'Bekleniyor', rail: 'bg-slate-400', chip: 'bg-slate-200 text-slate-700', tile: 'bg-slate-100 text-slate-600', icon: 'saat' },
+  approval: { label: 'Onay bekleniyor', rail: 'bg-amber-500', chip: 'bg-amber-100 text-amber-900', tile: 'bg-amber-50 text-amber-700', icon: 'kilit' },
+  done: { label: 'Tamamlandı', rail: 'bg-leaf-500', chip: 'bg-leaf-100 text-leaf-800', tile: 'bg-leaf-50 text-leaf-700', icon: 'oy' },
+  alt: { label: 'Alternatif uygulandı', rail: 'bg-amber-500', chip: 'bg-amber-100 text-amber-900', tile: 'bg-amber-50 text-amber-700', icon: 'uyari' },
+  fail: { label: 'Olumsuz sonuç', rail: 'bg-coral-600', chip: 'bg-coral-100 text-coral-800', tile: 'bg-coral-50 text-coral-700', icon: 'carpi' },
+};
 export function TaskHero({ icon, eyebrow = 'Şimdi yapmanız gereken', title, text, why, next, cta, onCta, tone = 'brand', children }: {
   icon: IconName; eyebrow?: string; title: string; text?: ReactNode; why?: ReactNode; next?: ReactNode; cta?: string; onCta?: () => void;
-  tone?: 'brand' | 'wait' | 'done' | 'alert'; children?: ReactNode;
+  tone?: TaskTone; children?: ReactNode;
 }) {
-  const t = {
-    brand: 'from-brand-600 to-accent-700 text-white', wait: 'from-slate-700 to-brand-600 text-white',
-    done: 'from-leaf-700 to-leaf-500 text-white', alert: 'from-amber-600 to-coral-600 text-white',
-  }[tone];
+  const t = TONE[tone];
   return (
-    <section className={cls('kz-fade relative overflow-hidden rounded-card bg-gradient-to-br p-4 shadow-lift sm:p-5', t)} aria-live="polite">
-      <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 opacity-15"><circle cx="100" cy="100" r="80" fill="none" stroke="white" strokeWidth="18" /><circle cx="160" cy="160" r="50" fill="none" stroke="white" strokeWidth="12" /></svg>
-      <div className="relative flex items-start gap-3">
-        <span className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25"><Icon name={icon} className="h-6 w-6" /></span>
-        <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-semibold uppercase tracking-[.14em] text-white/75">{eyebrow}</div>
-          <h2 className="font-display text-2xl font-bold leading-tight">{title}</h2>
-          {text && <p className="mt-1 text-[15px] text-white/90">{text}</p>}
+    <section className="kz-fade relative overflow-hidden rounded-card border border-line bg-white shadow-card" aria-live="polite">
+      <span aria-hidden className={cls('absolute inset-y-0 left-0 w-1.5', t.rail)} />
+      <div className="p-4 pl-5 sm:p-5 sm:pl-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={cls('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider', t.chip)}><Icon name={t.icon} className="h-3.5 w-3.5" />{t.label}</span>
+          <span className="text-[11px] font-semibold uppercase tracking-[.14em] text-muted">{eyebrow}</span>
         </div>
+        <div className="mt-2 flex items-start gap-3">
+          <span className={cls('flex h-11 w-11 flex-none items-center justify-center rounded-xl', t.tile)}><Icon name={icon} className="h-6 w-6" /></span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-[1.6rem] font-bold leading-tight text-ink">{title}</h2>
+            {text && <p className="mt-1 text-[15px] text-slate-700">{text}</p>}
+          </div>
+        </div>
+        {(why || next) && (
+          <dl className="mt-3 grid gap-2 border-t border-line pt-3 text-sm sm:grid-cols-2">
+            {why && <div><dt className="text-[11px] font-semibold uppercase tracking-wider text-muted">Neden?</dt><dd className="mt-0.5 text-slate-800">{why}</dd></div>}
+            {next && <div><dt className="text-[11px] font-semibold uppercase tracking-wider text-muted">Sonra ne olacak?</dt><dd className="mt-0.5 text-slate-800">{next}</dd></div>}
+          </dl>
+        )}
+        {children}
+        {cta && onCta && (
+          <button type="button" onClick={onCta} className="kz-press mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700 sm:w-auto">
+            {cta}<Icon name="ok" className="h-5 w-5" />
+          </button>
+        )}
       </div>
-      {(why || next) && (
-        <dl className="relative mt-3 grid gap-2 text-sm sm:grid-cols-2">
-          {why && <div className="rounded-xl bg-white/10 p-2.5"><dt className="text-[11px] font-semibold uppercase tracking-wider text-white/70">Neden?</dt><dd className="mt-0.5 text-white/95">{why}</dd></div>}
-          {next && <div className="rounded-xl bg-white/10 p-2.5"><dt className="text-[11px] font-semibold uppercase tracking-wider text-white/70">Sonra ne olacak?</dt><dd className="mt-0.5 text-white/95">{next}</dd></div>}
-        </dl>
-      )}
-      {children}
-      {cta && onCta && (
-        <button type="button" onClick={onCta} className="kz-press relative mt-3 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-white px-4 font-semibold text-brand-700 shadow-sm hover:bg-accent-50 sm:w-auto">
-          {cta}<Icon name="ok" className="h-5 w-5" />
-        </button>
-      )}
     </section>
   );
 }
