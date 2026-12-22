@@ -7,6 +7,8 @@ import { ROLES, ROLE_COLORS } from '@/lib/types';
 import { Btn, Notice, cls, inputCls } from '@/components/ui';
 import { KzLogo, PartnerStrip } from '@/components/Brand';
 import { ActorMark, ChainGraphic, Icon } from '@/components/kimlik';
+import { GirisSahnesi } from '@/components/GirisSahnesi';
+import { TANIM } from '@/lib/metinler';
 
 const ORG_KEY = 'kz_org_token_';
 
@@ -88,65 +90,92 @@ export default function JoinPage({ params }: { params: Promise<{ slug: string }>
     </main>
   );
 
-  return (
-    <main className="flex min-h-screen flex-col bg-canvas">
-    <div className="kz-stripe h-1" />
-    <header className="border-b border-line bg-white">
-      <div className="mx-auto flex max-w-md items-center justify-center px-5 py-3"><KzLogo priority className="h-12" /></div>
-    </header>
-    <section className="kz-band kz-topo text-white">
-      <div className="mx-auto flex max-w-md items-center gap-4 px-5 py-5">
-        <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-accent-200">Simülasyona katılım</div>
-          <h1 className="mt-1 font-display text-2xl font-bold leading-tight">{info.simulation_name}</h1>
-          <p className="mt-1 text-sm text-white/70">Size verilen kodla girin; ekranınız aktörünüze ve alt sektörünüze göre açılır.</p>
-        </div>
-        <ChainGraphic dark labels={false} className="h-20 w-20 flex-none" />
-      </div>
-    </section>
-    <div className="mx-auto w-full max-w-md flex-1 space-y-5 p-5">
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-white p-1 text-sm shadow-card ring-1 ring-line" role="tablist">
-        <button role="tab" aria-selected={mode === 'kod'} onClick={() => { setMode('kod'); setErr(''); }} className={cls('min-h-[44px] rounded-lg px-2 py-2 font-semibold transition', mode === 'kod' ? 'bg-brand-600 text-white' : 'text-muted hover:text-ink')}>Alt sektör / lider kodu</button>
-        <button role="tab" aria-selected={mode === 'grup'} onClick={() => { setMode('grup'); setErr(''); }} className={cls('min-h-[44px] rounded-lg px-2 py-2 font-semibold transition', mode === 'grup' ? 'bg-brand-600 text-white' : 'text-muted hover:text-ink')}>Rol ve grup kodu</button>
-      </div>
-      {mode === 'kod' ? (
-        <div className="space-y-3 rounded-card border border-line bg-white p-4 shadow-card">
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-accent-50 text-accent-700"><Icon name="kilit" /></span>
-            <p className="text-sm text-muted">Kartınızdaki kodu yazın. Kod sizi <b className="text-ink">alt sektör</b> ekranınıza ya da <b className="text-ink">lider</b> ekranına götürür.</p>
-          </div>
-          <input aria-label="Giriş kodu" className={cls(inputCls, 'h-14 text-center font-mono text-2xl uppercase tracking-[0.35em]')} placeholder="KOD" value={ocode}
-            onChange={(e) => setOcode(e.target.value.toUpperCase())} autoCapitalize="characters" autoComplete="off" />
-          <input aria-label="Adınız" className={inputCls} placeholder="Adınız (lider girişinde gerekmez)" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
-          {err && <Notice kind="error">{err}</Notice>}
-          <Btn block disabled={ocode.trim().length < 5 || busy} onClick={joinByCode}>{busy ? 'Giriş yapılıyor…' : <>Giriş yap <Icon name="ok" className="h-4 w-4" /></>}</Btn>
-        </div>
-      ) : <>
-      <div>
-        <h2 className="mb-2 flex items-center gap-2 font-display text-lg font-bold"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs text-white">1</span>Rolünüzü seçin</h2>
+  const grupForm = (
+    <div className="space-y-4">
+      <fieldset>
+        <legend className="mb-2 text-sm font-semibold text-ink">Rolünüz</legend>
         <div className="grid grid-cols-1 gap-2">
           {ROLES.map((r) => (
-            <button key={r} onClick={() => setRole(r)}
-              aria-pressed={role === r} className={cls('flex min-h-[56px] items-center gap-3 rounded-xl border-2 bg-white p-2.5 text-left transition', role === r ? 'border-brand-600 shadow-card ring-4 ring-accent-100' : 'border-line hover:border-brand-200')}>
+            <button key={r} type="button" onClick={() => setRole(r)}
+              aria-pressed={role === r} className={cls('flex min-h-[52px] items-center gap-3 rounded-xl border-2 bg-white p-2 text-left transition', role === r ? 'border-brand-600 ring-4 ring-accent-100' : 'border-line hover:border-brand-200')}>
               <ActorMark role={r} />
               <span className="flex-1 font-semibold">{info.roles?.[r] || r}</span>
               {role === r && <Icon name="oy" className="h-5 w-5 text-brand-600" />}
             </button>
           ))}
         </div>
-      </div>
-      <div className="space-y-3">
-        <h2 className="flex items-center gap-2 font-display text-lg font-bold"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs text-white">2</span>Grup kodu ve adınız</h2>
-        <input className={cls(inputCls, 'h-14 text-center font-mono text-xl uppercase tracking-widest')} placeholder="GRUP KODU" value={code}
+      </fieldset>
+      <label className="block">
+        <span className="mb-1 block text-sm font-semibold text-ink">Grup kodu</span>
+        <input className={cls(inputCls, 'h-14 text-center font-mono text-xl uppercase tracking-widest')} value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())} autoCapitalize="characters" autoComplete="off" />
-        <input className={inputCls} placeholder="Adınız" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
-      </div>
+      </label>
+      <label className="block">
+        <span className="mb-1 block text-sm font-semibold text-ink">Adınız</span>
+        <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
+      </label>
       {err && <Notice kind="error">{err}</Notice>}
       <Btn block disabled={!role || !code.trim() || !name.trim() || busy} onClick={join}>{busy ? 'Giriş yapılıyor…' : 'Gruba katıl'}</Btn>
       <p className="text-xs text-muted">Her grup en fazla 5 kişidir. Gruba ilk katılan kişi temsilci olur; yönetici değiştirebilir.</p>
-      </>}
     </div>
-    <footer className="mt-4 border-t border-line bg-white px-5 py-5"><PartnerStrip maxWidth={360} className="mx-auto" /></footer>
+  );
+
+  const kodForm = (
+    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (ocode.trim().length >= 5 && !busy) joinByCode(); }}>
+      <ol className="grid grid-cols-3 gap-2 text-[13px] leading-snug text-slate-600" aria-label="Katılım adımları">
+        {['Kartınızdaki kodu yazın', 'Adınızı ekleyin', 'Ekranınız açılır'].map((t, i) => (
+          <li key={t} className="flex flex-col gap-1.5 border-t-2 border-brand-600 pt-2 first:border-accent-500 last:border-line"><span className="font-display text-lg font-bold leading-none text-brand-600">{i + 1}</span>{t}</li>
+        ))}
+      </ol>
+      <div>
+        <label htmlFor="giris-kodu" className="mb-1 block text-sm font-semibold text-ink">Giriş kodu</label>
+        <input id="giris-kodu" className={cls(inputCls, '!h-16 text-center font-mono !text-[26px] font-semibold uppercase tracking-[0.3em]')} value={ocode} aria-describedby="kod-ipucu"
+          onChange={(e) => setOcode(e.target.value.toUpperCase().replace(/\s/g, ''))} autoCapitalize="characters" autoComplete="off" spellCheck={false} inputMode="text" />
+        <p id="kod-ipucu" className="mt-1 text-xs text-muted">Katılım kartınızda yazan harf ve rakamlar. Lider seçildiyseniz lider kodunuzu da buraya yazın.</p>
+      </div>
+      <div>
+        <label htmlFor="giris-ad" className="mb-1 block text-sm font-semibold text-ink">Adınız</label>
+        <input id="giris-ad" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-describedby="ad-ipucu" autoComplete="name" />
+        <p id="ad-ipucu" className="mt-1 text-xs text-muted">Ekranlarda bu adla görünürsünüz. Lider kodu ile girerken boş bırakabilirsiniz.</p>
+      </div>
+      {err && <Notice kind="error">{err}</Notice>}
+      <Btn block type="submit" disabled={ocode.trim().length < 5 || busy}>{busy ? 'Giriş yapılıyor…' : 'Giriş yap'}</Btn>
+    </form>
+  );
+
+  return (
+    <main className="flex min-h-screen flex-col bg-canvas">
+      <div className="kz-stripe h-1" />
+      <div className="relative flex-1 bg-brand-700 text-white lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(400px,460px)]">
+        {/* Doku logonun altına girmez: negatif logo dosyası saydam değil, düz #001430 yüzey ister. */}
+        <div aria-hidden className="kz-topo pointer-events-none absolute inset-0 opacity-60" style={{ WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, transparent 110px, #000 240px)', maskImage: 'linear-gradient(to bottom, transparent 0, transparent 110px, #000 240px)' }} />
+        {/* Sahne */}
+        <section className="relative flex flex-col px-5 pb-28 pt-5 sm:px-10 sm:pt-8 lg:min-h-[calc(100vh-4px)] lg:pb-10 lg:pl-14 lg:pr-8 xl:pl-20">
+          <KzLogo priority on="dark" className="h-12 w-auto self-start sm:h-14" />
+          <div className="mt-8 max-w-2xl lg:mt-14">
+            <p className="text-sm font-semibold text-accent-200">{TANIM[0].toLocaleUpperCase('tr-TR') + TANIM.slice(1)}</p>
+            <h1 className="mt-2 font-display text-[34px] font-bold leading-[1.05] sm:text-5xl xl:text-[56px]">{info.simulation_name}</h1>
+            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/75 sm:text-base">Katılım kartınızdaki kodla girin. Ekranınız ana aktörünüze ve alt sektörünüze göre açılır; her krizde ne yapmanız gerektiği orada yazar.</p>
+          </div>
+          <GirisSahnesi olcek={2} className="mx-auto mt-6 w-full sm:hidden" />
+          <GirisSahnesi className="mx-auto mt-10 hidden w-full max-w-[760px] sm:block lg:mt-auto" />
+        </section>
+        {/* Giriş paneli */}
+        <section aria-labelledby="giris-baslik" className="relative -mt-20 px-3 pb-6 sm:px-10 lg:m-0 lg:flex lg:flex-col lg:justify-center lg:bg-white lg:px-10 lg:py-10 lg:text-ink">
+          <div className="mx-auto w-full max-w-md rounded-[20px] bg-white p-5 text-ink shadow-lift ring-1 ring-black/5 sm:p-7 lg:rounded-none lg:p-0 lg:shadow-none lg:ring-0">
+            <h2 id="giris-baslik" className="font-display text-[28px] font-bold leading-tight">Simülasyona katılın</h2>
+            <p className="mt-1 text-sm text-muted">{mode === 'kod' ? 'Alt sektör ya da lider kodunuzla girin.' : 'Grup kartı dağıtıldıysa rolünüzü seçip grup kodunuzu yazın.'}</p>
+            <div className="mt-5">{mode === 'kod' ? kodForm : grupForm}</div>
+            <div className="mt-5 border-t border-line pt-4 text-sm">
+              <button type="button" onClick={() => { setMode(mode === 'kod' ? 'grup' : 'kod'); setErr(''); }} className="font-semibold text-brand-600 underline underline-offset-4 hover:text-brand-700">
+                {mode === 'kod' ? 'Kartınızda grup kodu mu var? Rol ve grup koduyla katılın' : 'Alt sektör ya da lider koduyla katılın'}
+              </button>
+              <p className="mt-2 text-xs text-muted">Kodunuz yoksa ya da çalışmıyorsa salondaki görevliye başvurun.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer className="border-t border-line bg-white px-5 py-5"><PartnerStrip maxWidth={380} className="mx-auto" /></footer>
     </main>
   );
 }

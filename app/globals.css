@@ -121,3 +121,8 @@ h1, h2, h3, .font-display { font-family: theme('fontFamily.display'); letter-spa
   body { background: white; }
   section { break-inside: avoid; }
 }
+
+/* Katılım ekranı: kırılgan halkadaki çatlak çizgisi yavaşça akar (dikkat çekmek için tek hareket). */
+@keyframes kz-catlak { to { stroke-dashoffset: -64; } }
+.kz-catlak { animation: kz-catlak 6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .kz-catlak { animation: none; } }

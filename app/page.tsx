@@ -1,3 +1,4 @@
+import { SLOGAN } from '@/lib/metinler';
 import Link from 'next/link';
 import { KzLogo, PartnerStrip } from '@/components/Brand';
 import { Icon, ActorMark, type IconName } from '@/components/kimlik';
@@ -54,9 +55,9 @@ export default function Home() {
 
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-5 pb-10 pt-12 md:pb-14 md:pt-16 lg:grid-cols-[1.15fr_1fr]">
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold uppercase tracking-[.18em] text-accent-200">Kırılgan Zincir <span className="text-white/40">·</span> <span className="normal-case tracking-normal text-white/80">Gıda, İklim ve Ortak Karar Simülasyonu</span></p>
+            <p className="text-[13px] font-semibold uppercase tracking-[.18em] text-accent-200">Kırılgan Zincir</p>
             <h1 className="mt-4 font-display text-[clamp(2.4rem,6.4vw,4.6rem)] font-bold leading-[1.02] tracking-tight">
-              Bir halka zayıflarsa <span className="text-accent-500">bütün zincir</span> sarsılır.
+              {SLOGAN ?? 'Gıda, iklim ve ortak karar simülasyonu'}
             </h1>
             <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-white/80">
               <b className="text-white">Kırılgan Zincir</b>, iklim kaynaklı krizlerde gıda sistemini ayakta tutan bağlantıları görünür kılan bir ortak karar simülasyonudur. Enerji, su, tarım, lojistik, ekonomi ve kamu politikaları aynı zincirin halkalarıdır; beş aktör beş kriz boyunca birlikte karar verir ve her kararın zincirleme etkisini anında görür.
