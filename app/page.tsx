@@ -50,7 +50,7 @@ export default function Home() {
       {/* ================= Açılış sahnesi ================= */}
       <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#001430] text-white">
         <Topo className="absolute inset-0 -z-20 h-full w-full opacity-70" />
-        <CanliZincir className="absolute inset-0 -z-10 h-full w-full" ayar={{ zincirY: 0.7, x0: 0.25, x1: 0.75, hedef: 'sahne-zincir' }} mobilAyar={{ zincirY: 0.69, x0: 0.17, x1: 0.83 }} />
+        <CanliZincir className="absolute inset-0 -z-10 h-full w-full" ayar={{ zincirY: 0.675, x0: 0.25, x1: 0.75 }} mobilAyar={{ zincirY: 0.69, x0: 0.17, x1: 0.83 }} />
         {/* metin okunurluğu için üstten ve alttan yumuşak perde */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[52%] bg-gradient-to-b from-[#001430] via-[#001430]/80 to-transparent" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-[#001430] to-transparent" />
@@ -67,12 +67,12 @@ export default function Home() {
           </nav>
         </header>
 
-        <div className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col items-center px-5 pt-8 text-center sm:pt-10 lg:pt-10">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col items-center px-5 pt-10 text-center sm:pt-12 lg:pt-14">
           <p className="kz-rise inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[.06] px-4 py-1.5 text-[13px] font-semibold text-accent-200 backdrop-blur" style={{ animationDelay: '.1s' }}>
             <span className="relative flex h-2 w-2"><span className="kz-ping absolute inset-0 rounded-full bg-coral-500" style={{ animationDuration: '2.4s' }} /><span className="relative h-2 w-2 rounded-full bg-coral-500" /></span>
             Kırılgan Zincir
           </p>
-          <h1 className="kz-rise mt-5 max-w-5xl font-display text-[clamp(2.7rem,min(7vw,10vh),6.2rem)] font-bold leading-[.95] tracking-[-0.01em]" style={{ animationDelay: '.2s' }}>
+          <h1 className="kz-rise mt-5 max-w-5xl font-display text-[clamp(2.7rem,7.6vw,6.6rem)] font-bold leading-[.95] tracking-[-0.01em]" style={{ animationDelay: '.2s' }}>
             {SLOGAN ?? 'Gıda, iklim ve ortak karar simülasyonu'}
           </h1>
           <p className="kz-rise mt-5 max-w-2xl text-[17px] leading-relaxed text-white/80 sm:text-lg" style={{ animationDelay: '.32s' }}>
@@ -85,9 +85,7 @@ export default function Home() {
         </div>
 
         {/* COP31 gün şeridinin karşılığı: yedi aşama, süre çizgisi dolarak ilerler */}
-        {/* Zincirin yeri: sahne bu boşluğun ortasına yerleşir (canvas konumu ölçer) */}
-        <div id="sahne-zincir" aria-hidden className="h-[clamp(230px,34vh,360px)] w-full flex-none" />
-        <div className="kz-rise relative z-10 mx-auto mb-5 mt-auto w-full max-w-[1240px] px-4 sm:px-6" style={{ animationDelay: '.6s' }}>
+        <div className="kz-rise relative z-10 mx-auto mb-5 mt-auto w-full max-w-[1240px] px-4 pt-[34vh] sm:px-6 sm:pt-[22vh]" style={{ animationDelay: '.6s' }}>
           <div className="rounded-[28px] border border-white/15 bg-[#001430]/55 p-1.5 backdrop-blur-md">
             <AsamaSeridi asamalar={STAGES} />
           </div>

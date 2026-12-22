@@ -19,7 +19,6 @@ type Ayar = {
   x0: number; x1: number; // zincirin yatay aralığı (0–1)
   etiket?: boolean;
   baski?: boolean;       // üstteki eş-sıcaklık çizgileri
-  hedef?: string;        // verilirse zincir bu kimlikteki öğenin dikey ortasına yerleşir (yerleşimle birlikte kayar)
 };
 
 const HALKA = [
@@ -57,7 +56,7 @@ export function CanliZincir({ className, ayar, mobilAyar }: { className?: string
 
     const geo = () => {
       const zy = A.zincirY * H, gx0 = A.x0 * W, gx1 = A.x1 * W, adim = (gx1 - gx0) / (HALKA.length - 1);
-      const R = Math.min(adim * 0.64, H * (W < 640 ? 0.1 : 0.105));
+      const R = Math.min(adim * 0.64, H * (W < 640 ? 0.1 : 0.118));
       return { zy, gx0, gx1, adim, R, halka: HALKA.map((h, i) => ({ ...h, x: gx0 + i * adim, y: zy + Math.sin((Math.PI * i) / 4) * R * 0.32, dik: i % 2 === 1 })) };
     };
 
@@ -71,8 +70,6 @@ export function CanliZincir({ className, ayar, mobilAyar }: { className?: string
       const r = cv.getBoundingClientRect();
       W = Math.max(1, r.width); H = Math.max(1, r.height); mob = W < 640;
       A = { ...ayar, ...(mob ? mobilAyar : {}) };
-      const el = A.hedef ? document.getElementById(A.hedef) : null;
-      if (el) { const er = el.getBoundingClientRect(); A.zincirY = Math.min(0.95, Math.max(0.05, (er.top + er.height / 2 - r.top) / H)); }
       dpr = Math.min(2, window.devicePixelRatio || 1);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
